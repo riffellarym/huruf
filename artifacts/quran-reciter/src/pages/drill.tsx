@@ -636,27 +636,27 @@ export default function DrillPage() {
                               FOCUS_RING,
                             )}
                           >
-                            {w.segments.map((seg, idx) => (
-                              <span
-                                key={idx}
-                                className={cn(
-                                  !seg.isTarget && colorsOn && tajweedClass(seg.tajweedClass),
-                                  seg.isTarget &&
-                                    (hasTargetMissed
-                                      ? "text-rose-700 underline decoration-rose-500 decoration-2 underline-offset-8"
-                                      : wa && wa.status === "correct"
-                                        ? "text-emerald-700 underline decoration-emerald-600 decoration-2 underline-offset-8"
-                                        : cn(
-                                            colorsOn && tajweedClass(seg.tajweedClass)
-                                              ? tajweedClass(seg.tajweedClass)
-                                              : "text-[hsl(30_70%_38%)]",
-                                            "underline decoration-accent decoration-[3px] underline-offset-8",
-                                          )),
-                                )}
-                              >
-                                {seg.text}
-                              </span>
-                            ))}
+                            {/* One inline run, so the letters keep joining. Each segment as a
+                                flex item would break the word into separate letters. */}
+                            <span>
+                              {w.segments.map((seg, idx) => (
+                                <span
+                                  key={idx}
+                                  data-target={seg.isTarget ? "true" : undefined}
+                                  className={cn(
+                                    colorsOn && tajweedClass(seg.tajweedClass),
+                                    seg.isTarget &&
+                                      (hasTargetMissed
+                                        ? "bg-rose-400/45"
+                                        : wa && wa.status === "correct"
+                                          ? "bg-emerald-400/40"
+                                          : "bg-amber-300/60"),
+                                  )}
+                                >
+                                  {seg.text}
+                                </span>
+                              ))}
+                            </span>
                           </button>
                         );
                       })}
