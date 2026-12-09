@@ -12,12 +12,14 @@ export interface VerseWord {
   position: number;
   charType: string;
   textUthmani: string;
+  /** The word as printed in the King Fahd Complex mushaf (Quran Foundation's text_qpc_hafs), for display in the KFGQPC Hafs font. Tajweed parts spell this text. */
+  textMushaf?: string;
   /** @nullable */
   audioUrl: string | null;
   /** @nullable */
   translation: string | null;
   /** @nullable */
   transliteration: string | null;
-  /** Tajweed colour parts from Quran Foundation's text_uthmani_tajweed; present only when they spell the word exactly. */
+  /** Tajweed colour parts from Quran Foundation's text_uthmani_tajweed, re-spelled in textMushaf's letters; present only when the two line up. */
   tajweed?: TajweedPart[];
 }

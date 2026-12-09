@@ -32,6 +32,7 @@ import { analyseFullPage, type PageAnalysisResult } from "@/lib/page-analysis";
 import { cn } from "@/lib/utils";
 import { TajweedLegend, TajweedText } from "@/components/tajweed-text";
 import { categoriesIn } from "@/lib/tajweed";
+import { mushafOf, toMushaf } from "@/lib/mushaf";
 
 const CONSENT_STORAGE_KEY = "huruf_mic_agreed_v2";
 const PAGE_MAX_DURATION_MS = 180_000; // 3 minutes
@@ -505,7 +506,7 @@ export default function PageMode() {
                                 : "",
                           )}
                         >
-                          <TajweedText parts={w.tajweed} text={w.textUthmani} />
+                          <TajweedText parts={w.tajweed} text={mushafOf(w)} />
                           {stop && markerBg && (
                             <span
                               dir="ltr"
@@ -591,7 +592,7 @@ export default function PageMode() {
                         </span>
                       </div>
                       <span dir="rtl" className="font-quran text-2xl text-primary leading-none">
-                        {stop.wordText}
+                        {toMushaf(stop.wordText)}
                       </span>
                     </div>
 

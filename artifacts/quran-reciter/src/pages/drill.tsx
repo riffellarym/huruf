@@ -32,6 +32,7 @@ import { cn } from "@/lib/utils";
 import { TajweedLegend, tajweedClass } from "@/components/tajweed-text";
 import { categoriesIn, useTajweedColors } from "@/lib/tajweed";
 import { logAnalysis } from "@/lib/mistake-log";
+import { mushafOf } from "@/lib/mushaf";
 
 const CONSENT_STORAGE_KEY = "huruf_mic_agreed_v2";
 const ANALYSIS_TIMEOUT_MS = 25_000;
@@ -902,7 +903,7 @@ export default function DrillPage() {
                                   <p className="text-[11px] text-amber-900/75">{item.verseKey}</p>
                                 </div>
                                 <span dir="rtl" className="font-quran text-2xl text-primary shrink-0">
-                                  {item.word.textUthmani}
+                                  {mushafOf(item.word)}
                                 </span>
                               </button>
                               <ReportAiFeedback
@@ -945,7 +946,7 @@ export default function DrillPage() {
                                   FOCUS_RING,
                                 )}
                               >
-                                <span className="font-quran text-xl">{item.word.textUthmani}</span>
+                                <span className="font-quran text-xl">{mushafOf(item.word)}</span>
                                 <span dir="ltr">{item.wordAnalysis.mistakes[0]?.type ?? "Check"}</span>
                               </button>
                             ))}

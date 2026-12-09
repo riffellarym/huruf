@@ -73,13 +73,14 @@ export const GetVerseResponse = zod.object({
   "position": zod.int(),
   "charType": zod.string(),
   "textUthmani": zod.string(),
+  "textMushaf": zod.string().optional().describe('The word as printed in the King Fahd Complex mushaf (Quran Foundation\'s text_qpc_hafs), for display in the KFGQPC Hafs font. Tajweed parts spell this text.'),
   "audioUrl": zod.string().nullable(),
   "translation": zod.string().nullable(),
   "transliteration": zod.string().nullable(),
   "tajweed": zod.array(zod.object({
   "text": zod.string(),
   "rule": zod.string().nullable()
-})).optional().describe('Tajweed colour parts from Quran Foundation\'s text_uthmani_tajweed; present only when they spell the word exactly.')
+})).optional().describe('Tajweed colour parts from Quran Foundation\'s text_uthmani_tajweed, re-spelled in textMushaf\'s letters; present only when the two line up.')
 })),
   "recitation": zod.union([zod.object({
   "reciterId": zod.int(),

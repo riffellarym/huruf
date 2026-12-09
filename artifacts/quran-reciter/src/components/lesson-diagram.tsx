@@ -9,7 +9,7 @@ const toneColor = (tone: Tone): string => (tone === "plain" ? "hsl(var(--primary
 // Arabic runs inside English text get the Quran font and right-to-left direction.
 const ARABIC_RUN =
   /([؀-ۿࢠ-ࣿﹰ-﻿](?:[؀-ۿࢠ-ࣿﹰ-﻿\s·]*[؀-ۿࢠ-ࣿﹰ-﻿])?)/g;
-function Mixed({ text, arabicClass = "text-[1.15em]" }: { text: string; arabicClass?: string }) {
+export function Mixed({ text, arabicClass = "text-[1.15em]" }: { text: string; arabicClass?: string }) {
   const parts = text.split(ARABIC_RUN);
   return (
     <>

@@ -477,6 +477,8 @@ interface QfWord {
   position: number;
   char_type_name?: string;
   text_uthmani?: string;
+  /** King Fahd Complex (KFGQPC) Hafs spelling, for the KFGQPC font. */
+  text_qpc_hafs?: string;
   text?: string;
   line_number?: number;
   audio_url?: string | null;
@@ -538,6 +540,8 @@ export interface DrillWordItem {
   position: number;
   charType: string;
   textUthmani: string;
+  /** Mushaf (KFGQPC) spelling for display; segments spell this text. */
+  textMushaf: string;
   audioUrl: string | null;
   translation: string | null;
   transliteration: string | null;
@@ -689,10 +693,53 @@ const IS_LETTER = /\p{L}/u;
  * Returns null when the two texts don't line up closely enough to be safe.
  */
 export function alignTajweedToWord(wordText: string, parts: TajweedPart[]): TajweedPart[] | null {
+  if (!parts.some((p) => p.rule)) return null;
+  const out = alignLabels(wordText, parts.map((p) => ({ text: p.text, label: p.rule })));
+  return out && out.some((p) => p.label) ? out.map((p) => ({ text: p.text, rule: p.label })) : null;
+}
+
+/** Re-spell drill segments (colour + target flag) in another text of the same word. */
+export function alignSegmentsToWord(wordText: string, segments: TajweedSegment[]): TajweedSegment[] | null {
+  const out = alignLabels(
+    wordText,
+    segments.map((s) => ({ text: s.text, label: `${s.isTarget ? 1 : 0}|${s.tajweedClass ?? ""}` })),
+  );
+  return out
+    ? out.map((p) => {
+        const [flag, cls] = (p.label ?? "0|").split("|");
+        return { text: p.text, isTarget: flag === "1", tajweedClass: cls || null };
+      })
+    : null;
+}
+
+/**
+ * The word as printed in the King Fahd Complex mushaf: Quran Foundation's text_qpc_hafs,
+ * which the KFGQPC Hafs font is made for. If it is missing, the Uthmani text is
+ * adjusted so that font can show it (it has no place for some Tanzil-style marks).
+ */
+export function mushafText(qpc: string | undefined | null, uthmani: string): string {
+  const q = qpc?.trim();
+  if (q) return q;
+  return uthmani
+    .replace(/\u0652/g, "\u06E1") // sukun: KFGQPC's jazm shape
+    .replace(/\u06DF/g, "\u0652") // silent letter: KFGQPC's round zero
+    .replace(/\u06EB/g, "\u06EC")
+    .replace(/\u06E3/g, "\u06DC")
+    .replace(/\u0640(?=\u0670)/g, "");
+}
+
+/**
+ * Copy labels (tajweed classes) from one spelling of a word onto another, letter by letter.
+ * Returns null when the two texts don't line up closely enough to be safe.
+ */
+function alignLabels(
+  wordText: string,
+  parts: Array<{ text: string; label: string | null }>,
+): Array<{ text: string; label: string | null }> | null {
   const w = [...wordText];
   const t: Array<{ ch: string; rule: string | null }> = [];
-  for (const p of parts) for (const ch of p.text) t.push({ ch, rule: p.rule });
-  if (w.length === 0 || t.length === 0 || !t.some((c) => c.rule)) return null;
+  for (const p of parts) for (const ch of p.text) t.push({ ch, rule: p.label });
+  if (w.length === 0 || t.length === 0) return null;
 
   // LCS table
   const n = w.length;
@@ -738,13 +785,13 @@ export function alignTajweedToWord(wordText: string, parts: TajweedPart[]): Tajw
     }
   }
 
-  const out: TajweedPart[] = [];
+  const out: Array<{ text: string; label: string | null }> = [];
   w.forEach((ch, k) => {
     const last = out[out.length - 1];
-    if (last && last.rule === rules[k]) last.text += ch;
-    else out.push({ text: ch, rule: rules[k] });
+    if (last && last.label === rules[k]) last.text += ch;
+    else out.push({ text: ch, label: rules[k] });
   });
-  return out.some((p) => p.rule) ? out : null;
+  return out;
 }
 
 /**
@@ -753,7 +800,7 @@ export function alignTajweedToWord(wordText: string, parts: TajweedPart[]): Tajw
  */
 export function tajweedPartsForWords(
   html: string | undefined,
-  words: Array<{ charType: string; textUthmani: string }>,
+  words: Array<{ charType: string; textUthmani: string; textMushaf?: string }>,
 ): Array<TajweedPart[] | null> {
   if (!html) return words.map(() => null);
   const parsed = parseTajweedSegments(html);
@@ -762,7 +809,9 @@ export function tajweedPartsForWords(
     if (w.charType !== "word") return null;
     const parts = parsed[spokenIdx];
     spokenIdx += 1;
-    return parts ? alignTajweedToWord(w.textUthmani, parts) : null;
+    if (!parts) return null;
+    if (!w.textMushaf) return alignTajweedToWord(w.textUthmani, parts);
+    return alignTajweedToWord(w.textMushaf, parts) ?? alignTajweedToWord(mushafText(null, w.textUthmani), parts);
   });
 }
 
@@ -865,7 +914,7 @@ export async function getDrillDetail(drill: DrillConfig): Promise<DrillDetailRes
     language: "en",
     words: "true",
     fields: "text_uthmani,text_uthmani_tajweed",
-    word_fields: "text_uthmani,audio_url,position,char_type_name",
+    word_fields: "text_uthmani,text_qpc_hafs,audio_url,position,char_type_name",
     per_page: "50",
   });
 
@@ -910,23 +959,26 @@ export async function getDrillDetail(drill: DrillConfig): Promise<DrillDetailRes
       let segments: TajweedSegment[] = [];
       let targetMarkCount = 0;
 
+      const uthmani = w.text_uthmani ?? w.text ?? "";
+      const mushaf = mushafText(w.text_qpc_hafs, uthmani);
       if (charType === "word") {
         segments =
           tajweedWordSegs[spokenIdx] ??
-          markTargetLetters(
-            [{ text: w.text_uthmani ?? w.text ?? "", tajweedClass: null, isTarget: false }],
-            drill.target_letters,
-          );
+          markTargetLetters([{ text: uthmani, tajweedClass: null, isTarget: false }], drill.target_letters);
         spokenIdx += 1;
         targetMarkCount = segments.filter((s) => s.isTarget).length;
         verseTargetMarks += targetMarkCount;
+        // Show the mushaf spelling; keep the Uthmani segments if the letters don't line up.
+        segments =
+          alignSegmentsToWord(mushaf, segments) ?? alignSegmentsToWord(mushafText(null, uthmani), segments) ?? segments;
       }
 
       return {
         id: w.id,
         position: w.position,
         charType,
-        textUthmani: w.text_uthmani ?? w.text ?? "",
+        textUthmani: uthmani,
+        textMushaf: segments.length ? segments.map((x) => x.text).join("") : mushaf,
         audioUrl: resolveAudioUrl(w.audio_url),
         translation: w.translation?.text ? stripHtml(w.translation.text) : null,
         transliteration: w.transliteration?.text ? stripHtml(w.transliteration.text) : null,
@@ -980,6 +1032,8 @@ export interface PageWordItem {
   position: number;
   charType: string;
   textUthmani: string;
+  /** Mushaf (KFGQPC) spelling for display. */
+  textMushaf: string;
   lineNumber: number;
   tajweed?: TajweedPart[];
 }
@@ -1010,7 +1064,7 @@ export async function getPageVerses(pageNumber: number): Promise<PageDetail> {
   const query = new URLSearchParams({
     mushaf: "1",
     words: "true",
-    word_fields: "text_uthmani,line_number,location,position,char_type_name",
+    word_fields: "text_uthmani,text_qpc_hafs,line_number,location,position,char_type_name",
     fields: "text_uthmani,text_uthmani_tajweed",
     per_page: "50",
   });
@@ -1039,6 +1093,7 @@ export async function getPageVerses(pageNumber: number): Promise<PageDetail> {
         position: w.position,
         charType: w.char_type_name ?? "word",
         textUthmani: w.text_uthmani ?? w.text ?? "",
+        textMushaf: mushafText(w.text_qpc_hafs, w.text_uthmani ?? w.text ?? ""),
         lineNumber: typeof w.line_number === "number" ? w.line_number : 1,
       };
       return item;
@@ -1103,7 +1158,7 @@ export async function getVerseDetail(verseKey: string, requestedReciterId?: numb
     language: "en",
     words: "true",
     fields: "text_uthmani,text_uthmani_tajweed",
-    word_fields: "text_uthmani,audio_url,location,position",
+    word_fields: "text_uthmani,text_qpc_hafs,audio_url,location,position",
   });
   if (translationParamIds.length > 0) {
     verseQuery.set("translations", translationParamIds.join(","));
@@ -1124,6 +1179,7 @@ export async function getVerseDetail(verseKey: string, requestedReciterId?: numb
     position: w.position,
     charType: w.char_type_name ?? "word",
     textUthmani: w.text_uthmani ?? w.text ?? "",
+    textMushaf: mushafText(w.text_qpc_hafs, w.text_uthmani ?? w.text ?? ""),
     audioUrl: resolveAudioUrl(w.audio_url),
     translation: w.translation?.text ? stripHtml(w.translation.text) : null,
     transliteration: w.transliteration?.text ? stripHtml(w.transliteration.text) : null,

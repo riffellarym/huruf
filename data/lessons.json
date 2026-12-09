@@ -15,14 +15,14 @@
    "examples": [
     {
      "ref": "1:2",
-     "text": "ٱلْحَمْدُ",
-     "focus": "ٱلْحَمْدُ",
+     "text": "ٱلۡحَمۡدُ",
+     "focus": "ٱلۡحَمۡدُ",
      "note": "ح comes from the middle of the throat; saying ه here is a clear mistake."
     },
     {
      "ref": "1:5",
-     "text": "نَعْبُدُ",
-     "focus": "نَعْبُدُ",
+     "text": "نَعۡبُدُ",
+     "focus": "نَعۡبُدُ",
      "note": "ع must not become ء (hamza)."
     },
     {
@@ -155,15 +155,15 @@
    "arabic": "الاستعاذة والبسملة",
    "summary": "Recitation begins with the isti'adha. Every surah begins with the basmala except At-Tawbah. Between two surahs there are four ways to join the end of one, the basmala and the start of the next: three are allowed, one is not.",
    "points": [
-    "Isti'adha: أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيْطَـٰنِ ٱلرَّجِيمِ, said when starting to recite.",
+    "Isti'adha: أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيۡطَٰنِ ٱلرَّجِيمِ, said when starting to recite.",
     "Basmala: at the start of every surah except At-Tawbah (9). In the middle of a surah it is optional.",
     "Between two surahs, joining the end of the surah to the basmala and then stopping is not allowed: it makes the basmala sound like part of the previous surah."
    ],
    "examples": [
     {
      "ref": "1:1",
-     "text": "بِسْمِ ٱللَّهِ",
-     "focus": "بِسْمِ ٱللَّهِ",
+     "text": "بِسۡمِ ٱللَّهِ",
+     "focus": "بِسۡمِ ٱللَّهِ",
      "note": "The basmala, counted as the first ayah of Al-Fatihah."
     },
     {
@@ -688,8 +688,8 @@
    "examples": [
     {
      "ref": "2:62",
-     "text": "مَنْ ءَامَنَ",
-     "focus": "مَنْ ءَامَنَ",
+     "text": "مَنۡ ءَامَنَ",
+     "focus": "مَنۡ ءَامَنَ",
      "note": "Izhar: noon then hamza."
     },
     {
@@ -700,20 +700,20 @@
     },
     {
      "ref": "2:2",
-     "text": "هُدًۭى لِّلْمُتَّقِينَ",
-     "focus": "هُدًۭى لِّلْمُتَّقِينَ",
+     "text": "هُدًۭى لِّلۡمُتَّقِينَ",
+     "focus": "هُدًۭى لِّلۡمُتَّقِينَ",
      "note": "Idgham without ghunnah: the tanween merges into ل."
     },
     {
      "ref": "2:33",
-     "text": "أَنۢبِئْهُم",
-     "focus": "أَنۢبِئْهُم",
+     "text": "أَنۢبِئۡهُم",
+     "focus": "أَنۢبِئۡهُم",
      "note": "Iqlab: noon before ب becomes a meem sound."
     },
     {
      "ref": "2:4",
-     "text": "مِن قَبْلِكَ",
-     "focus": "مِن قَبْلِكَ",
+     "text": "مِن قَبۡلِكَ",
+     "focus": "مِن قَبۡلِكَ",
      "note": "Ikhfa before ق."
     }
    ],
@@ -904,8 +904,8 @@
    "examples": [
     {
      "ref": "105:4",
-     "text": "تَرْمِيهِم بِحِجَارَةٍۢ",
-     "focus": "تَرْمِيهِم بِحِجَارَةٍۢ",
+     "text": "تَرۡمِيهِم بِحِجَارَةٍۢ",
+     "focus": "تَرۡمِيهِم بِحِجَارَةٍۢ",
      "note": "Ikhfa shafawi before ب."
     },
     {
@@ -916,8 +916,8 @@
     },
     {
      "ref": "2:25",
-     "text": "وَهُمْ فِيهَا",
-     "focus": "وَهُمْ فِيهَا",
+     "text": "وَهُمۡ فِيهَا",
+     "focus": "وَهُمۡ فِيهَا",
      "note": "Izhar shafawi before ف."
     }
    ],
@@ -1114,21 +1114,21 @@
    "summary": "The lam of 'al-' is clear before 14 letters and merges into the other 14. The lam of the name Allah is heavy or light depending on the vowel before it.",
    "points": [
     "Lam qamariyyah (clear) before ابغ حجك وخف عقيمه: ٱلْحَمْدُ.",
-    "Lam shamsiyyah (merged) before the other 14 letters: the lam is silent and the next letter gets a shadda: ٱلرَّحْمَـٰنِ.",
+    "Lam shamsiyyah (merged) before the other 14 letters: the lam is silent and the next letter gets a shadda: ٱلرَّحۡمَٰنِ.",
     "Lam of the name Allah: heavy after a fatha or damma, light after a kasra.",
     "Lam of a verb (قُلْ) is clear, except before ل or ر where it merges: قُل رَّبِّ."
    ],
    "examples": [
     {
      "ref": "1:2",
-     "text": "ٱلْحَمْدُ",
-     "focus": "ٱلْحَمْدُ",
+     "text": "ٱلۡحَمۡدُ",
+     "focus": "ٱلۡحَمۡدُ",
      "note": "Lam qamariyyah: the lam is pronounced."
     },
     {
      "ref": "1:1",
-     "text": "ٱلرَّحْمَـٰنِ",
-     "focus": "ٱلرَّحْمَـٰنِ",
+     "text": "ٱلرَّحۡمَٰنِ",
+     "focus": "ٱلرَّحۡمَٰنِ",
      "note": "Lam shamsiyyah: the lam is silent, ر is doubled."
     },
     {
@@ -1139,8 +1139,8 @@
     },
     {
      "ref": "1:1",
-     "text": "بِسْمِ ٱللَّهِ",
-     "focus": "بِسْمِ ٱللَّهِ",
+     "text": "بِسۡمِ ٱللَّهِ",
+     "focus": "بِسۡمِ ٱللَّهِ",
      "note": "After a kasra: light lam."
     },
     {
@@ -1174,7 +1174,7 @@
         "out": "Lam shamsiyyah",
         "tone": "silent",
         "arabic": "شمسية",
-        "detail": "Lam is silent, the next letter is doubled: ٱلرَّحْمَـٰنِ"
+        "detail": "Lam is silent, the next letter is doubled: ٱلرَّحۡمَٰنِ"
        },
        "no": {
         "q": "Is it the lam of ٱللَّه after a kasra?",
@@ -1254,7 +1254,7 @@
    "points": [
     "Always heavy: خ ص ض غ ط ق ظ. Heaviest with a fatha followed by alif, lightest with a kasra, but never light.",
     "Ra is heavy with a fatha or damma, and with sukun after a fatha or damma: رَبِّ, مَرْيَمَ.",
-    "Ra with sukun after a kasra is heavy when the kasra is not original (ٱرْجِعُوٓا۟) or when a heavy letter follows in the same word (قِرْطَاسٍ).",
+    "Ra with sukun after a kasra is heavy when the kasra is not original (ٱرۡجِعُوٓاْ) or when a heavy letter follows in the same word (قِرۡطَاسٍ).",
     "Ra is light with a kasra (رِجَالٌ), and with sukun after an original kasra and no heavy letter after (فِرْعَوْنَ).",
     "When stopping, some ra may be read either way: فِرْقٍ, مِصْرَ, ٱلْقِطْرِ, يَسْرِ, نُذُرِ.",
     "Alif follows the letter before it: heavy in قَالَ, light in كَانَ."
@@ -1268,14 +1268,14 @@
     },
     {
      "ref": "19:16",
-     "text": "مَرْيَمَ",
-     "focus": "مَرْيَمَ",
+     "text": "مَرۡيَمَ",
+     "focus": "مَرۡيَمَ",
      "note": "Ra with sukun after fatha: heavy."
     },
     {
      "ref": "6:7",
-     "text": "قِرْطَاسٍۢ",
-     "focus": "قِرْطَاسٍۢ",
+     "text": "قِرۡطَاسٍۢ",
+     "focus": "قِرۡطَاسٍۢ",
      "note": "Heavy letter ط after the ra: heavy."
     },
     {
@@ -1286,8 +1286,8 @@
     },
     {
      "ref": "79:17",
-     "text": "فِرْعَوْنَ",
-     "focus": "فِرْعَوْنَ",
+     "text": "فِرۡعَوۡنَ",
+     "focus": "فِرۡعَوۡنَ",
      "note": "Sukun after original kasra, no heavy letter: light."
     }
    ],
@@ -1464,14 +1464,14 @@
    "examples": [
     {
      "ref": "2:19",
-     "text": "يَجْعَلُونَ",
-     "focus": "يَجْعَلُونَ",
+     "text": "يَجۡعَلُونَ",
+     "focus": "يَجۡعَلُونَ",
      "note": "Small qalqalah on ج."
     },
     {
      "ref": "113:1",
-     "text": "ٱلْفَلَقِ",
-     "focus": "ٱلْفَلَقِ",
+     "text": "ٱلۡفَلَقِ",
+     "focus": "ٱلۡفَلَقِ",
      "note": "Big qalqalah on ق when stopping."
     },
     {
@@ -1602,32 +1602,32 @@
     },
     {
      "ref": "108:1",
-     "text": "إِنَّآ أَعْطَيْنَـٰكَ",
-     "focus": "إِنَّآ أَعْطَيْنَـٰكَ",
+     "text": "إِنَّآ أَعۡطَيۡنَٰكَ",
+     "focus": "إِنَّآ أَعۡطَيۡنَٰكَ",
      "note": "Separated madd: hamza in the next word."
     },
     {
      "ref": "1:5",
-     "text": "نَسْتَعِينُ",
-     "focus": "نَسْتَعِينُ",
+     "text": "نَسۡتَعِينُ",
+     "focus": "نَسۡتَعِينُ",
      "note": "'Arid lil-sukun when you stop here."
     },
     {
      "ref": "106:1",
-     "text": "قُرَيْشٍ",
-     "focus": "قُرَيْشٍ",
+     "text": "قُرَيۡشٍ",
+     "focus": "قُرَيۡشٍ",
      "note": "Lin when stopping: ي with sukun after fatha."
     },
     {
      "ref": "2:9",
-     "text": "ءَامَنُوا۟",
-     "focus": "ءَامَنُوا۟",
+     "text": "ءَامَنُواْ",
+     "focus": "ءَامَنُواْ",
      "note": "Badal: hamza before the madd letter."
     },
     {
      "ref": "104:3",
-     "text": "مَالَهُۥٓ أَخْلَدَهُۥ",
-     "focus": "مَالَهُۥٓ أَخْلَدَهُۥ",
+     "text": "مَالَهُۥٓ أَخۡلَدَهُۥ",
+     "focus": "مَالَهُۥٓ أَخۡلَدَهُۥ",
      "note": "Big sila: هُۥ before a hamza."
     },
     {
@@ -1687,7 +1687,7 @@
           "out": "Separated",
           "tone": "madd45",
           "arabic": "جائز منفصل",
-          "detail": "4 or 5 counts: إِنَّآ أَعْطَيْنَـٰكَ"
+          "detail": "4 or 5 counts: إِنَّآ أَعۡطَيۡنَٰكَ"
          },
          "no": {
           "q": "Is there a permanent sukun or shadda after it?",
@@ -1719,7 +1719,7 @@
      },
      "title": "How long is this madd?",
      "notes": [
-      "Also 2 counts: badal (hamza before the madd: ءَامَنُوا۟), 'iwad (stopping on tanween fath) and small sila (هُۥ between two vowels). Big sila (هُۥ before a hamza): 4 or 5.",
+      "Also 2 counts: badal (hamza before the madd: ءَامَنُواْ), 'iwad (stopping on tanween fath) and small sila (هُۥ between two vowels). Big sila (هُۥ before a hamza): 4 or 5.",
       "Opening letters: نقص عسلكم 6 counts (ع 4 or 6), حي طهر 2 counts, alif none."
      ]
     }
@@ -1790,8 +1790,8 @@
    "examples": [
     {
      "ref": "2:60",
-     "text": "ٱضْرِب بِّعَصَاكَ",
-     "focus": "ٱضْرِب بِّعَصَاكَ",
+     "text": "ٱضۡرِب بِّعَصَاكَ",
+     "focus": "ٱضۡرِب بِّعَصَاكَ",
      "note": "Mithlayn: ب into ب."
     },
     {
@@ -1802,8 +1802,8 @@
     },
     {
      "ref": "7:176",
-     "text": "يَلْهَث ذَّٰلِكَ",
-     "focus": "يَلْهَثْ ذَّٰلِكَ",
+     "text": "يَلۡهَث ذَّٰلِكَ",
+     "focus": "يَلۡهَثۡ ذَّٰلِكَ",
      "note": "Mutajanisayn: ث into ذ."
     },
     {
@@ -1814,8 +1814,8 @@
     },
     {
      "ref": "77:20",
-     "text": "أَلَمْ نَخْلُقكُّم",
-     "focus": "أَلَمْ نَخْلُقكُّم",
+     "text": "أَلَمۡ نَخۡلُقكُّم",
+     "focus": "أَلَمۡ نَخۡلُقكُّم",
      "note": "Mutaqaribayn: ق into ك."
     }
    ],
@@ -1911,14 +1911,14 @@
    "examples": [
     {
      "ref": "1:6",
-     "text": "ٱهْدِنَا",
-     "focus": "ٱهْدِنَا",
+     "text": "ٱهۡدِنَا",
+     "focus": "ٱهۡدِنَا",
      "note": "Starting here: hamzat al-wasl with kasra."
     },
     {
      "ref": "40:60",
-     "text": "ٱدْعُونِىٓ",
-     "focus": "ٱدْعُونِىٓ",
+     "text": "ٱدۡعُونِىٓ",
+     "focus": "ٱدۡعُونِىٓ",
      "note": "Third letter has damma: start with damma."
     },
     {
@@ -2088,9 +2088,9 @@
    "arabic": "الكلمات الخاصة في رواية حفص",
    "summary": "A few words in Hafs's reading are read in an unusual way. They are marked with small signs in the mushaf.",
    "points": [
-    "Sakt (a short pause without breath) in four places: عِوَجًا ۜ قَيِّمًا, مَّرْقَدِنَا ۜ هَـٰذَا, مَنْ ۜ رَاقٍ, بَلْ ۜ رَانَ.",
+    "Sakt (a short pause without breath) in four places: عِوَجًا ۜ قَيِّمًا, مَّرۡقَدِنَا ۜ هَٰذَا, مَنۡ ۜ رَاقٍ, بَلۡ ۜ رَانَ.",
     "Imala (alif leaning toward ي) in one word: مَجْر۪ىٰهَا.",
-    "Ishmam (rounding the lips on the merged noon) in تَأْمَ۫نَّا.",
+    "Ishmam (rounding the lips on the merged noon) in تَأۡمَ۬نَّا.",
     "Tashil (easing the second hamza) in ءَا۬عْجَمِىٌّ."
    ],
    "examples": [
@@ -2102,20 +2102,20 @@
     },
     {
      "ref": "11:41",
-     "text": "مَجْر۪ىٰهَا",
-     "focus": "مَجْر۪ىٰهَا",
+     "text": "مَجۡر۪ىٰهَا",
+     "focus": "مَجۡر۪ىٰهَا",
      "note": "Imala: the only one in Hafs."
     },
     {
      "ref": "12:11",
-     "text": "تَأْمَ۫نَّا",
-     "focus": "تَأْمَ۫نَّا",
+     "text": "تَأۡمَ۬نَّا",
+     "focus": "تَأۡمَ۬نَّا",
      "note": "Ishmam on the noon."
     },
     {
      "ref": "41:44",
-     "text": "ءَا۬عْجَمِىٌّۭ",
-     "focus": "ءَا۬عْجَمِىٌّۭ",
+     "text": "ءَا۬عۡجَمِىٌّۭ",
+     "focus": "ءَا۬عۡجَمِىٌّۭ",
      "note": "Tashil of the second hamza."
     }
    ],
@@ -2144,7 +2144,7 @@
         },
         {
          "t": "36:52",
-         "a": "مَّرْقَدِنَا ۜ هَـٰذَا"
+         "a": "مَّرۡقَدِنَا ۜ هَٰذَا"
         },
         {
          "t": "75:27",
@@ -2174,7 +2174,7 @@
        "leaves": [
         {
          "t": "12:11",
-         "a": "تَأْمَ۫نَّا"
+         "a": "تَأۡمَ۬نَّا"
         }
        ],
        "arabic": "الإشمام"

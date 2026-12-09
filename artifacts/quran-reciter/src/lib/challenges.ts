@@ -121,6 +121,31 @@ export function findTargetIndexes(words: string[], targets: string[]): Set<numbe
   return found;
 }
 
+/** One listed ayah: words as matched (Uthmani) and as shown (mushaf spelling), same order. */
+export interface AyahWords {
+  ref: string;
+  match: string[];
+  shown: string[];
+}
+
+/**
+ * The mushaf spelling of a target phrase, taken from the listed ayat (the challenge
+ * lists are only a guide to the right words). A sakt phrase that runs across two
+ * ayat is found word by word. Returns null if the words aren't found.
+ */
+export function phraseInAyat(target: string, ayat: AyahWords[]): string | null {
+  for (const a of ayat) {
+    const span = findPhrase(a.match, target);
+    if (span) return a.shown.slice(span[0], span[1] + 1).join(" ");
+  }
+  const parts = target.split(/\s+/).filter((p) => skeleton(p));
+  if (parts.length > 1) {
+    const found = parts.map((p) => phraseInAyat(p, ayat));
+    if (found.every((f): f is string => f !== null)) return found.join(" ");
+  }
+  return null;
+}
+
 // ---- Progress (on this device) ----
 
 export interface ChallengeProgressEntry {

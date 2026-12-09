@@ -1,6 +1,6 @@
 import { Link, useRoute } from "wouter";
 import { ArrowLeft, ArrowRight, BookMarked, ChevronRight, Info, Lightbulb, ScanFace } from "lucide-react";
-import { LessonDiagram } from "@/components/lesson-diagram";
+import { LessonDiagram, Mixed } from "@/components/lesson-diagram";
 import { LessonVerseExample } from "@/components/lesson-verse";
 import rawDrills from "@data/drills.json";
 import type { DrillConfig } from "@/pages/drill";
@@ -84,7 +84,9 @@ function EnglishTrickCard({ t }: { t: LessonTrick }) {
           ))}
         </div>
       )}
-      <p className="text-xs text-foreground/85">{t.meaning}</p>
+      <p className="text-xs text-foreground/85">
+        <Mixed text={t.meaning} />
+      </p>
       <p className="text-[11px] text-muted-foreground">{t.source}</p>
     </li>
   );
@@ -124,7 +126,9 @@ function TrickCard({ t }: { t: LessonTrick }) {
           ))}
         </div>
       )}
-      <p className="text-xs text-foreground/85">{t.meaning}</p>
+      <p className="text-xs text-foreground/85">
+        <Mixed text={t.meaning} />
+      </p>
       <p className="text-[11px] text-muted-foreground">{t.source}</p>
     </li>
   );
@@ -227,7 +231,9 @@ function LessonPage({ id }: { id: string }) {
             {lesson.arabic}
           </span>
         </div>
-        <p className="text-sm text-foreground/90 leading-relaxed">{lesson.summary}</p>
+        <p className="text-sm text-foreground/90 leading-relaxed">
+          <Mixed text={lesson.summary} />
+        </p>
       </header>
 
       {(lesson.id === "makharij" || lesson.id === "sifat") && <LettersExplorerCard compact />}
@@ -254,7 +260,9 @@ function LessonPage({ id }: { id: string }) {
           {lesson.points.map((p, i) => (
             <li key={i} className="flex gap-2.5 text-sm leading-relaxed">
               <span className="mt-2 h-1.5 w-1.5 rounded-full bg-accent shrink-0" aria-hidden />
-              <span>{p}</span>
+              <span>
+                <Mixed text={p} />
+              </span>
             </li>
           ))}
         </ul>

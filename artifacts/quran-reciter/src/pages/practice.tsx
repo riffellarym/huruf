@@ -44,6 +44,7 @@ import {
   type KhatmState,
 } from "@/lib/khatm-store";
 import { cn } from "@/lib/utils";
+import { mushafOf } from "@/lib/mushaf";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -545,7 +546,7 @@ export default function Practice() {
                       );
                     }
                     if (w.charType !== "word") {
-                      return <span key={w.id} className="mx-1">{w.textUthmani}</span>;
+                      return <span key={w.id} className="mx-1">{mushafOf(w)}</span>;
                     }
                     const wa = analysisByPos.get(w.position);
                     const isActive = activePos === w.position;
@@ -590,7 +591,7 @@ export default function Practice() {
                         )}
                         data-focus={isFocus ? "true" : undefined}
                       >
-                        <TajweedText className="leading-[1.85]" parts={w.tajweed} text={w.textUthmani} enabled={!isActive} />
+                        <TajweedText className="leading-[1.85]" parts={w.tajweed} text={mushafOf(w)} enabled={!isActive} />
                         {!statusLabel && isFocus && !isActive && (
                           <span dir="ltr" className="font-sans text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full -mt-1 mb-0.5 leading-none bg-accent/25 text-[hsl(30_70%_30%)]">
                             Focus
@@ -623,7 +624,7 @@ export default function Practice() {
                   {tappedWord ? (
                     <>
                       <div key={tappedWord.id} className="rise flex items-center gap-4">
-                        <span dir="rtl" className="font-quran text-[30px] text-accent leading-none">{tappedWord.textUthmani}</span>
+                        <span dir="rtl" className="font-quran text-[30px] text-accent leading-none">{mushafOf(tappedWord)}</span>
                         <div className="min-w-0 flex-1">
                           <p className="font-serif italic text-lg leading-tight" data-testid="text-word-translit">{tappedWord.transliteration ?? "—"}</p>
                           <p className="text-sm text-primary-foreground/70" data-testid="text-word-meaning">{tappedWord.translation ?? "No meaning available"}</p>

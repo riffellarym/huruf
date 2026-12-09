@@ -226,6 +226,9 @@ components:
           type: string
         textUthmani:
           type: string
+        textMushaf:
+          type: string
+          description: The word as printed in the King Fahd Complex mushaf (Quran Foundation's text_qpc_hafs), for display in the KFGQPC Hafs font. Tajweed parts spell this text.
         audioUrl:
           type: ["string", "null"]
         translation:
@@ -234,7 +237,7 @@ components:
           type: ["string", "null"]
         tajweed:
           type: array
-          description: Tajweed colour parts from Quran Foundation's text_uthmani_tajweed; present only when they spell the word exactly.
+          description: Tajweed colour parts from Quran Foundation's text_uthmani_tajweed, re-spelled in textMushaf's letters; present only when the two line up.
           items:
             $ref: "#/components/schemas/TajweedPart"
       required:
