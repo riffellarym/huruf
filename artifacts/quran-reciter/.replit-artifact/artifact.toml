@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Tartil — Quran Recitation"
+description = "A Quran recitation web app for non-Arabic speakers featuring Arabic Uthmani script, syllable-by-syllable phonetic transliteration, word-by-word breakdown with tajweed pronunciation hints, real audio recitation playback with adjustable speed and verse looping, English translations, bookmarks, and daily recitation progress tracking."
+version = "1.0.0"
+id = "artifacts/quran-reciter"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24864
+
+[services.development]
+run = "pnpm --filter @workspace/quran-reciter run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/quran-reciter", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/quran-reciter/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24864"
+BASE_PATH = "/"
