@@ -67,7 +67,11 @@ async function fetchPage(pageNumber: number): Promise<PageDetail> {
 }
 
 export default function PageMode() {
-  const [pageNumber, setPageNumber] = useState(1);
+  const [pageNumber, setPageNumber] = useState(() => {
+    if (typeof window === "undefined") return 1;
+    const p = Number(new URLSearchParams(window.location.search).get("page"));
+    return Number.isInteger(p) && p >= 1 && p <= 604 ? p : 1;
+  });
 
   const pageQ = useQuery({
     queryKey: ["mushaf-page", pageNumber],
