@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useAnalyzeRecitation } from "@workspace/api-client-react";
+import type { AnalyzeRecitationResult } from "@workspace/api-client-react";
 import {
   Mic,
   Square,
@@ -10,6 +10,7 @@ import {
   Volume2,
   ShieldCheck,
   AlertCircle,
+  Loader2,
   Sparkles,
 } from "lucide-react";
 import {
@@ -25,8 +26,9 @@ import {
 } from "@/lib/recording-store";
 import { cn } from "@/lib/utils";
 
-const CONSENT_STORAGE_KEY = "huruf_mic_agreed_v1";
+const CONSENT_STORAGE_KEY = "huruf_mic_agreed_v2";
 const METER_BARS = 14;
+const ANALYSIS_TIMEOUT_MS = 20_000;
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -38,11 +40,27 @@ function formatTimer(ms: number): string {
   return `${mins}:${String(secs).padStart(2, "0")}`;
 }
 
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = typeof reader.result === "string" ? reader.result : "";
+      const idx = result.indexOf(",");
+      resolve(idx >= 0 ? result.slice(idx + 1) : result);
+    };
+    reader.onerror = () => reject(reader.error ?? new Error("Failed to read audio"));
+    reader.readAsDataURL(blob);
+  });
+}
+
 export interface ReciteSectionProps {
   verseKey: string;
   textUthmani: string;
   hasReferenceAudio: boolean;
   referencePlaying: boolean;
+  analysis: AnalyzeRecitationResult | null;
+  onAnalysisChange: (result: AnalyzeRecitationResult | null) => void;
+  onSelectFlaggedWord: (position: number) => void;
   onStopAllAudio: () => void;
   onPlayReference: (fromStart: boolean, onComplete?: () => void) => void;
   onPauseReference: () => void;
@@ -53,6 +71,9 @@ export function ReciteSection({
   textUthmani,
   hasReferenceAudio,
   referencePlaying,
+  analysis,
+  onAnalysisChange,
+  onSelectFlaggedWord,
   onStopAllAudio,
   onPlayReference,
   onPauseReference,
@@ -77,17 +98,16 @@ export function ReciteSection({
 
   const [myPlaying, setMyPlaying] = useState(false);
   const [comparePhase, setComparePhase] = useState<"idle" | "husary" | "learner">("idle");
-  const [feedbackStatus, setFeedbackStatus] = useState<string | null>(null);
+
+  const [analysing, setAnalysing] = useState(false);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
 
   const recorderRef = useRef<ActiveRecorder | null>(null);
   const myAudioRef = useRef<HTMLAudioElement | null>(null);
   const myAudioUrlRef = useRef<string | null>(null);
   const comparePhaseRef = useRef(comparePhase);
   comparePhaseRef.current = comparePhase;
-
-  const analyzeMutation = useAnalyzeRecitation();
-  const analyzeMutateRef = useRef(analyzeMutation.mutate);
-  analyzeMutateRef.current = analyzeMutation.mutate;
+  const analyzeAbortRef = useRef<AbortController | null>(null);
 
   const stopMyAudio = useCallback(() => {
     if (myAudioRef.current) {
@@ -104,6 +124,60 @@ export function ReciteSection({
     stopMyAudio();
     onPauseReference();
   }, [stopMyAudio, onPauseReference]);
+
+  const runAnalysis = useCallback(
+    async (record: SavedRecording) => {
+      if (!textUthmani) return;
+      analyzeAbortRef.current?.abort();
+      const controller = new AbortController();
+      analyzeAbortRef.current = controller;
+
+      setAnalysing(true);
+      setAnalysisError(null);
+      onAnalysisChange(null);
+
+      const timeoutId = window.setTimeout(() => controller.abort(), ANALYSIS_TIMEOUT_MS);
+
+      try {
+        const audioBase64 = await blobToBase64(record.blob);
+        const res = await fetch(`${import.meta.env.BASE_URL}api/analyze`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            verseKey: record.verseKey,
+            textUthmani,
+            audioBase64,
+          }),
+          signal: controller.signal,
+        });
+
+        if (!res.ok) {
+          const errJson = (await res.json().catch(() => ({}))) as { error?: string };
+          throw new Error(errJson.error ?? `Analysis failed (${res.status})`);
+        }
+
+        const data = (await res.json()) as AnalyzeRecitationResult;
+        if (controller.signal.aborted) return;
+        onAnalysisChange(data);
+      } catch (err) {
+        if (analyzeAbortRef.current !== controller) return;
+        const isTimeout = err instanceof DOMException && err.name === "AbortError";
+        setAnalysisError(
+          isTimeout
+            ? "Analysis took longer than 20 seconds. Your recording is saved — try again."
+            : err instanceof Error
+              ? err.message
+              : "Pronunciation analysis could not complete. Your recording is saved.",
+        );
+      } finally {
+        clearTimeout(timeoutId);
+        if (analyzeAbortRef.current === controller) {
+          setAnalysing(false);
+        }
+      }
+    },
+    [textUthmani, onAnalysisChange],
+  );
 
   // Revoke previous object URL when saved recording changes
   useEffect(() => {
@@ -127,6 +201,8 @@ export function ReciteSection({
     let cancelled = false;
     recorderRef.current?.cancel();
     recorderRef.current = null;
+    analyzeAbortRef.current?.abort();
+    analyzeAbortRef.current = null;
     stopMyAudio();
     setRecording(false);
     setElapsedMs(0);
@@ -134,7 +210,9 @@ export function ReciteSection({
     setStopNote(null);
     setMicError(null);
     setComparePhase("idle");
-    setFeedbackStatus(null);
+    setAnalysing(false);
+    setAnalysisError(null);
+    onAnalysisChange(null);
     setLoadingSaved(true);
 
     getSavedRecording(verseKey).then((rec) => {
@@ -146,12 +224,13 @@ export function ReciteSection({
     return () => {
       cancelled = true;
     };
-  }, [verseKey, stopMyAudio]);
+  }, [verseKey, stopMyAudio, onAnalysisChange]);
 
   // Cleanup on unmount
   useEffect(() => {
     return () => {
       recorderRef.current?.cancel();
+      analyzeAbortRef.current?.abort();
       if (myAudioRef.current) {
         myAudioRef.current.pause();
         myAudioRef.current = null;
@@ -159,32 +238,15 @@ export function ReciteSection({
     };
   }, []);
 
-  // Check analysis endpoint status when a saved recording exists (without uploading audio)
-  useEffect(() => {
-    if (!saved || !textUthmani) return;
-    analyzeMutateRef.current(
-      { data: { verseKey, textUthmani, audioBase64: null } },
-      {
-        onSuccess: (res) => {
-          setFeedbackStatus(res.status);
-        },
-      },
-    );
-  }, [saved, verseKey, textUthmani]);
-
-  // If reference playback stops externally while in compare "husary" phase, clear compare state
-  useEffect(() => {
-    if (!referencePlaying && comparePhase === "husary") {
-      // Handled via onComplete when natural end; if user manually paused reference, reset compare
-    }
-  }, [referencePlaying, comparePhase]);
-
   const beginRecording = useCallback(async () => {
     onStopAllAudio();
     stopMyAudio();
+    analyzeAbortRef.current?.abort();
     setComparePhase("idle");
     setMicError(null);
     setStopNote(null);
+    setAnalysisError(null);
+    onAnalysisChange(null);
     setElapsedMs(0);
     setLevel(0);
 
@@ -213,6 +275,7 @@ export function ReciteSection({
         };
         setSaved(record);
         saveRecording(record);
+        void runAnalysis(record);
       },
     });
 
@@ -220,14 +283,14 @@ export function ReciteSection({
       recorderRef.current = active;
       setRecording(true);
     }
-  }, [onStopAllAudio, stopMyAudio, verseKey]);
+  }, [onStopAllAudio, stopMyAudio, onAnalysisChange, verseKey, runAnalysis]);
 
   const handleRecordTap = () => {
     if (!hasAgreed) {
       setShowConsent(true);
       return;
     }
-    beginRecording();
+    void beginRecording();
   };
 
   const handleAgreeAndRecord = () => {
@@ -238,7 +301,7 @@ export function ReciteSection({
     }
     setHasAgreed(true);
     setShowConsent(false);
-    beginRecording();
+    void beginRecording();
   };
 
   const handleStopRecording = () => {
@@ -314,6 +377,18 @@ export function ReciteSection({
     });
   };
 
+  const counts = analysis?.words.reduce(
+    (acc, w) => {
+      if (w.status === "correct") acc.correct += 1;
+      else if (w.status === "minor") acc.minor += 1;
+      else acc.wrong += 1;
+      return acc;
+    },
+    { correct: 0, minor: 0, wrong: 0 },
+  );
+
+  const flaggedWords = analysis?.words.filter((w) => w.status !== "correct") ?? [];
+
   return (
     <section
       aria-labelledby="recite-heading"
@@ -351,7 +426,8 @@ export function ReciteSection({
           <div className="flex items-start gap-3">
             <ShieldCheck className="h-5 w-5 text-primary shrink-0 mt-0.5" aria-hidden />
             <p className="text-sm leading-relaxed text-foreground">
-              Your recording stays on this device and is not uploaded.
+              Your recording stays on this device and is uploaded only for pronunciation analysis.
+              It is not stored on the server.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -451,7 +527,6 @@ export function ReciteSection({
             </span>
           </div>
 
-          {/* Live level meter */}
           <div
             role="meter"
             aria-label="Microphone input level"
@@ -500,9 +575,129 @@ export function ReciteSection({
           </div>
         </div>
       ) : saved ? (
-        /* Post-recording playback & comparison controls */
+        /* Post-recording playback, analysis & comparison controls */
         <div className="space-y-3" data-testid="panel-post-recording">
           {stopNote && <p className="text-xs text-muted-foreground">{stopNote}</p>}
+
+          {/* Analysis loading / error / summary */}
+          {analysing && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 flex items-center gap-3 text-sm text-primary"
+              data-testid="status-analysing"
+            >
+              <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden />
+              <span>Analysing…</span>
+            </div>
+          )}
+
+          {analysisError && !analysing && (
+            <div
+              role="alert"
+              className="rounded-xl border border-destructive/35 bg-destructive/5 p-3.5 space-y-2.5"
+              data-testid="panel-analysis-error"
+            >
+              <div className="flex items-start gap-2.5 text-sm text-destructive">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden />
+                <span>{analysisError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => void runAnalysis(saved)}
+                data-testid="button-retry-analysis"
+                className={cn(
+                  "min-h-[44px] px-4 rounded-xl border border-border bg-background text-xs font-medium text-foreground inline-flex items-center gap-2",
+                  FOCUS_RING,
+                )}
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+                Retry
+              </button>
+            </div>
+          )}
+
+          {analysis && analysis.status === "ok" && counts && !analysing && (
+            <div
+              className="rounded-xl border border-border bg-background/70 p-3.5 space-y-3"
+              data-testid="panel-analysis-summary"
+            >
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600/15 text-emerald-800 px-2.5 py-1">
+                  <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden />
+                  {counts.correct} Correct
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 text-amber-800 px-2.5 py-1">
+                  <span className="h-2 w-2 rounded-full bg-amber-500" aria-hidden />
+                  {counts.minor} Tajweed
+                </span>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-600/15 text-rose-800 px-2.5 py-1">
+                  <span className="h-2 w-2 rounded-full bg-rose-600" aria-hidden />
+                  {counts.wrong} Check / Missed
+                </span>
+              </div>
+
+              {flaggedWords.length > 0 ? (
+                <div className="space-y-1.5">
+                  <p className="text-xs text-muted-foreground">
+                    Tap a flagged word above or below to hear it and see the remark:
+                  </p>
+                  <div className="flex flex-wrap gap-2" dir="rtl">
+                    {flaggedWords.map((w) => (
+                      <button
+                        key={w.position}
+                        type="button"
+                        onClick={() => onSelectFlaggedWord(w.position)}
+                        data-testid={`button-flagged-${w.position}`}
+                        className={cn(
+                          "min-h-[44px] px-3 rounded-xl border text-sm inline-flex items-center gap-2 active:scale-[0.98] transition-transform",
+                          w.status === "minor"
+                            ? "border-amber-500/50 bg-amber-500/10 text-amber-900"
+                            : "border-rose-500/50 bg-rose-500/10 text-rose-900",
+                          FOCUS_RING,
+                        )}
+                      >
+                        <span className="font-quran text-xl leading-none">{w.word}</span>
+                        <span dir="ltr" className="text-[11px] font-medium">
+                          {w.status === "minor"
+                            ? "Tajweed"
+                            : w.status === "missed"
+                              ? "Missed"
+                              : "Check"}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p className="text-xs text-emerald-800 font-medium">
+                  All words matched the expected recitation.
+                </p>
+              )}
+
+              <p
+                className="text-[11px] text-muted-foreground border-t border-border/60 pt-2"
+                data-testid="text-ai-disclaimer"
+              >
+                AI practice feedback. It can be wrong and does not replace a teacher.
+              </p>
+            </div>
+          )}
+
+          {!analysis && !analysing && !analysisError && (
+            <button
+              type="button"
+              onClick={() => void runAnalysis(saved)}
+              data-testid="button-analyse-saved"
+              className={cn(
+                "min-h-[44px] w-full px-4 py-2.5 rounded-xl border border-accent/50 bg-accent/10 text-sm font-medium text-foreground inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform",
+                FOCUS_RING,
+              )}
+            >
+              <Sparkles className="h-4 w-4 text-accent shrink-0" aria-hidden />
+              Analyse saved recording
+            </button>
+          )}
 
           {comparePhase !== "idle" && (
             <div
@@ -599,16 +794,6 @@ export function ReciteSection({
               Try again
             </button>
           </div>
-
-          {feedbackStatus === "not_available" && (
-            <div
-              className="rounded-xl bg-muted/60 px-3.5 py-2.5 flex items-center gap-2 text-xs text-muted-foreground"
-              data-testid="text-feedback-coming-soon"
-            >
-              <Sparkles className="h-3.5 w-3.5 text-accent shrink-0" aria-hidden />
-              <span>Pronunciation feedback coming soon</span>
-            </div>
-          )}
         </div>
       ) : (
         /* Initial Record CTA */
@@ -629,8 +814,8 @@ export function ReciteSection({
             </button>
             <p className="text-xs text-muted-foreground">
               {hasAgreed
-                ? "Saved locally on this device · 16 kHz WAV"
-                : "Your recording stays on this device and is not uploaded."}
+                ? "Audio uploaded only for analysis · never stored on server"
+                : "Your recording stays on this device and is uploaded only for pronunciation analysis. It is not stored on the server."}
             </p>
           </div>
         )

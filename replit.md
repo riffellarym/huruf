@@ -23,7 +23,11 @@ HURUF is a mobile-first Quran recitation practice web app for non-Arabic speaker
 - `artifacts/api-server/src/lib/quran-foundation.ts` — Server-only OAuth2 `client_credentials` token cache & Quran Foundation Content API v4 client
 - `artifacts/api-server/src/lib/quran-chapters-index.ts` — 114-surah index metadata used to populate picker order when pre-live serves Surahs 1–2
 - `artifacts/api-server/src/routes/quran.ts` — Express routes validating and serving chapters, reciters, and verses
-- `artifacts/quran-reciter/src/pages/practice.tsx` — Mobile-first HURUF practice workspace (ayah picker, RTL Uthmani reader, word-by-word audio, synchronized reference playback)
+- `artifacts/api-server/src/lib/analysis-service.ts` — Spawns and supervises the internal Python analysis service (`127.0.0.1:5055`) in both development and published deployments
+- `analysis/server.py` — Internal FastAPI service loading HisnLabs Tajweed v2 (ONNX int8, CPU-only) and `imam.py` once at startup (Hafs, English feedback)
+- `artifacts/quran-reciter/src/pages/practice.tsx` — Mobile-first HURUF practice workspace (ayah picker, RTL Uthmani reader, word-by-word audio, synchronized reference playback, colour-coded pronunciation feedback)
+- `artifacts/quran-reciter/src/components/recite-section.tsx` — Recite section with privacy consent, 16 kHz mono WAV recording, IndexedDB persistence, Compare playback, and 20 s analysis timeout/retry
+- `CREDITS.md` — Attribution and licences for HisnLabs Tajweed v2 (Apache-2.0), quran-transcript (MIT), and Quran Foundation
 
 ## Architecture decisions
 

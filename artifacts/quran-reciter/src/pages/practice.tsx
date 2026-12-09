@@ -5,7 +5,11 @@ import {
   useGetVerse,
   getGetVerseQueryKey,
 } from "@workspace/api-client-react";
-import type { VerseWord } from "@workspace/api-client-react";
+import type {
+  VerseWord,
+  AnalyzeRecitationResult,
+  WordAnalysis,
+} from "@workspace/api-client-react";
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, RefreshCw } from "lucide-react";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ReciteSection } from "@/components/recite-section";
@@ -44,6 +48,15 @@ export default function Practice() {
   const [showTranslation, setShowTranslation] = useState(true);
   const [showTranslit, setShowTranslit] = useState(true);
   const [speed, setSpeed] = useState<0.75 | 1>(1);
+  const [analysis, setAnalysis] = useState<AnalyzeRecitationResult | null>(null);
+
+  const analysisByPos = useMemo(() => {
+    const map = new Map<number, WordAnalysis>();
+    for (const w of analysis?.words ?? []) {
+      map.set(w.position, w);
+    }
+    return map;
+  }, [analysis]);
 
   // --- Audio engine
   const refAudio = useRef<HTMLAudioElement | null>(null);
@@ -291,36 +304,132 @@ export default function Practice() {
               </div>
             ) : verse ? (
               <>
-                <p dir="rtl" lang="ar" className="font-quran mt-7 text-[32px] sm:text-[38px] leading-[2.3] text-right" data-testid="text-arabic">
-                  {verse.words.map((w) => w.charType === "end" ? (
-                    <span key={w.id} className="inline-grid place-items-center mx-1 h-11 min-w-11 px-1 rounded-full border border-accent/60 text-accent text-[22px] align-middle">
-                      {w.textUthmani || toArabicDigits(verse.verseNumber)}
-                    </span>
-                  ) : w.charType === "word" ? (
-                    <button key={w.id} onClick={() => tapWord(w)} data-testid={`button-word-${w.position}`}
-                      className={cn(
-                        "relative mx-[3px] px-1.5 rounded-xl transition-[background-color,color,transform] duration-300 ease-out active:scale-95",
-                        activePos === w.position ? "bg-accent text-accent-foreground -translate-y-0.5" :
-                        tappedWord?.id === w.id ? "bg-primary-foreground/12 text-accent" : "hover:bg-primary-foreground/8",
-                      )}>
-                      {w.textUthmani}
-                    </button>
-                  ) : <span key={w.id} className="mx-1">{w.textUthmani}</span>)}
-                </p>
-
-                <div className="mt-4 min-h-[64px] rounded-2xl bg-primary-foreground/[0.06] px-4 py-3 transition-all" data-testid="panel-word-detail">
-                  {tappedWord ? (
-                    <div key={tappedWord.id} className="rise flex items-center gap-4">
-                      <span dir="rtl" className="font-quran text-[30px] text-accent leading-none">{tappedWord.textUthmani}</span>
-                      <div className="min-w-0 flex-1">
-                        <p className="font-serif italic text-lg leading-tight" data-testid="text-word-translit">{tappedWord.transliteration ?? "—"}</p>
-                        <p className="text-sm text-primary-foreground/70" data-testid="text-word-meaning">{tappedWord.translation ?? "No meaning available"}</p>
-                      </div>
-                      <button onClick={() => tapWord(tappedWord)} aria-label="Replay word" data-testid="button-replay-word"
-                        className={cn("h-10 w-10 grid place-items-center rounded-full border border-accent/50 text-accent", wordPlaying && "bg-accent text-accent-foreground")}>
-                        <Volume2 className="h-4 w-4" />
+                <div dir="rtl" lang="ar" className="font-quran mt-7 text-[32px] sm:text-[38px] leading-[2.1] text-right flex flex-wrap items-start gap-x-1.5 gap-y-3" data-testid="text-arabic">
+                  {verse.words.map((w) => {
+                    if (w.charType === "end") {
+                      return (
+                        <span key={w.id} className="inline-grid place-items-center mx-1 mt-2 h-11 min-w-11 px-1 rounded-full border border-accent/60 text-accent text-[22px] align-middle">
+                          {w.textUthmani || toArabicDigits(verse.verseNumber)}
+                        </span>
+                      );
+                    }
+                    if (w.charType !== "word") {
+                      return <span key={w.id} className="mx-1">{w.textUthmani}</span>;
+                    }
+                    const wa = analysisByPos.get(w.position);
+                    const isActive = activePos === w.position;
+                    const isSelected = tappedWord?.id === w.id;
+                    const statusStyle =
+                      wa?.status === "correct"
+                        ? "bg-emerald-400/20 ring-1 ring-emerald-300/60 text-emerald-50"
+                        : wa?.status === "minor"
+                          ? "bg-amber-400/25 ring-1 ring-amber-300/80 text-amber-50"
+                          : wa?.status === "wrong" || wa?.status === "missed"
+                            ? "bg-rose-500/30 ring-1 ring-rose-300/85 text-rose-50"
+                            : "";
+                    const statusLabel =
+                      wa?.status === "correct"
+                        ? "Correct"
+                        : wa?.status === "minor"
+                          ? "Tajweed"
+                          : wa?.status === "missed"
+                            ? "Missed"
+                            : wa?.status === "wrong"
+                              ? "Check"
+                              : null;
+                    return (
+                      <button
+                        key={w.id}
+                        type="button"
+                        onClick={() => tapWord(w)}
+                        data-testid={`button-word-${w.position}`}
+                        className={cn(
+                          "relative min-h-[44px] px-2 py-1 rounded-xl inline-flex flex-col items-center transition-[background-color,color,transform] duration-300 ease-out active:scale-95",
+                          FOCUS_RING,
+                          isActive
+                            ? "bg-accent text-accent-foreground -translate-y-0.5 ring-2 ring-accent"
+                            : statusStyle
+                              ? cn(statusStyle, isSelected && "ring-2 ring-primary-foreground")
+                              : isSelected
+                                ? "bg-primary-foreground/12 text-accent"
+                                : "hover:bg-primary-foreground/8",
+                        )}
+                      >
+                        <span className="leading-[1.85]">{w.textUthmani}</span>
+                        {statusLabel && (
+                          <span
+                            dir="ltr"
+                            className={cn(
+                              "font-sans text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full -mt-1 mb-0.5 leading-none",
+                              isActive
+                                ? "bg-accent-foreground/15 text-accent-foreground"
+                                : wa?.status === "correct"
+                                  ? "bg-emerald-300/25 text-emerald-100"
+                                  : wa?.status === "minor"
+                                    ? "bg-amber-300/30 text-amber-100"
+                                    : "bg-rose-300/30 text-rose-100",
+                            )}
+                          >
+                            {statusLabel}
+                          </span>
+                        )}
                       </button>
-                    </div>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-4 min-h-[64px] rounded-2xl bg-primary-foreground/[0.06] px-4 py-3 transition-all space-y-3" data-testid="panel-word-detail">
+                  {tappedWord ? (
+                    <>
+                      <div key={tappedWord.id} className="rise flex items-center gap-4">
+                        <span dir="rtl" className="font-quran text-[30px] text-accent leading-none">{tappedWord.textUthmani}</span>
+                        <div className="min-w-0 flex-1">
+                          <p className="font-serif italic text-lg leading-tight" data-testid="text-word-translit">{tappedWord.transliteration ?? "—"}</p>
+                          <p className="text-sm text-primary-foreground/70" data-testid="text-word-meaning">{tappedWord.translation ?? "No meaning available"}</p>
+                        </div>
+                        <button type="button" onClick={() => tapWord(tappedWord)} aria-label="Replay word" data-testid="button-replay-word"
+                          className={cn("h-11 w-11 grid place-items-center rounded-full border border-accent/50 text-accent", wordPlaying && "bg-accent text-accent-foreground", FOCUS_RING)}>
+                          <Volume2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                      {(() => {
+                        const wa = analysisByPos.get(tappedWord.position);
+                        if (!wa || wa.mistakes.length === 0) return null;
+                        return (
+                          <div className="border-t border-primary-foreground/15 pt-2.5 space-y-2" data-testid="panel-word-mistakes">
+                            {wa.mistakes.map((m, idx) => (
+                              <div key={idx} className="rounded-xl bg-primary-foreground/10 px-3 py-2 text-xs space-y-1">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span
+                                    className={cn(
+                                      "uppercase tracking-wider text-[10px] font-semibold px-2 py-0.5 rounded-full",
+                                      wa.status === "minor"
+                                        ? "bg-amber-300/25 text-amber-100"
+                                        : "bg-rose-300/25 text-rose-100",
+                                    )}
+                                  >
+                                    {m.type}
+                                  </span>
+                                  {(m.expectedLetter || m.heardLetter) && (
+                                    <span className="text-primary-foreground/80">
+                                      Expected:{" "}
+                                      <span dir="rtl" className="font-quran text-base text-accent mx-0.5">
+                                        {m.expectedLetter ?? "—"}
+                                      </span>
+                                      {" · "}Heard:{" "}
+                                      <span dir="rtl" className="font-quran text-base text-primary-foreground mx-0.5">
+                                        {m.heardLetter ?? "—"}
+                                      </span>
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-primary-foreground/95 leading-relaxed">{m.remark}</p>
+                              </div>
+                            ))}
+                          </div>
+                        );
+                      })()}
+                    </>
                   ) : (
                     <p className="text-sm text-primary-foreground/55 leading-relaxed pt-1">Tap any word to hear it alone, with its sound and meaning.</p>
                   )}
@@ -337,6 +446,12 @@ export default function Practice() {
             textUthmani={verse.textUthmani}
             hasReferenceAudio={Boolean(rec)}
             referencePlaying={playing}
+            analysis={analysis}
+            onAnalysisChange={setAnalysis}
+            onSelectFlaggedWord={(pos) => {
+              const found = verse.words.find((w) => w.position === pos && w.charType === "word");
+              if (found) tapWord(found);
+            }}
             onStopAllAudio={stopAllAudio}
             onPlayReference={(fromStart, onComplete) => play(fromStart, onComplete)}
             onPauseReference={() => stopRef(false)}
