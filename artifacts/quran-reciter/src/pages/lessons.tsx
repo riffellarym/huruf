@@ -1,0 +1,201 @@
+import { Link, useRoute } from "wouter";
+import { ArrowLeft, ArrowRight, BookMarked, ChevronRight, Info, Mic } from "lucide-react";
+import { useListChapters } from "@workspace/api-client-react";
+import { LessonDiagram } from "@/components/lesson-diagram";
+import { LESSONS, LESSONS_NOTE, exampleHref, lessonById } from "@/lib/lessons";
+import { cn } from "@/lib/utils";
+
+const FOCUS_RING =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+function LessonsIndex() {
+  return (
+    <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-6 pb-16 space-y-5">
+      <div className="rise space-y-1">
+        <div className="flex items-center gap-2 text-primary">
+          <BookMarked className="h-5 w-5 text-accent" aria-hidden />
+          <h1 className="font-serif text-2xl tracking-wide" data-testid="heading-lessons">
+            Tajweed lessons
+          </h1>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          The rules of reciting the Quran (Hafs 'an 'Asim), one at a time, each with a summary diagram and
+          examples you can listen to and recite.
+        </p>
+      </div>
+
+      <ol className="space-y-2.5" data-testid="list-lessons">
+        {LESSONS.map((l) => (
+          <li key={l.id}>
+            <Link
+              href={`/lessons/${l.id}`}
+              data-testid={`link-lesson-${l.id}`}
+              className={cn(
+                "min-h-[64px] rounded-xl border bg-card/85 px-4 py-3 flex items-center gap-3 hover:bg-secondary/75 transition-colors",
+                FOCUS_RING,
+              )}
+            >
+              <span className="h-9 w-9 shrink-0 rounded-full bg-primary/10 text-primary text-sm font-semibold grid place-items-center tabular-nums">
+                {l.number}
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block font-medium text-foreground">{l.title}</span>
+                <span className="block text-xs text-muted-foreground truncate">{l.summary}</span>
+              </span>
+              <span dir="rtl" lang="ar" className="hidden sm:block font-quran text-lg text-primary shrink-0">
+                {l.arabic}
+              </span>
+              <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ol>
+
+      <p className="text-[11px] text-muted-foreground flex items-start gap-1.5">
+        <Info className="h-3.5 w-3.5 shrink-0 mt-px" aria-hidden />
+        {LESSONS_NOTE}
+      </p>
+    </main>
+  );
+}
+
+function LessonPage({ id }: { id: string }) {
+  const lesson = lessonById(id);
+  const chaptersQ = useListChapters();
+  const surahName = (ref: string) => {
+    const s = Number(ref.split(":")[0]);
+    return chaptersQ.data?.chapters.find((c) => c.id === s)?.nameSimple ?? "Surah";
+  };
+
+  if (!lesson) {
+    return (
+      <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-6 pb-16 space-y-3">
+        <p className="text-sm">This lesson doesn't exist.</p>
+        <Link href="/lessons" className="text-sm text-primary underline">
+          All lessons
+        </Link>
+      </main>
+    );
+  }
+  const prev = LESSONS[lesson.number - 2];
+  const next = LESSONS[lesson.number];
+
+  return (
+    <main className="flex-1 w-full max-w-3xl mx-auto px-4 pt-6 pb-16 space-y-5">
+      <Link
+        href="/lessons"
+        className={cn("inline-flex items-center gap-1.5 text-sm text-primary rounded", FOCUS_RING)}
+        data-testid="link-all-lessons"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden /> All lessons
+      </Link>
+
+      <header className="rise space-y-2">
+        <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">
+          Lesson {lesson.number} of {LESSONS.length}
+        </p>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h1 className="font-serif text-2xl text-primary" data-testid="heading-lesson">
+            {lesson.title}
+          </h1>
+          <span dir="rtl" lang="ar" className="font-quran text-2xl text-primary">
+            {lesson.arabic}
+          </span>
+        </div>
+        <p className="text-sm text-foreground/90 leading-relaxed">{lesson.summary}</p>
+      </header>
+
+      <section className="rise rounded-2xl border bg-card/90 p-4 sm:p-5 space-y-3" aria-labelledby="diagram-heading">
+        <h2 id="diagram-heading" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          Summary
+        </h2>
+        <LessonDiagram diagram={lesson.diagram} />
+      </section>
+
+      <section className="rise rounded-2xl border bg-card/90 p-4 sm:p-5 space-y-3" aria-labelledby="rules-heading">
+        <h2 id="rules-heading" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          The rules
+        </h2>
+        <ul className="space-y-2">
+          {lesson.points.map((p, i) => (
+            <li key={i} className="flex gap-2.5 text-sm leading-relaxed">
+              <span className="mt-2 h-1.5 w-1.5 rounded-full bg-accent shrink-0" aria-hidden />
+              <span>{p}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="rise rounded-2xl border bg-card/90 p-4 sm:p-5 space-y-3" aria-labelledby="examples-heading">
+        <h2 id="examples-heading" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          Examples from the Quran
+        </h2>
+        <ul className="grid gap-2.5 sm:grid-cols-2">
+          {lesson.examples.map((ex, i) => (
+            <li key={i} className="rounded-xl border bg-background p-3 space-y-2" data-testid={`example-${lesson.id}-${i}`}>
+              <p dir="rtl" lang="ar" className="mushaf-page font-quran text-[26px] leading-[1.8] text-right px-3 py-1.5">
+                {ex.text}
+              </p>
+              <p className="text-xs text-foreground/85">{ex.note}</p>
+              <Link
+                href={exampleHref(lesson, ex)}
+                data-testid={`link-example-${lesson.id}-${i}`}
+                className={cn(
+                  "min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border px-3 text-xs font-medium bg-card hover:bg-secondary",
+                  FOCUS_RING,
+                )}
+              >
+                <Mic className="h-3.5 w-3.5" aria-hidden /> Listen &amp; recite · {surahName(ex.ref)} {ex.ref}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {lesson.links.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {lesson.links.map((l) => (
+            <Link
+              key={l.href}
+              href={l.href}
+              className={cn(
+                "min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-accent/50 bg-accent/10 px-3.5 text-sm font-medium",
+                FOCUS_RING,
+              )}
+            >
+              Practise: {l.label} <ChevronRight className="h-4 w-4" aria-hidden />
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <nav className="flex items-center justify-between gap-3 border-t pt-4" aria-label="Lessons">
+        {prev ? (
+          <Link href={`/lessons/${prev.id}`} className={cn("inline-flex items-center gap-1.5 text-sm text-primary rounded", FOCUS_RING)}>
+            <ArrowLeft className="h-4 w-4" aria-hidden /> {prev.title}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <Link
+            href={`/lessons/${next.id}`}
+            data-testid="link-next-lesson"
+            className={cn("inline-flex items-center gap-1.5 text-sm font-medium text-primary rounded text-right", FOCUS_RING)}
+          >
+            {next.title} <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
+        )}
+      </nav>
+
+      <p className="text-[11px] text-muted-foreground">
+        Sources: {lesson.sources.join("; ")}. {LESSONS_NOTE}
+      </p>
+    </main>
+  );
+}
+
+export default function LessonsPage() {
+  const [match, params] = useRoute("/lessons/:id");
+  return match && params ? <LessonPage id={params.id} /> : <LessonsIndex />;
+}

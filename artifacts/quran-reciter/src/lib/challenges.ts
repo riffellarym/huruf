@@ -60,24 +60,46 @@ export function skeleton(text: string): string {
   return out;
 }
 
+// Letters only, keeping hamza and alif spellings: used to choose between words with the same
+// skeleton (e.g. أَعْجَمِيًّا and ءَا۬عْجَمِىٌّ in 41:44).
+const MARKS = /[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\s]/g;
+const light = (t: string) => t.replace(MARKS, "");
+
+function levenshtein(a: string, b: string): number {
+  const x = [...a];
+  const y = [...b];
+  let prev = Array.from({ length: y.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= x.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= y.length; j++) {
+      cur[j] = Math.min(prev[j]! + 1, cur[j - 1]! + 1, prev[j - 1]! + (x[i - 1] === y[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[y.length]!;
+}
+
 function findPhrase(words: string[], target: string): [number, number] | null {
   const tsk = skeleton(target);
   if (!tsk) return null;
   const sk = words.map(skeleton);
-  let best: [number, number] | null = null;
+  const lt = light(target);
+  let best: { span: number; dist: number; at: [number, number] } | null = null;
   for (let i = 0; i < words.length; i++) {
     let acc = "";
     for (let j = i; j < words.length; j++) {
       acc += sk[j];
       // allow a joined prefix (و ف ب ل) on the first word, e.g. وَنُذُرِ for نُذُرِ
       if (acc.includes(tsk) && (acc.endsWith(tsk) || j === i)) {
-        if (!best || j - i < best[1] - best[0]) best = [i, j];
+        const span = j - i;
+        const dist = levenshtein(light(words.slice(i, j + 1).join(" ")), lt);
+        if (!best || span < best.span || (span === best.span && dist < best.dist)) best = { span, dist, at: [i, j] };
         break;
       }
       if (acc.length > tsk.length + 3) break;
     }
   }
-  return best;
+  return best ? best.at : null;
 }
 
 /** Indexes (into `words`) of the words that make up any of the targets. */
