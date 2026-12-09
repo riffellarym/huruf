@@ -1,0 +1,945 @@
+{
+ "source": "Challenge lists compiled by the HURUF author. Verse text and audio: Quran Foundation. Every entry was checked against the Uthmani text of each listed ayah.",
+ "items": [
+  {
+   "id": "words-1",
+   "category": "words",
+   "targets": [
+    "فَأَسْقَيْنَاكُمُوهُ"
+   ],
+   "refs": [
+    "15:22"
+   ]
+  },
+  {
+   "id": "words-2",
+   "category": "words",
+   "targets": [
+    "أَنُلْزِمُكُمُوهَا"
+   ],
+   "refs": [
+    "11:28"
+   ]
+  },
+  {
+   "id": "words-3",
+   "category": "words",
+   "targets": [
+    "فَسَيَكْفِيكَهُمُ"
+   ],
+   "refs": [
+    "2:137"
+   ]
+  },
+  {
+   "id": "words-4",
+   "category": "words",
+   "targets": [
+    "لَيَسْتَخْلِفَنَّهُمْ"
+   ],
+   "refs": [
+    "24:55"
+   ]
+  },
+  {
+   "id": "words-5",
+   "category": "words",
+   "targets": [
+    "أَتُحَاجُّونَنَا"
+   ],
+   "refs": [
+    "2:139"
+   ]
+  },
+  {
+   "id": "words-6",
+   "category": "words",
+   "targets": [
+    "أَتُحَاجُّوٓنِّى"
+   ],
+   "refs": [
+    "6:80"
+   ]
+  },
+  {
+   "id": "words-7",
+   "category": "words",
+   "targets": [
+    "فَادَّارَأْتُمْ"
+   ],
+   "refs": [
+    "2:72"
+   ]
+  },
+  {
+   "id": "words-8",
+   "category": "words",
+   "targets": [
+    "ٱدَّارَكُوا"
+   ],
+   "refs": [
+    "7:38"
+   ]
+  },
+  {
+   "id": "words-9",
+   "category": "words",
+   "targets": [
+    "ٱدَّٰرَكَ"
+   ],
+   "refs": [
+    "27:66"
+   ]
+  },
+  {
+   "id": "words-10",
+   "category": "words",
+   "targets": [
+    "ٱثَّاقَلْتُمْ"
+   ],
+   "refs": [
+    "9:38"
+   ]
+  },
+  {
+   "id": "words-11",
+   "category": "words",
+   "targets": [
+    "ٱطَّيَّرْنَا"
+   ],
+   "refs": [
+    "27:47"
+   ]
+  },
+  {
+   "id": "words-12",
+   "category": "words",
+   "targets": [
+    "يَصَّدَّعُونَ"
+   ],
+   "refs": [
+    "30:43"
+   ]
+  },
+  {
+   "id": "words-13",
+   "category": "words",
+   "targets": [
+    "يَخِصِّمُونَ"
+   ],
+   "refs": [
+    "36:49"
+   ]
+  },
+  {
+   "id": "words-14",
+   "category": "words",
+   "targets": [
+    "ءَآلْـَٔـٰنَ"
+   ],
+   "refs": [
+    "10:51",
+    "10:91"
+   ]
+  },
+  {
+   "id": "words-15",
+   "category": "words",
+   "targets": [
+    "ءَآلذَّكَرَيْنِ"
+   ],
+   "refs": [
+    "6:143"
+   ]
+  },
+  {
+   "id": "words-16",
+   "category": "words",
+   "targets": [
+    "ءَا۬عْجَمِىٌّ"
+   ],
+   "refs": [
+    "41:44"
+   ]
+  },
+  {
+   "id": "words-17",
+   "category": "words",
+   "targets": [
+    "لِيَسُـُٔوا"
+   ],
+   "refs": [
+    "17:7"
+   ]
+  },
+  {
+   "id": "words-18",
+   "category": "words",
+   "targets": [
+    "ٱسْتَيْـَٔسُوا"
+   ],
+   "refs": [
+    "12:80"
+   ]
+  },
+  {
+   "id": "words-19",
+   "category": "words",
+   "targets": [
+    "لَأَا۟ذْبَحَنَّهُۥ"
+   ],
+   "refs": [
+    "27:21"
+   ]
+  },
+  {
+   "id": "words-20",
+   "category": "words",
+   "targets": [
+    "بِأَييْدٍ"
+   ],
+   "refs": [
+    "51:47"
+   ]
+  },
+  {
+   "id": "words-21",
+   "category": "words",
+   "targets": [
+    "بِأَييِّكُمُ"
+   ],
+   "refs": [
+    "68:6"
+   ]
+  },
+  {
+   "id": "words-22",
+   "category": "words",
+   "targets": [
+    "مَجْر۪ىٰهَا"
+   ],
+   "refs": [
+    "11:41"
+   ]
+  },
+  {
+   "id": "words-23",
+   "category": "words",
+   "targets": [
+    "تَأْمَ۫نَّا"
+   ],
+   "refs": [
+    "12:11"
+   ]
+  },
+  {
+   "id": "verses-1",
+   "category": "verses",
+   "targets": [
+    "أُمَمٍ مِّمَّن مَّعَكَ"
+   ],
+   "refs": [
+    "11:48"
+   ]
+  },
+  {
+   "id": "verses-2",
+   "category": "verses",
+   "targets": [
+    "مَجْر۪ىٰهَا",
+    "ٱرْكَب مَّعَنَا"
+   ],
+   "refs": [
+    "11:41",
+    "11:42"
+   ]
+  },
+  {
+   "id": "verses-3",
+   "category": "verses",
+   "targets": [
+    "لَا تَأْمَ۫نَّا"
+   ],
+   "refs": [
+    "12:11"
+   ]
+  },
+  {
+   "id": "verses-4",
+   "category": "verses",
+   "targets": [
+    "ءَا۬عْجَمِىٌّ"
+   ],
+   "refs": [
+    "41:44"
+   ]
+  },
+  {
+   "id": "verses-5",
+   "category": "verses",
+   "targets": [
+    "عِوَجًا ۜ قَيِّمًا"
+   ],
+   "refs": [
+    "18:1",
+    "18:2"
+   ]
+  },
+  {
+   "id": "verses-6",
+   "category": "verses",
+   "targets": [
+    "مِن مَّرْقَدِنَا ۜ هَٰذَا"
+   ],
+   "refs": [
+    "36:52"
+   ]
+  },
+  {
+   "id": "verses-7",
+   "category": "verses",
+   "targets": [
+    "مَنْ ۜ رَاقٍ"
+   ],
+   "refs": [
+    "75:27"
+   ]
+  },
+  {
+   "id": "verses-8",
+   "category": "verses",
+   "targets": [
+    "بَلْ ۜ رَانَ"
+   ],
+   "refs": [
+    "83:14"
+   ]
+  },
+  {
+   "id": "verses-9",
+   "category": "verses",
+   "targets": [
+    "مَالِيَهْ ۜ هَلَكَ"
+   ],
+   "refs": [
+    "69:28",
+    "69:29"
+   ]
+  },
+  {
+   "id": "verses-10",
+   "category": "verses",
+   "targets": [],
+   "refs": [
+    "3:154"
+   ],
+   "note": "Contains every letter of the Arabic alphabet."
+  },
+  {
+   "id": "verses-11",
+   "category": "verses",
+   "targets": [],
+   "refs": [
+    "48:29"
+   ],
+   "note": "Contains every letter of the Arabic alphabet."
+  },
+  {
+   "id": "verses-12",
+   "category": "verses",
+   "targets": [],
+   "refs": [
+    "2:282"
+   ],
+   "note": "The longest verse in the Quran."
+  },
+  {
+   "id": "verses-13",
+   "category": "verses",
+   "targets": [
+    "ءَآلذَّكَرَيْنِ"
+   ],
+   "refs": [
+    "6:143",
+    "6:144"
+   ]
+  },
+  {
+   "id": "mudud-1",
+   "category": "mudud",
+   "targets": [
+    "كٓهيعٓصٓ"
+   ],
+   "refs": [
+    "19:1"
+   ]
+  },
+  {
+   "id": "mudud-2",
+   "category": "mudud",
+   "targets": [
+    "حمٓ",
+    "عٓسٓقٓ"
+   ],
+   "refs": [
+    "42:1",
+    "42:2"
+   ]
+  },
+  {
+   "id": "mudud-3",
+   "category": "mudud",
+   "targets": [
+    "المٓصٓ"
+   ],
+   "refs": [
+    "7:1"
+   ]
+  },
+  {
+   "id": "mudud-4",
+   "category": "mudud",
+   "targets": [
+    "المٓر"
+   ],
+   "refs": [
+    "13:1"
+   ]
+  },
+  {
+   "id": "mudud-5",
+   "category": "mudud",
+   "targets": [
+    "طسٓمٓ"
+   ],
+   "refs": [
+    "26:1"
+   ]
+  },
+  {
+   "id": "mudud-6",
+   "category": "mudud",
+   "targets": [
+    "طسٓمٓ"
+   ],
+   "refs": [
+    "28:1"
+   ]
+  },
+  {
+   "id": "mudud-7",
+   "category": "mudud",
+   "targets": [
+    "ٱلْحَآقَّةُ"
+   ],
+   "refs": [
+    "69:1",
+    "69:2",
+    "69:3"
+   ],
+   "note": "ٱلْحَآقَّةُ appears three times in 69:1–3."
+  },
+  {
+   "id": "mudud-8",
+   "category": "mudud",
+   "targets": [
+    "ٱلضَّآلِّينَ"
+   ],
+   "refs": [
+    "1:7"
+   ]
+  },
+  {
+   "id": "mudud-9",
+   "category": "mudud",
+   "targets": [
+    "ٱلطَّآمَّةُ"
+   ],
+   "refs": [
+    "79:34"
+   ]
+  },
+  {
+   "id": "mudud-10",
+   "category": "mudud",
+   "targets": [
+    "ٱلصَّآخَّةُ"
+   ],
+   "refs": [
+    "80:33"
+   ]
+  },
+  {
+   "id": "mudud-11",
+   "category": "mudud",
+   "targets": [
+    "ءَآلذَّكَرَيْنِ"
+   ],
+   "refs": [
+    "6:143",
+    "6:144"
+   ]
+  },
+  {
+   "id": "mudud-12",
+   "category": "mudud",
+   "targets": [
+    "ءَآلْـَٔـٰنَ"
+   ],
+   "refs": [
+    "10:51",
+    "10:91"
+   ]
+  },
+  {
+   "id": "mudud-13",
+   "category": "mudud",
+   "targets": [
+    "ءَآللَّهُ"
+   ],
+   "refs": [
+    "10:59",
+    "27:59"
+   ]
+  },
+  {
+   "id": "mudud-14",
+   "category": "mudud",
+   "targets": [],
+   "refs": [
+    "2:282"
+   ],
+   "note": "The longest verse in the Quran."
+  },
+  {
+   "id": "mudud-15",
+   "category": "mudud",
+   "targets": [],
+   "refs": [
+    "2:255"
+   ],
+   "note": "Ayat al-Kursi."
+  },
+  {
+   "id": "mudud-16",
+   "category": "mudud",
+   "targets": [],
+   "refs": [
+    "24:35"
+   ]
+  },
+  {
+   "id": "mudud-17",
+   "category": "mudud",
+   "targets": [],
+   "refs": [
+    "3:154"
+   ]
+  },
+  {
+   "id": "mudud-18",
+   "category": "mudud",
+   "targets": [],
+   "refs": [
+    "48:29"
+   ]
+  },
+  {
+   "id": "idgham-1",
+   "category": "idgham",
+   "targets": [
+    "بَسَطتَ"
+   ],
+   "refs": [
+    "5:28"
+   ]
+  },
+  {
+   "id": "idgham-2",
+   "category": "idgham",
+   "targets": [
+    "أَحَطتُ"
+   ],
+   "refs": [
+    "27:22"
+   ]
+  },
+  {
+   "id": "idgham-3",
+   "category": "idgham",
+   "targets": [
+    "فَرَّطتُمْ"
+   ],
+   "refs": [
+    "12:80"
+   ]
+  },
+  {
+   "id": "idgham-4",
+   "category": "idgham",
+   "targets": [
+    "فَرَّطتُ"
+   ],
+   "refs": [
+    "39:56"
+   ]
+  },
+  {
+   "id": "idgham-5",
+   "category": "idgham",
+   "targets": [
+    "أَلَمْ نَخْلُقكُّم"
+   ],
+   "refs": [
+    "77:20"
+   ]
+  },
+  {
+   "id": "idgham-6",
+   "category": "idgham",
+   "targets": [
+    "مَن يَقُولُ"
+   ],
+   "refs": [
+    "2:8"
+   ]
+  },
+  {
+   "id": "idgham-7",
+   "category": "idgham",
+   "targets": [
+    "مِن وَالٍ"
+   ],
+   "refs": [
+    "13:11"
+   ]
+  },
+  {
+   "id": "idgham-8",
+   "category": "idgham",
+   "targets": [
+    "رَعْدٌ وَبَرْقٌ"
+   ],
+   "refs": [
+    "2:19"
+   ]
+  },
+  {
+   "id": "idgham-9",
+   "category": "idgham",
+   "targets": [
+    "وُجُوهٌ يَوْمَئِذٍ"
+   ],
+   "refs": [
+    "75:22"
+   ]
+  },
+  {
+   "id": "ra-1",
+   "category": "ra",
+   "sub": "heavy",
+   "targets": [
+    "رَبِّ"
+   ],
+   "refs": [
+    "1:2"
+   ],
+   "context": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ"
+  },
+  {
+   "id": "ra-2",
+   "category": "ra",
+   "sub": "heavy",
+   "targets": [
+    "رُسُلٌ"
+   ],
+   "refs": [
+    "6:34"
+   ],
+   "context": "وَلَقَدْ كُذِّبَتْ رُسُلٌ مِّن قَبْلِكَ"
+  },
+  {
+   "id": "ra-3",
+   "category": "ra",
+   "sub": "heavy",
+   "targets": [
+    "مَرْيَمَ"
+   ],
+   "refs": [
+    "19:16"
+   ],
+   "context": "وَٱذْكُرْ فِى ٱلْكِتَٰبِ مَرْيَمَ"
+  },
+  {
+   "id": "ra-4",
+   "category": "ra",
+   "sub": "heavy",
+   "targets": [
+    "قُرْآنٌ"
+   ],
+   "refs": [
+    "85:21"
+   ],
+   "context": "بَلْ هُوَ قُرْءَانٌ مَّجِيدٌ"
+  },
+  {
+   "id": "ra-5",
+   "category": "ra",
+   "sub": "heavy",
+   "targets": [
+    "ٱرْجِعُوٓا"
+   ],
+   "refs": [
+    "12:81"
+   ],
+   "context": "ٱرْجِعُوٓا۟ إِلَىٰٓ أَبِيكُمْ"
+  },
+  {
+   "id": "ra-6",
+   "category": "ra",
+   "sub": "heavy",
+   "targets": [
+    "ٱرْكَب"
+   ],
+   "refs": [
+    "11:42"
+   ],
+   "context": "يَٰبُنَىَّ ٱرْكَب مَّعَنَا"
+  },
+  {
+   "id": "ra-7",
+   "category": "ra",
+   "sub": "heavy",
+   "targets": [
+    "قِرْطَاسٍ"
+   ],
+   "refs": [
+    "6:7"
+   ],
+   "context": "كِتَٰبًا فِى قِرْطَاسٍ"
+  },
+  {
+   "id": "ra-8",
+   "category": "ra",
+   "sub": "heavy",
+   "targets": [
+    "فِرْقَةٍ"
+   ],
+   "refs": [
+    "9:122"
+   ],
+   "context": "مِن كُلِّ فِرْقَةٍ مِّنْهُمْ طَآئِفَةٌ"
+  },
+  {
+   "id": "ra-9",
+   "category": "ra",
+   "sub": "heavy",
+   "targets": [
+    "لَبِٱلْمِرْصَادِ"
+   ],
+   "refs": [
+    "89:14"
+   ],
+   "context": "إِنَّ رَبَّكَ لَبِٱلْمِرْصَادِ"
+  },
+  {
+   "id": "ra-10",
+   "category": "ra",
+   "sub": "light",
+   "targets": [
+    "رِجَالٌ"
+   ],
+   "refs": [
+    "24:37"
+   ],
+   "context": "رِجَالٌ لَّا تُلْهِيهِمْ تِجَٰرَةٌ"
+  },
+  {
+   "id": "ra-11",
+   "category": "ra",
+   "sub": "light",
+   "targets": [
+    "ٱلرِّزْقِ"
+   ],
+   "refs": [
+    "7:32"
+   ],
+   "context": "وَٱلطَّيِّبَٰتِ مِنَ ٱلرِّزْقِ"
+  },
+  {
+   "id": "ra-12",
+   "category": "ra",
+   "sub": "light",
+   "targets": [
+    "فِرْعَوْنَ"
+   ],
+   "refs": [
+    "79:17"
+   ],
+   "context": "ٱذْهَبْ إِلَىٰ فِرْعَوْنَ إِنَّهُۥ طَغَىٰ"
+  },
+  {
+   "id": "ra-13",
+   "category": "ra",
+   "sub": "light",
+   "targets": [
+    "مِرْيَةٍ"
+   ],
+   "refs": [
+    "11:17"
+   ],
+   "context": "فَلَا تَكُ فِى مِرْيَةٍ مِّنْهُ"
+  },
+  {
+   "id": "ra-14",
+   "category": "ra",
+   "sub": "light",
+   "targets": [
+    "بِكْرٌ"
+   ],
+   "refs": [
+    "2:68"
+   ],
+   "context": "لَّا فَارِضٌ وَلَا بِكْرٌ"
+  },
+  {
+   "id": "ra-15",
+   "category": "ra",
+   "sub": "light",
+   "targets": [
+    "بِئْرٍ"
+   ],
+   "refs": [
+    "22:45"
+   ],
+   "context": "وَبِئْرٍ مُّعَطَّلَةٍ"
+  },
+  {
+   "id": "ra-16",
+   "category": "ra",
+   "sub": "light",
+   "targets": [
+    "ٱلذِّكْرِ"
+   ],
+   "refs": [
+    "38:1"
+   ],
+   "context": "صٓ ۚ وَٱلْقُرْءَانِ ذِى ٱلذِّكْرِ"
+  },
+  {
+   "id": "ra-17",
+   "category": "ra",
+   "sub": "light",
+   "targets": [
+    "ٱلْخَيْرُ"
+   ],
+   "refs": [
+    "3:26"
+   ],
+   "context": "بِيَدِكَ ٱلْخَيْرُ ۖ",
+   "note": "Stop at the ۖ mark."
+  },
+  {
+   "id": "ra-18",
+   "category": "ra",
+   "sub": "light",
+   "targets": [
+    "قَدِيرٌ"
+   ],
+   "refs": [
+    "67:1"
+   ],
+   "context": "وَهُوَ عَلَىٰ كُلِّ شَىْءٍ قَدِيرٌ"
+  },
+  {
+   "id": "ra-19",
+   "category": "ra",
+   "sub": "light",
+   "targets": [
+    "مَجْر۪ىٰهَا"
+   ],
+   "refs": [
+    "11:41"
+   ],
+   "context": "بِسْمِ ٱللَّهِ مَجْر۪ىٰهَا وَمُرْسَىٰهَآ"
+  },
+  {
+   "id": "ra-20",
+   "category": "ra",
+   "sub": "both",
+   "targets": [
+    "مِصْرَ"
+   ],
+   "refs": [
+    "12:99"
+   ],
+   "context": "ٱدْخُلُوا۟ مِصْرَ",
+   "note": "Both heavy and light are allowed when stopping on this word."
+  },
+  {
+   "id": "ra-21",
+   "category": "ra",
+   "sub": "both",
+   "targets": [
+    "ٱلْقِطْرِ"
+   ],
+   "refs": [
+    "34:12"
+   ],
+   "context": "وَأَسَلْنَا لَهُۥ عَيْنَ ٱلْقِطْرِ",
+   "note": "Both heavy and light are allowed when stopping on this word."
+  },
+  {
+   "id": "ra-22",
+   "category": "ra",
+   "sub": "both",
+   "targets": [
+    "يَسْرِ"
+   ],
+   "refs": [
+    "89:4"
+   ],
+   "context": "وَٱلَّيْلِ إِذَا يَسْرِ",
+   "note": "Both heavy and light are allowed when stopping on this word."
+  },
+  {
+   "id": "ra-23",
+   "category": "ra",
+   "sub": "both",
+   "targets": [
+    "أَسْرِ"
+   ],
+   "refs": [
+    "20:77"
+   ],
+   "context": "أَنْ أَسْرِ بِعِبَادِى",
+   "note": "Both heavy and light are allowed when stopping on this word."
+  },
+  {
+   "id": "ra-24",
+   "category": "ra",
+   "sub": "both",
+   "targets": [
+    "نُذُرِ"
+   ],
+   "refs": [
+    "54:16"
+   ],
+   "context": "فَكَيْفَ كَانَ عَذَابِى وَنُذُرِ",
+   "note": "Both heavy and light are allowed when stopping on this word."
+  },
+  {
+   "id": "ra-25",
+   "category": "ra",
+   "sub": "both",
+   "targets": [
+    "فِرْقٍ"
+   ],
+   "refs": [
+    "26:63"
+   ],
+   "context": "فَكَانَ كُلُّ فِرْقٍ كَٱلطَّوْدِ ٱلْعَظِيمِ",
+   "note": "Both heavy and light are allowed when stopping on this word."
+  }
+ ]
+}

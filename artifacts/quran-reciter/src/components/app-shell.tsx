@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import {
   BookOpen,
   Sparkles,
+  Mountain,
   Languages,
   FileText,
   Moon,
@@ -41,6 +42,13 @@ const NAV_ITEMS: NavItem[] = [
     description: "Curated tajweed drills",
     icon: Sparkles,
     match: (loc) => loc === "/drills" || loc.startsWith("/drills/"),
+  },
+  {
+    href: "/challenges",
+    label: "Challenges",
+    description: "Hard words & verses to master",
+    icon: Mountain,
+    match: (loc) => loc === "/challenges",
   },
   {
     href: "/letters",
