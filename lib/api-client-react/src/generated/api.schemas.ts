@@ -90,6 +90,19 @@ export interface VerseDetail {
   recitation: VerseRecitation | null;
 }
 
+export interface AnalyzeRecitationInput {
+  /** @minLength 1 */
+  verseKey: string;
+  /** @minLength 1 */
+  textUthmani: string;
+  /** @nullable */
+  audioBase64?: string | null;
+}
+
+export interface AnalyzeRecitationResult {
+  status: string;
+}
+
 export type GetVerseParams = {
   /** Verse key in chapter:ayah format (e.g. 1:1) */
   verseKey: string;

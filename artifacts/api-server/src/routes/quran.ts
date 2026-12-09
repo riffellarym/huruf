@@ -4,6 +4,8 @@ import {
   ListRecitersResponse,
   GetVerseQueryParams,
   GetVerseResponse,
+  AnalyzeRecitationBody,
+  AnalyzeRecitationResponse,
 } from "@workspace/api-zod";
 import {
   getOrderedChapters,
@@ -74,6 +76,21 @@ router.get("/verses/by-key", async (req, res): Promise<void> => {
     req.log.error({ verseKey, err }, "Unexpected error fetching verse detail");
     res.status(502).json({ error: "Failed to load ayah from Quran Foundation.", code: "UPSTREAM_ERROR" });
   }
+});
+
+router.post("/analyze", async (req, res): Promise<void> => {
+  const parsed = AnalyzeRecitationBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message, code: "INVALID_BODY" });
+    return;
+  }
+
+  req.log.info(
+    { verseKey: parsed.data.verseKey, hasAudio: Boolean(parsed.data.audioBase64) },
+    "Recitation analysis requested (stubbed not_available)",
+  );
+
+  res.json(AnalyzeRecitationResponse.parse({ status: "not_available" }));
 });
 
 export default router;

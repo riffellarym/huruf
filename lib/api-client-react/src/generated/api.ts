@@ -6,21 +6,27 @@
  * OpenAPI spec version: 0.1.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
+  AnalyzeRecitationInput,
+  AnalyzeRecitationResult,
   ChaptersResponse,
   ErrorResponse,
   GetVerseParams,
@@ -30,7 +36,7 @@ import type {
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
-import type { ErrorType } from '../custom-fetch';
+import type { ErrorType , BodyType } from '../custom-fetch';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -39,6 +45,26 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -479,4 +505,76 @@ export function useGetVerse<TData = Awaited<ReturnType<typeof getVerse>>, TError
 
 
 
+
+export const getAnalyzeRecitationUrl = () => {
+
+
+
+
+  return `/api/analyze`
+}
+
+/**
+ * @summary Analyze learner recitation audio for an ayah (stub returning not_available)
+ */
+export const analyzeRecitation = async (analyzeRecitationInput: AnalyzeRecitationInput, options?: Parameters<typeof customFetch>[1]): Promise<AnalyzeRecitationResult> => {
+
+  return customFetch<AnalyzeRecitationResult>(getAnalyzeRecitationUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(analyzeRecitationInput)
+  }
+);}
+
+
+
+
+
+export const getAnalyzeRecitationMutationKey = () => ['analyzeRecitation'] as const;
+
+export const getAnalyzeRecitationMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyzeRecitation>>, TError,AnalyzeRecitationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof analyzeRecitation>>, TError,AnalyzeRecitationMutationVariables, TContext> => {
+
+const mutationKey = getAnalyzeRecitationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof analyzeRecitation>>, AnalyzeRecitationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  analyzeRecitation(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AnalyzeRecitationMutationResult = NonNullable<Awaited<ReturnType<typeof analyzeRecitation>>>
+    export type AnalyzeRecitationMutationBody = BodyType<AnalyzeRecitationInput>
+    export type AnalyzeRecitationMutationError = ErrorType<ErrorResponse>
+    export type AnalyzeRecitationMutationVariables = {data: BodyType<AnalyzeRecitationInput>}
+
+    /** @summary Analyze learner recitation audio for an ayah (stub returning not_available) */
+export const useAnalyzeRecitation = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyzeRecitation>>, TError,AnalyzeRecitationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof analyzeRecitation>>,
+        TError,
+        AnalyzeRecitationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAnalyzeRecitationMutationOptions(options), queryClient);
+    }
 

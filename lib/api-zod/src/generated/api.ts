@@ -92,3 +92,23 @@ export const GetVerseResponse = zod.object({
 })
 
 
+/**
+ * @summary Analyze learner recitation audio for an ayah (stub returning not_available)
+ */
+export const analyzeRecitationBodyVerseKeyMin = 1;
+
+export const analyzeRecitationBodyTextUthmaniMin = 1;
+
+
+
+export const AnalyzeRecitationBody = zod.object({
+  "verseKey": zod.string().min(analyzeRecitationBodyVerseKeyMin),
+  "textUthmani": zod.string().min(analyzeRecitationBodyTextUthmaniMin),
+  "audioBase64": zod.string().nullish()
+})
+
+export const AnalyzeRecitationResponse = zod.object({
+  "status": zod.string()
+})
+
+

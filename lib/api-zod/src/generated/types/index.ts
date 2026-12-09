@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './analyzeRecitationInput';
+export * from './analyzeRecitationResult';
 export * from './chapter';
 export * from './chaptersResponse';
 export * from './errorResponse';

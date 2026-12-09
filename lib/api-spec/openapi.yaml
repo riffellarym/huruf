@@ -105,6 +105,30 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /analyze:
+    post:
+      operationId: analyzeRecitation
+      tags: [quran]
+      summary: Analyze learner recitation audio for an ayah (stub returning not_available)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeRecitationInput"
+      responses:
+        "200":
+          description: Analysis status response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyzeRecitationResult"
+        "400":
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -297,3 +321,24 @@ components:
         - transliterationText
         - words
         - recitation
+    AnalyzeRecitationInput:
+      type: object
+      properties:
+        verseKey:
+          type: string
+          minLength: 1
+        textUthmani:
+          type: string
+          minLength: 1
+        audioBase64:
+          type: ["string", "null"]
+      required:
+        - verseKey
+        - textUthmani
+    AnalyzeRecitationResult:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
