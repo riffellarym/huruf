@@ -1,0 +1,11 @@
+node_modules
+**/node_modules
+**/dist
+.git
+.local
+.cache
+.pythonlibs
+**/__pycache__
+analysis/model.safetensors
+analysis/onnx
+.env

@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import express, { type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
@@ -30,5 +32,22 @@ app.use(express.json({ limit: "15mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", router);
+
+// Outside Replit (e.g. a Hugging Face Docker Space) one process serves both the
+// API and the built web app. STATIC_DIR points at the Vite build output.
+const staticDir = path.resolve(
+  process.env["STATIC_DIR"] ?? path.join(process.cwd(), "artifacts/quran-reciter/dist/public"),
+);
+const indexHtml = path.join(staticDir, "index.html");
+
+if (fs.existsSync(indexHtml)) {
+  logger.info({ staticDir }, "Serving web app from static build");
+  app.use(express.static(staticDir));
+  // Single-page app: any other GET outside /api returns index.html
+  app.use((req, res, next) => {
+    if (req.method !== "GET" || req.path.startsWith("/api")) return next();
+    res.sendFile(indexHtml);
+  });
+}
 
 export default app;

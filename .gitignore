@@ -60,3 +60,6 @@ __pycache__/
 *.pyc
 analysis/onnx/
 analysis/model.safetensors
+
+# Local secrets
+.env

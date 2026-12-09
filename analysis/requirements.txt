@@ -1,0 +1,12 @@
+# Python deps for the internal analysis service (analysis/server.py).
+# Install torch from the CPU-only index first (much smaller than the CUDA build):
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch
+fastapi>=0.115
+uvicorn>=0.30
+pydantic>=2
+numpy>=1.26
+safetensors>=0.4
+transformers>=4.44
+faster-whisper>=1.2.1
+levenshtein>=0.25
+quran-transcript>=0.7.2
