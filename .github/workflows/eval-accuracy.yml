@@ -1,0 +1,39 @@
+# Runs the Al-Husary accuracy check against the analysis Space (Actions tab -> Run workflow).
+# Needs: variable HF_SPACE and secret ANALYSIS_API_KEY (same value as on the Space and Render).
+name: Accuracy check (Al-Husary)
+
+on:
+  workflow_dispatch:
+    inputs:
+      first_surah:
+        description: First surah
+        default: "78"
+      last_surah:
+        description: Last surah
+        default: "114"
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install gradio_client
+      - name: Run accuracy check
+        env:
+          HF_SPACE: ${{ vars.HF_SPACE }}
+          ANALYSIS_API_KEY: ${{ secrets.ANALYSIS_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python scripts/eval_accuracy.py "${{ inputs.first_surah }}" "${{ inputs.last_surah }}"
+      - run: cat eval-summary.md >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: accuracy-results
+          path: |
+            eval-results.json
+            eval-summary.md
