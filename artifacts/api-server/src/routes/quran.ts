@@ -247,14 +247,14 @@ router.post("/analyze", async (req, res): Promise<void> => {
     });
     res.json(AnalyzeRecitationResponse.parse(rawResult));
   } catch (err) {
-    const isTimeout = err instanceof Error && err.name === "AbortError";
+    const isTimeout = err instanceof Error && (err.name === "AbortError" || err.name === "TimeoutError");
     req.log.error(
       { verseKey: parsed.data.verseKey, isTimeout, err: err instanceof Error ? err.message : String(err) },
       "Pronunciation analysis failed",
     );
     res.status(isTimeout ? 504 : 502).json({
       error: isTimeout
-        ? "Pronunciation analysis timed out after 20 seconds."
+        ? "Pronunciation analysis timed out. Please try again."
         : "Pronunciation analysis service could not process the recording.",
       code: isTimeout ? "ANALYSIS_TIMEOUT" : "ANALYSIS_FAILED",
     });

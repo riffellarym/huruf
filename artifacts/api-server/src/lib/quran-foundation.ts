@@ -277,7 +277,7 @@ export async function getOrderedChapters(): Promise<OrderedChaptersResult> {
     return chaptersCache.value;
   }
 
-  const data = await qfGet<{ chapters?: QfChapter[] }>("/chapters?language=en");
+  const data = await qfProdGet<{ chapters?: QfChapter[] }>("/chapters?language=en");
   const liveMap = new Map<number, QfChapter>();
   for (const ch of data.chapters ?? []) {
     liveMap.set(ch.id, ch);
@@ -335,7 +335,7 @@ export async function getReciters(): Promise<RecitersResult> {
     return recitersCache.value;
   }
 
-  const data = await qfGet<{ recitations?: QfRecitation[] }>(
+  const data = await qfProdGet<{ recitations?: QfRecitation[] }>(
     "/resources/recitations?language=en",
   );
   const raw = data.recitations ?? [];
@@ -386,7 +386,7 @@ async function getTranslationIds(): Promise<TranslationIds> {
     return translationIdsCache.value;
   }
 
-  const data = await qfGet<{ translations?: QfTranslationResource[] }>(
+  const data = await qfProdGet<{ translations?: QfTranslationResource[] }>(
     "/resources/translations?language=en",
   );
   const english = (data.translations ?? []).filter(
@@ -431,7 +431,7 @@ async function getChapterAudio(
   }
 
   try {
-    const data = await qfGet<{ audio_file?: ChapterAudioFile }>(
+    const data = await qfProdGet<{ audio_file?: ChapterAudioFile }>(
       `/chapter_recitations/${reciterId}/${chapterId}?segments=true`,
     );
     const file = data.audio_file ?? null;
@@ -946,7 +946,7 @@ export async function getVerseDetail(verseKey: string, requestedReciterId?: numb
   }
 
   const [verseRes, chapterAudio] = await Promise.all([
-    qfGet<{ verse?: QfVerse }>(`/verses/by_key/${encodeURIComponent(verseKey)}?${verseQuery.toString()}`),
+    qfProdGet<{ verse?: QfVerse }>(`/verses/by_key/${encodeURIComponent(verseKey)}?${verseQuery.toString()}`),
     getChapterAudio(activeReciter.id, chapterId),
   ]);
 
