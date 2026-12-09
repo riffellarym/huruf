@@ -388,13 +388,13 @@
 .quran-card { background-color: #0f1b33; }
 
 /* Tajweed colour coding (colour-coded mushaf style), tuned for the navy Quran
-   card (all at least 5:1 contrast). Rules come from Quran Foundation's
+   card (all at least 4.5:1 contrast). Every madd is red, deeper for longer madd. Rules come from Quran Foundation's
    text_uthmani_tajweed tags. */
 :root {
-  --tj-madd6: #ff4f4f;    /* dark red in print: madd lazim, 6 counts */
-  --tj-madd45: #ff8a80;   /* red: madd wajib, 4–5 counts */
-  --tj-madd246: #ff9f1c;  /* orange: madd ja'iz, 2/4/6 counts */
-  --tj-madd2: #d9a66c;    /* cumin brown: natural madd, 2 counts */
+  --tj-madd6: #ff3030;    /* madd lazim, 6 counts: deepest red */
+  --tj-madd45: #ff5e5e;   /* madd wajib, 4–5 counts: red */
+  --tj-madd246: #ff8c8c;  /* madd ja'iz, 2/4/6 counts: light red */
+  --tj-madd2: #ffb8b8;    /* natural madd, 2 counts: pale red */
   --tj-ghunnah: #3ddc84;  /* green: ghunnah, ikhfa, idgham, iqlab */
   --tj-qalqalah: #4fc3f7; /* light blue */
   --tj-tafkhim: #8c9eff;  /* dark blue in print: heavy ra */
