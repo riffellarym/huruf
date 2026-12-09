@@ -44,7 +44,11 @@ MODEL_URL = "https://huggingface.co/Hisnlabs/tajweed-v2/resolve/main/model.safet
 CONFIG_PATH = os.path.join(HERE, "config.json")
 TARGET_SR = 16000
 LEAD_SAMPLES = int(TARGET_SR * 0.4)  # training clips start and end with 0.4s silence
-SIFA_MIN_PROB = 0.65
+# Confidence thresholds (0-1): a remark is shown only when the model is at least this sure.
+# Tunable through environment variables (Space settings) without code changes.
+MIN_PROB = float(os.environ.get("ANALYSIS_MIN_PROB", "0.3"))  # tajweed / length remarks
+MIN_PROB_JALI = float(os.environ.get("ANALYSIS_MIN_PROB_JALI", "0.7"))  # wrong letter / vowel / dropped / added
+SIFA_MIN_PROB = float(os.environ.get("ANALYSIS_SIFA_MIN_PROB", "0.65"))  # tafkhim / tarqiq
 
 # Standalone Quranic pause/ornament signs that are not spoken words
 PAUSE_SIGNS = set("ۖۗۘۙۚۛۜ۞۩۝")
@@ -247,6 +251,7 @@ def extract_tafkhim_notes(
     heard: str,
     ph_frames: list[int],
     taf_probs: np.ndarray,
+    sifa_min_prob: float | None = None,
 ) -> dict[int, list[dict[str, Any]]]:
     """Compare heard tafkhim/tarqiq against expected ref.sifat for every matched letter."""
     per_word: dict[int, list[dict[str, Any]]] = {}
@@ -297,7 +302,7 @@ def extract_tafkhim_notes(
         peak_per_class = window.max(axis=0)
         best_cls = int(peak_per_class.argmax())
         best_prob = float(peak_per_class[best_cls])
-        if best_prob < SIFA_MIN_PROB:
+        if best_prob < (SIFA_MIN_PROB if sifa_min_prob is None else sifa_min_prob):
             continue
 
         have = taf_vocab[best_cls]
@@ -320,6 +325,7 @@ def extract_tafkhim_notes(
                     "expectedLetter": letter,
                     "heardLetter": letter,
                     "remark": f"{letter}: said light (tarqiq), should be heavy (tafkhim).",
+                    "confidence": round(best_prob, 3),
                 }
             )
         else:
@@ -329,6 +335,7 @@ def extract_tafkhim_notes(
                     "expectedLetter": letter,
                     "heardLetter": letter,
                     "remark": f"{letter}: said heavy (tafkhim), should be light (tarqiq).",
+                    "confidence": round(best_prob, 3),
                 }
             )
 
@@ -375,16 +382,27 @@ def health() -> dict[str, Any]:
 
 @app.post("/analyze")
 def analyze(req: AnalyzeRequest) -> dict[str, Any]:
+    return analyze_audio(decode_wav_base64(req.audioBase64), req.textUthmani, req.verseKey)
+
+
+def analyze_audio(
+    audio: np.ndarray,
+    text_uthmani: str,
+    verse_key: str,
+    min_prob: float | None = None,
+    min_prob_jali: float | None = None,
+    sifa_min_prob: float | None = None,
+) -> dict[str, Any]:
+    """Analyse 16 kHz mono float audio against its Uthmani text. Thresholds default to the env settings."""
     if state["model"] is None:
         raise HTTPException(status_code=503, detail="Model is still loading")
 
     t_start = time.perf_counter()
-    audio = decode_wav_base64(req.audioBase64)
     audio_sec = len(audio) / TARGET_SR
     if len(audio) < int(TARGET_SR * 0.15):
         raise HTTPException(status_code=400, detail="Recording is too short to analyse")
 
-    raw_tokens = [w for w in req.textUthmani.strip().split() if w]
+    raw_tokens = [w for w in text_uthmani.strip().split() if w]
     spoken_pairs: list[tuple[int, str]] = [
         (idx + 1, tok) for idx, tok in enumerate(raw_tokens) if is_spoken_word(tok)
     ]
@@ -403,8 +421,8 @@ def analyze(req: AnalyzeRequest) -> dict[str, Any]:
         heard,
         heard_probs=probs,
         heard_times=times,
-        min_prob=0.3,
-        min_prob_jali=0.7,
+        min_prob=MIN_PROB if min_prob is None else min_prob,
+        min_prob_jali=MIN_PROB_JALI if min_prob_jali is None else min_prob_jali,
         langs=("en",),
     )
 
@@ -414,7 +432,7 @@ def analyze(req: AnalyzeRequest) -> dict[str, Any]:
         if 0 <= w_idx < len(spoken_words):
             notes_by_idx[w_idx].extend(entry.get("notes", []))
 
-    tafkhim_by_idx = extract_tafkhim_notes(ref, heard, ph_frames, taf_probs)
+    tafkhim_by_idx = extract_tafkhim_notes(ref, heard, ph_frames, taf_probs, sifa_min_prob)
 
     words_out: list[dict[str, Any]] = []
     for i, (orig_pos, word_text) in enumerate(spoken_pairs):
@@ -451,6 +469,8 @@ def analyze(req: AnalyzeRequest) -> dict[str, Any]:
                     "expectedLetter": stringify_letter(n.get("expected")),
                     "heardLetter": stringify_letter(n.get("heard")),
                     "remark": remark,
+                    "confidence": round(float(n.get("conf", 1.0)), 3),
+                    "rule": rule,
                 }
             )
 
@@ -485,7 +505,7 @@ def analyze(req: AnalyzeRequest) -> dict[str, Any]:
     total_ms = (time.perf_counter() - t_start) * 1000
     logger.info(
         "Analyzed verse=%s audio=%.2fs words=%d inference=%.0fms total=%.0fms",
-        req.verseKey,
+        verse_key,
         audio_sec,
         len(words_out),
         inf_ms,
@@ -494,7 +514,7 @@ def analyze(req: AnalyzeRequest) -> dict[str, Any]:
 
     return {
         "status": "ok",
-        "verseKey": req.verseKey,
+        "verseKey": verse_key,
         "words": words_out,
     }
 

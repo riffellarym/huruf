@@ -324,9 +324,16 @@ def listen(ref, heard, heard_sifat=None, langs=('ar', 'en', 'fr'), heard_probs=N
         return bool(seg) and min(seg) < (thr if thr is not None else min_prob)
     jali_thr = min_prob_jali if min_prob_jali is not None else min_prob
 
+    def conf(hs, he):
+        # the model's lowest confidence over the heard symbols a remark is about (1.0 when unknown)
+        if not heard_probs: return 1.0
+        seg = heard_probs[max(0, hs - 1):min(len(heard_probs), he + 1)]
+        return float(min(seg)) if seg else 1.0
+
     def add(w, rule, sev, exp, got, kind, **k):
         if unsure(*span[0]): return
         notes[w].append({'rule': rule, 'severity': sev, 'expected': exp, 'heard': got, 'pos': pos[0],
+                         'conf': conf(*span[0]),
                          'msg': {l: _msg(kind, l, **{a: v[l] if isinstance(v, dict) else v for a, v in k.items()}) for l in langs}})
 
     def more_nun(u, hs, he):  # the heard script has a nun the expected one has not (the nun was not merged)
@@ -404,6 +411,7 @@ def listen(ref, heard, heard_sifat=None, langs=('ar', 'en', 'fr'), heard_probs=N
         if tag == 'replace' and len(e_core) == len(g_core) == 1 and e_core in HARAKAT and g_core in HARAKAT:
             L = {'ar': 0, 'en': 1, 'fr': 2}
             notes[w].append({'rule': 'vowel', 'severity': 'jali', 'expected': exp, 'heard': got, 'pos': i1,
+                             'conf': conf(j1, j2),
                              'msg': {l: _msg('vowel', l, want=VOWEL_NAME[e_core][L[l]], heard=VOWEL_NAME[g_core][L[l]]) for l in langs}})
         elif tag == 'replace':
             add(w, 'letter', 'jali', exp, got, 'letter', want=exp, heard=got)
