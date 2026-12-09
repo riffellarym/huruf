@@ -103,6 +103,8 @@ export interface HowToFixPanelProps {
   onClose: () => void;
   onReciteAyahAgain: () => void;
   onStopAllAudio: () => void;
+  /** The learner's recording that was analysed; the word is cut from it with startSec/endSec. */
+  ayahRecording?: Blob | null;
 }
 
 export function HowToFixPanel({
@@ -112,12 +114,23 @@ export function HowToFixPanel({
   onClose,
   onReciteAyahAgain,
   onStopAllAudio,
+  ayahRecording,
 }: HowToFixPanelProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const recorderRef = useRef<ActiveRecorder | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   const [playingSpeed, setPlayingSpeed] = useState<1 | 0.75 | null>(null);
+  const [playingMine, setPlayingMine] = useState<"word" | "compare" | "try" | null>(null);
+  const [lastTry, setLastTry] = useState<Blob | null>(null);
+  const playingMineRef = useRef(playingMine);
+  useEffect(() => {
+    playingMineRef.current = playingMine;
+  }, [playingMine]);
+  const mySpan =
+    ayahRecording && typeof wordAnalysis.startSec === "number" && typeof wordAnalysis.endSec === "number"
+      ? { start: wordAnalysis.startSec, end: wordAnalysis.endSec }
+      : null;
   const [recording, setRecording] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [level, setLevel] = useState(0);
@@ -156,6 +169,7 @@ export function HowToFixPanel({
       audioRef.current = null;
     }
     setPlayingSpeed(null);
+    setPlayingMine(null);
   }, []);
 
   useEffect(() => {
@@ -171,7 +185,7 @@ export function HowToFixPanel({
     };
   }, [onClose, stopWordAudio]);
 
-  const listenAtSpeed = (rate: 1 | 0.75) => {
+  const listenAtSpeed = (rate: 1 | 0.75, then?: () => void) => {
     if (!word.audioUrl) return;
     onStopAllAudio();
     stopWordAudio();
@@ -183,11 +197,54 @@ export function HowToFixPanel({
       if (audioRef.current === a) {
         audioRef.current = null;
         setPlayingSpeed(null);
+        then?.(); // only when it played to the end, not when interrupted
       }
     };
     a.onended = done;
     a.onerror = done;
     a.play().catch(done);
+  };
+
+  /** Play the learner's own audio: a slice of the ayah recording, or a whole clip. */
+  const playMine = (blob: Blob, kind: "word" | "compare" | "try", span: { start: number; end: number } | null) => {
+    onStopAllAudio();
+    stopWordAudio();
+    const url = URL.createObjectURL(blob);
+    const a = new Audio(url);
+    audioRef.current = a;
+    setPlayingMine(kind);
+    let timer: number | undefined;
+    const done = () => {
+      window.clearTimeout(timer);
+      URL.revokeObjectURL(url);
+      if (audioRef.current === a) {
+        audioRef.current = null;
+        setPlayingMine(null);
+      }
+    };
+    a.onended = done;
+    a.onerror = done;
+    const begin = () => {
+      if (span) a.currentTime = span.start;
+      a.play()
+        .then(() => {
+          if (span) timer = window.setTimeout(() => { a.pause(); done(); }, (span.end - span.start) * 1000 + 60);
+        })
+        .catch(done);
+    };
+    if (a.readyState >= 1) begin();
+    else a.onloadedmetadata = begin;
+  };
+
+  const compareWithHusary = () => {
+    if (!ayahRecording || !mySpan) return;
+    if (!word.audioUrl) return playMine(ayahRecording, "compare", mySpan);
+    listenAtSpeed(1, () =>
+      window.setTimeout(() => {
+        if (playingMineRef.current === "compare") playMine(ayahRecording, "compare", mySpan);
+      }, 350),
+    );
+    setPlayingMine("compare");
   };
 
   const analyseWordClip = useCallback(
@@ -200,6 +257,7 @@ export function HowToFixPanel({
 
       const timeoutId = window.setTimeout(() => controller.abort(), ANALYSIS_TIMEOUT_MS);
       try {
+        setLastTry(result.blob);
         const audioBase64 = await blobToBase64(result.blob);
         const res = await fetch(`${import.meta.env.BASE_URL}api/analyze`, {
           method: "POST",
@@ -486,6 +544,73 @@ export function HowToFixPanel({
                 Listen 0.75x
               </button>
             </div>
+          </div>
+        )}
+
+        {/* 3b. Hear yourself: the word cut from the learner's own recording */}
+        {(mySpan || lastTry) && (
+          <div className="space-y-2" data-testid="panel-hear-yourself">
+            <h3 className="text-xs uppercase tracking-[0.18em] text-muted-foreground font-medium">
+              Hear yourself
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {mySpan && ayahRecording && (
+                <button
+                  type="button"
+                  onClick={() => (playingMine === "word" ? stopWordAudio() : playMine(ayahRecording, "word", mySpan))}
+                  data-testid="button-my-pronunciation"
+                  className={cn(
+                    "min-h-[44px] flex-1 px-4 rounded-xl border text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors active:scale-[0.98]",
+                    playingMine === "word"
+                      ? "bg-accent text-accent-foreground border-accent"
+                      : "bg-accent/10 text-foreground border-accent/50",
+                    FOCUS_RING,
+                  )}
+                >
+                  <Mic className="h-4 w-4 shrink-0" aria-hidden />
+                  My pronunciation
+                </button>
+              )}
+              {mySpan && ayahRecording && (
+                <button
+                  type="button"
+                  onClick={() => (playingMine === "compare" ? stopWordAudio() : compareWithHusary())}
+                  data-testid="button-compare-husary"
+                  className={cn(
+                    "min-h-[44px] flex-1 px-4 rounded-xl border text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors active:scale-[0.98]",
+                    playingMine === "compare"
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-secondary text-secondary-foreground border-border",
+                    FOCUS_RING,
+                  )}
+                >
+                  <Volume2 className="h-4 w-4 shrink-0" aria-hidden />
+                  Al-Husary, then me
+                </button>
+              )}
+              {lastTry && (
+                <button
+                  type="button"
+                  onClick={() => (playingMine === "try" ? stopWordAudio() : playMine(lastTry, "try", null))}
+                  data-testid="button-my-last-try"
+                  className={cn(
+                    "min-h-[44px] flex-1 px-4 rounded-xl border text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors active:scale-[0.98]",
+                    playingMine === "try"
+                      ? "bg-accent text-accent-foreground border-accent"
+                      : "bg-background text-foreground border-border",
+                    FOCUS_RING,
+                  )}
+                >
+                  <Mic className="h-4 w-4 shrink-0" aria-hidden />
+                  My last try
+                </button>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              {mySpan
+                ? "This is the word cut from your recording. Listen for the difference in the letter above."
+                : "Your latest attempt at this word."}
+            </p>
           </div>
         )}
 

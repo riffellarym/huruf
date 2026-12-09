@@ -119,6 +119,7 @@ export default function Practice() {
   const [speed, setSpeed] = useState<0.75 | 1>(1);
   const [analysis, setAnalysis] = useState<AnalyzeRecitationResult | null>(null);
   const [fixWordPos, setFixWordPos] = useState<number | null>(null);
+  const [recordingBlob, setRecordingBlob] = useState<Blob | null>(null);
   const reciteSectionRef = useRef<HTMLDivElement | null>(null);
   const [khatmState, setKhatmState] = useState<KhatmState>({ plan: null, readPages: {} });
 
@@ -690,6 +691,7 @@ export default function Practice() {
         {verse && !notInPrelive && (
           <div ref={reciteSectionRef}>
             <ReciteSection
+              onRecordingChange={setRecordingBlob}
               verseKey={verse.verseKey}
               textUthmani={verse.textUthmani}
               hasReferenceAudio={Boolean(rec)}
@@ -790,6 +792,7 @@ export default function Practice() {
             verseKey={verse.verseKey}
             word={fixWord}
             wordAnalysis={fixAnalysis}
+            ayahRecording={recordingBlob}
             onClose={() => setFixWordPos(null)}
             onStopAllAudio={stopAllAudio}
             onReciteAyahAgain={() => {

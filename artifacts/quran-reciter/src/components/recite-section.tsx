@@ -66,6 +66,8 @@ export interface ReciteSectionProps {
   onStopAllAudio: () => void;
   onPlayReference: (fromStart: boolean, onComplete?: () => void) => void;
   onPauseReference: () => void;
+  /** The saved recording (for "My pronunciation" in How to fix it), or null. */
+  onRecordingChange?: (blob: Blob | null) => void;
 }
 
 export function ReciteSection({
@@ -75,6 +77,7 @@ export function ReciteSection({
   referencePlaying,
   analysis,
   onAnalysisChange,
+  onRecordingChange,
   onSelectFlaggedWord,
   onStopAllAudio,
   onPlayReference,
@@ -181,6 +184,10 @@ export function ReciteSection({
     },
     [textUthmani, onAnalysisChange],
   );
+
+  useEffect(() => {
+    onRecordingChange?.(saved?.blob ?? null);
+  }, [saved, onRecordingChange]);
 
   // Revoke previous object URL when saved recording changes
   useEffect(() => {
