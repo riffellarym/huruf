@@ -78,70 +78,43 @@
   --elevate-1: rgba(0, 0, 0, 0.03);
   --elevate-2: rgba(0, 0, 0, 0.08);
 
-  --background: red; /*replace with H S L */
+  --background: 40 52% 92%;
+  --foreground: 168 48% 13%;
+  --border: 38 30% 78%;
+  --card: 42 60% 95%;
+  --card-foreground: 168 48% 13%;
+  --card-border: 38 30% 80%;
+  --sidebar: 40 45% 90%;
+  --sidebar-foreground: 168 48% 13%;
+  --sidebar-border: 38 30% 78%;
+  --sidebar-primary: 164 62% 22%;
+  --sidebar-primary-foreground: 42 60% 95%;
+  --sidebar-accent: 36 70% 84%;
+  --sidebar-accent-foreground: 168 48% 13%;
+  --sidebar-ring: 164 62% 22%;
+  --popover: 42 60% 95%;
+  --popover-foreground: 168 48% 13%;
+  --popover-border: 38 30% 78%;
+  --primary: 164 62% 22%;
+  --primary-foreground: 42 60% 95%;
+  --secondary: 38 55% 86%;
+  --secondary-foreground: 168 48% 13%;
+  --muted: 39 38% 87%;
+  --muted-foreground: 160 14% 36%;
+  --accent: 34 82% 52%;
+  --accent-foreground: 168 48% 10%;
+  --destructive: 8 62% 44%;
+  --destructive-foreground: 42 60% 95%;
+  --input: 38 30% 74%;
+  --ring: 34 82% 52%;
+  --chart-1: 164 62% 22%;
+  --chart-2: 34 82% 52%;
+  --chart-3: 8 62% 44%;
+  --chart-4: 200 40% 30%;
+  --chart-5: 45 70% 60%;
 
-  --foreground: red; /*replace with H S L */
-
-  --border: red; /*replace with H S L */
-
-  --card: red; /*replace with H S L */
-
-  --card-foreground: red; /*replace with H S L */
-
-  --card-border: red; /*replace with H S L */
-
-  --sidebar: red; /*replace with H S L */
-
-  --sidebar-foreground: red; /*replace with H S L */
-
-  --sidebar-border: red; /*replace with H S L */
-
-  --sidebar-primary: red; /*replace with H S L */
-
-  --sidebar-primary-foreground: red; /*replace with H S L */
-
-  --sidebar-accent: red; /*replace with H S L */
-
-  --sidebar-accent-foreground: red; /*replace with H S L */
-
-  --sidebar-ring: red; /*replace with H S L */
-
-  --popover: red; /*replace with H S L */
-
-  --popover-foreground: red; /*replace with H S L */
-
-  --popover-border: red; /*replace with H S L */
-
-  --primary: red; /*replace with H S L */
-
-  --primary-foreground: red; /*replace with H S L */
-
-  --secondary: red; /*replace with H S L */
-
-  --secondary-foreground: red; /*replace with H S L */
-
-  --muted: red; /*replace with H S L */
-
-  --muted-foreground: red; /*replace with H S L */
-
-  --accent: red; /*replace with H S L */
-
-  --accent-foreground: red; /*replace with H S L */
-
-  --destructive: red; /*replace with H S L */
-
-  --destructive-foreground: red; /*replace with H S L */
-
-  --input: red; /*replace with H S L */
-  --ring: red; /*replace with H S L */
-  --chart-1: red; /*replace with H S L */
-  --chart-2: red; /*replace with H S L */
-  --chart-3: red; /*replace with H S L */
-  --chart-4: red; /*replace with H S L */
-  --chart-5: red; /*replace with H S L */
-
-  --app-font-sans: 'Inter', sans-serif;
-  --app-font-serif: Georgia, serif;
+  --app-font-sans: 'Outfit', sans-serif;
+  --app-font-serif: 'Fraunces', Georgia, serif;
   --app-font-mono: Menlo, monospace;
   --radius: 0.5rem; /* 8px */
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0); /*replace with H S L */
@@ -227,68 +200,40 @@
   --elevate-1: rgba(255, 255, 255, 0.04);
   --elevate-2: rgba(255, 255, 255, 0.09);
 
-  --background: red; /*replace with H S L */
-
-  --foreground: red; /*replace with H S L */
-
-  --border: red; /*replace with H S L */
-
-  --card: red; /*replace with H S L */
-
-  --card-foreground: red; /*replace with H S L */
-
-  --card-border: red; /*replace with H S L */
-
-  --sidebar: red; /*replace with H S L */
-
-  --sidebar-foreground: red; /*replace with H S L */
-
-  --sidebar-border: red; /*replace with H S L */
-
-  --sidebar-primary: red; /*replace with H S L */
-
-  --sidebar-primary-foreground: red; /*replace with H S L */
-
-  --sidebar-accent: red; /*replace with H S L */
-
-  --sidebar-accent-foreground: red; /*replace with H S L */
-
-  --sidebar-ring: red; /*replace with H S L */
-
-  --popover: red; /*replace with H S L */
-
-  --popover-foreground: red; /*replace with H S L */
-
-  --popover-border: red; /*replace with H S L */
-
-  --primary: red; /*replace with H S L */
-
-  --primary-foreground: red; /*replace with H S L */
-
-  --secondary: red; /*replace with H S L */
-
-  --secondary-foreground: red; /*replace with H S L */
-
-  --muted: red; /*replace with H S L */
-
-  --muted-foreground: red; /*replace with H S L */
-
-  --accent: red; /*replace with H S L */
-
-  --accent-foreground: red; /*replace with H S L */
-
-  --destructive: red; /*replace with H S L */
-
-  --destructive-foreground: red; /*replace with H S L */
-
-  /* Used as the border around inputs. Dark mode: Should be a border that is light enough to have high contrast when rendered on a --card background. More contrast than standard --border */
-  --input: red; /*replace with H S L */
-  --ring: red; /*replace with H S L */
-  --chart-1: red; /*replace with H S L */
-  --chart-2: red; /*replace with H S L */
-  --chart-3: red; /*replace with H S L */
-  --chart-4: red; /*replace with H S L */
-  --chart-5: red; /*replace with H S L */
+  --background: 40 52% 92%;
+  --foreground: 168 48% 13%;
+  --border: 38 30% 78%;
+  --card: 42 60% 95%;
+  --card-foreground: 168 48% 13%;
+  --card-border: 38 30% 80%;
+  --sidebar: 40 45% 90%;
+  --sidebar-foreground: 168 48% 13%;
+  --sidebar-border: 38 30% 78%;
+  --sidebar-primary: 164 62% 22%;
+  --sidebar-primary-foreground: 42 60% 95%;
+  --sidebar-accent: 36 70% 84%;
+  --sidebar-accent-foreground: 168 48% 13%;
+  --sidebar-ring: 164 62% 22%;
+  --popover: 42 60% 95%;
+  --popover-foreground: 168 48% 13%;
+  --popover-border: 38 30% 78%;
+  --primary: 164 62% 22%;
+  --primary-foreground: 42 60% 95%;
+  --secondary: 38 55% 86%;
+  --secondary-foreground: 168 48% 13%;
+  --muted: 39 38% 87%;
+  --muted-foreground: 160 14% 36%;
+  --accent: 34 82% 52%;
+  --accent-foreground: 168 48% 10%;
+  --destructive: 8 62% 44%;
+  --destructive-foreground: 42 60% 95%;
+  --input: 38 30% 74%;
+  --ring: 34 82% 52%;
+  --chart-1: 164 62% 22%;
+  --chart-2: 34 82% 52%;
+  --chart-3: 8 62% 44%;
+  --chart-4: 200 40% 30%;
+  --chart-5: 45 70% 60%;
 
   --shadow-2xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
   --shadow-xs: 0px 2px 0px 0px hsl(202.8169 89.1213% 53.1373% / 0);
@@ -431,3 +376,9 @@
     inset: -1px;
   }
 }
+
+.font-quran { font-family: 'Amiri Quran', 'Scheherazade New', serif; }
+.paper-grain::before { content:''; position:fixed; inset:0; pointer-events:none; z-index:50; opacity:.35; mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@keyframes rise { from { opacity:0; transform: translateY(10px);} to {opacity:1; transform:none;} }
+.rise { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }

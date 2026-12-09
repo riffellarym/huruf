@@ -1,45 +1,38 @@
-# [Project name]
+# HURUF
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+HURUF is a mobile-first Quran recitation practice web app for non-Arabic speakers, powered by the Quran Foundation Content API v4.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
+- `pnpm --filter @workspace/quran-reciter run dev` — run the HURUF web frontend
 - `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Required secrets (server-only): `QF_PRELIVE_ID_SECRET` (client ID) and `QF_PRELIVE_CLIENT_SECRET` (client secret)
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Frontend: React + Vite + Tailwind CSS + React Query (`artifacts/quran-reciter`)
+- API: Express 5 (`artifacts/api-server`)
+- Validation & Client: OpenAPI 3.1 + Orval (`@workspace/api-spec`, `@workspace/api-zod`, `@workspace/api-client-react`)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — OpenAPI contract for `/chapters`, `/reciters`, `/verses/by-key`
+- `artifacts/api-server/src/lib/quran-foundation.ts` — Server-only OAuth2 `client_credentials` token cache & Quran Foundation Content API v4 client
+- `artifacts/api-server/src/lib/quran-chapters-index.ts` — 114-surah index metadata used to populate picker order when pre-live serves Surahs 1–2
+- `artifacts/api-server/src/routes/quran.ts` — Express routes validating and serving chapters, reciters, and verses
+- `artifacts/quran-reciter/src/pages/practice.tsx` — Mobile-first HURUF practice workspace (ayah picker, RTL Uthmani reader, word-by-word audio, synchronized reference playback)
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- All Quran Foundation Content API requests run server-side using OAuth2 `client_credentials` with granular read scopes (`content.quran.read content.translations.read content.audio.read content.metadata.read`) and `x-auth-token` / `x-client-id` headers. Secrets never reach the browser.
+- Mahmoud Khalil Al-Husary's recitation ID is resolved dynamically from `/resources/recitations` rather than hardcoded.
+- Word-by-word audio URLs are resolved against `https://audio.qurancdn.com/`, and reference playback uses `/chapter_recitations/{reciter_id}/{chapter_number}?segments=true` for millisecond-accurate word highlighting.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
-
-## User preferences
-
-_Populate as you build — explicit user instructions worth remembering across sessions._
-
-## Gotchas
-
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Ayah picker for any surah/ayah with Al-Fatihah and Juz' 30 listed first.
+- RTL Uthmani reader (32px–38px) with tappable word-by-word audio, toggleable English translation and transliteration, and synchronized reference playback at 0.75x or 1x speed.
+- No sign-in or user accounts. Attribution footer: "Quran text and audio: Quran Foundation".
