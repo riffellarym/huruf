@@ -10,9 +10,11 @@ import type {
   AnalyzeRecitationResult,
   WordAnalysis,
 } from "@workspace/api-client-react";
+import { Link } from "wouter";
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, RefreshCw } from "lucide-react";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ReciteSection } from "@/components/recite-section";
+import { HowToFixPanel } from "@/components/how-to-fix-panel";
 import { cn } from "@/lib/utils";
 
 const FOCUS_RING =
@@ -49,6 +51,8 @@ export default function Practice() {
   const [showTranslit, setShowTranslit] = useState(true);
   const [speed, setSpeed] = useState<0.75 | 1>(1);
   const [analysis, setAnalysis] = useState<AnalyzeRecitationResult | null>(null);
+  const [fixWordPos, setFixWordPos] = useState<number | null>(null);
+  const reciteSectionRef = useRef<HTMLDivElement | null>(null);
 
   const analysisByPos = useMemo(() => {
     const map = new Map<number, WordAnalysis>();
@@ -100,6 +104,7 @@ export default function Practice() {
     stopRef();
     stopWord();
     setTappedWord(null);
+    setFixWordPos(null);
     if (refAudio.current) {
       refAudio.current.pause();
       refAudio.current = null;
@@ -173,6 +178,10 @@ export default function Practice() {
     stopRef(false);
     stopWord();
     setTappedWord(w);
+    const wa = analysisByPos.get(w.position);
+    if (wa && wa.status !== "correct") {
+      setFixWordPos(w.position);
+    }
     if (!w.audioUrl) return;
     const a = new Audio(w.audioUrl);
     a.playbackRate = speedRef.current;
@@ -209,12 +218,24 @@ export default function Practice() {
   return (
     <div className="paper-grain min-h-[100dvh] flex flex-col">
       {/* Header */}
-      <header className="px-5 pt-6 pb-4 max-w-2xl w-full mx-auto flex items-end justify-between rise">
+      <header className="px-5 pt-6 pb-4 max-w-2xl w-full mx-auto flex items-center justify-between gap-3 rise">
         <div>
           <h1 className="font-serif text-[28px] leading-none tracking-[0.18em] text-primary" data-testid="text-app-name">HURUF</h1>
           <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground mt-1.5">Recitation practice studio</p>
         </div>
-        <span className="font-quran text-3xl text-accent leading-none" aria-hidden>حروف</span>
+        <div className="flex items-center gap-3">
+          <Link
+            href="/letters"
+            data-testid="link-letters"
+            className={cn(
+              "min-h-[44px] px-4 rounded-xl border border-border bg-card/85 text-sm font-medium text-foreground inline-flex items-center gap-1.5 hover:bg-secondary transition-colors",
+              FOCUS_RING,
+            )}
+          >
+            Letters
+          </Link>
+          <span className="font-quran text-3xl text-accent leading-none hidden sm:inline" aria-hidden>حروف</span>
+        </div>
       </header>
 
       <main className="flex-1 w-full max-w-2xl mx-auto px-4 pb-40 space-y-4">
@@ -441,21 +462,23 @@ export default function Practice() {
 
         {/* Recite (Feature F3) */}
         {verse && !notInPrelive && (
-          <ReciteSection
-            verseKey={verse.verseKey}
-            textUthmani={verse.textUthmani}
-            hasReferenceAudio={Boolean(rec)}
-            referencePlaying={playing}
-            analysis={analysis}
-            onAnalysisChange={setAnalysis}
-            onSelectFlaggedWord={(pos) => {
-              const found = verse.words.find((w) => w.position === pos && w.charType === "word");
-              if (found) tapWord(found);
-            }}
-            onStopAllAudio={stopAllAudio}
-            onPlayReference={(fromStart, onComplete) => play(fromStart, onComplete)}
-            onPauseReference={() => stopRef(false)}
-          />
+          <div ref={reciteSectionRef}>
+            <ReciteSection
+              verseKey={verse.verseKey}
+              textUthmani={verse.textUthmani}
+              hasReferenceAudio={Boolean(rec)}
+              referencePlaying={playing}
+              analysis={analysis}
+              onAnalysisChange={setAnalysis}
+              onSelectFlaggedWord={(pos) => {
+                const found = verse.words.find((w) => w.position === pos && w.charType === "word");
+                if (found) tapWord(found);
+              }}
+              onStopAllAudio={stopAllAudio}
+              onPlayReference={(fromStart, onComplete) => play(fromStart, onComplete)}
+              onPauseReference={() => stopRef(false)}
+            />
+          </div>
         )}
 
         {/* Translation and transliteration */}
@@ -529,6 +552,30 @@ export default function Practice() {
           </div>
         </div>
       </div>
+
+      {/* How to fix it guide modal for flagged red/amber words */}
+      {(() => {
+        if (fixWordPos === null || !verse) return null;
+        const fixWord = verse.words.find((w) => w.position === fixWordPos && w.charType === "word");
+        const fixAnalysis = analysisByPos.get(fixWordPos);
+        if (!fixWord || !fixAnalysis || fixAnalysis.status === "correct") return null;
+        return (
+          <HowToFixPanel
+            verseKey={verse.verseKey}
+            word={fixWord}
+            wordAnalysis={fixAnalysis}
+            onClose={() => setFixWordPos(null)}
+            onStopAllAudio={stopAllAudio}
+            onReciteAyahAgain={() => {
+              reciteSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+              const btn = reciteSectionRef.current?.querySelector<HTMLButtonElement>(
+                '[data-testid="button-try-again"], [data-testid="button-record"]',
+              );
+              btn?.focus();
+            }}
+          />
+        );
+      })()}
     </div>
   );
 }
