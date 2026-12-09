@@ -32,7 +32,7 @@ import { cn } from "@/lib/utils";
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-const ANALYSIS_TIMEOUT_MS = 20_000;
+const ANALYSIS_TIMEOUT_MS = 45_000; // allows for the analysis Space waking up
 
 function blobToBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -228,7 +228,7 @@ export function HowToFixPanel({
         setDrillResult({
           passed: false,
           error: isTimeout
-            ? "Analysis timed out after 20 seconds. Try again."
+            ? "Analysis timed out after 45 seconds. Try again."
             : "Could not analyse this attempt. Try again.",
         });
       } finally {

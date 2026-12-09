@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 
 const CONSENT_STORAGE_KEY = "huruf_mic_agreed_v2";
 const METER_BARS = 14;
-const ANALYSIS_TIMEOUT_MS = 20_000;
+const ANALYSIS_TIMEOUT_MS = 45_000; // allows for the analysis Space waking up
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -164,7 +164,7 @@ export function ReciteSection({
         const isTimeout = err instanceof DOMException && err.name === "AbortError";
         setAnalysisError(
           isTimeout
-            ? "Analysis took longer than 20 seconds. Your recording is saved — try again."
+            ? "Analysis took longer than 45 seconds. Your recording is saved — try again."
             : err instanceof Error
               ? err.message
               : "Pronunciation analysis could not complete. Your recording is saved.",

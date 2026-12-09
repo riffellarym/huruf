@@ -1,0 +1,9 @@
+torch
+transformers>=4.44
+safetensors>=0.4
+faster-whisper>=1.2.1
+levenshtein>=0.25
+numpy>=1.26
+quran-transcript>=0.7.2
+fastapi
+pydantic>=2
