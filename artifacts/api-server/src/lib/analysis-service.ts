@@ -32,7 +32,71 @@ function resolvePythonBin(workspaceRoot: string): string {
   return "python3";
 }
 
+// Remote mode: when ANALYSIS_SPACE (e.g. "FellaRym/huruf-analysis") or
+// ANALYSIS_SPACE_URL is set, analysis runs on a Hugging Face Gradio Space
+// instead of a local Python process.
+const ANALYSIS_SPACE = process.env["ANALYSIS_SPACE"]?.trim();
+const ANALYSIS_SPACE_URL =
+  process.env["ANALYSIS_SPACE_URL"]?.trim().replace(/\/$/, "") ||
+  (ANALYSIS_SPACE
+    ? `https://${ANALYSIS_SPACE.toLowerCase().replace(/[/_.]/g, "-")}.hf.space`
+    : "");
+const REMOTE_TIMEOUT_MS = Number(process.env["ANALYSIS_REMOTE_TIMEOUT_MS"] ?? "45000");
+
+export function isRemoteAnalysis(): boolean {
+  return ANALYSIS_SPACE_URL !== "";
+}
+
+async function analyzeViaSpace(payload: AnalyzePayload): Promise<unknown> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const hfToken = process.env["HF_TOKEN"]?.trim();
+  if (hfToken) headers["Authorization"] = `Bearer ${hfToken}`;
+  const signal = AbortSignal.timeout(REMOTE_TIMEOUT_MS);
+
+  // Gradio HTTP API: POST starts a job, GET streams its result as server-sent events
+  const start = await fetch(`${ANALYSIS_SPACE_URL}/gradio_api/call/analyze`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      data: [
+        payload.verseKey,
+        payload.textUthmani,
+        payload.audioBase64,
+        process.env["ANALYSIS_API_KEY"] ?? "",
+      ],
+    }),
+    signal,
+  });
+  if (!start.ok) throw new Error(`Analysis Space returned status ${start.status}`);
+  const { event_id: eventId } = (await start.json()) as { event_id?: string };
+  if (!eventId) throw new Error("Analysis Space did not return a job id");
+
+  const res = await fetch(`${ANALYSIS_SPACE_URL}/gradio_api/call/analyze/${eventId}`, {
+    headers,
+    signal,
+  });
+  if (!res.ok) throw new Error(`Analysis Space returned status ${res.status}`);
+  const text = await res.text();
+
+  let event = "";
+  for (const line of text.split("\n")) {
+    if (line.startsWith("event:")) event = line.slice(6).trim();
+    else if (line.startsWith("data:") && event === "complete") {
+      const data = JSON.parse(line.slice(5).trim()) as unknown[];
+      return JSON.parse(String(data[0]));
+    } else if (line.startsWith("data:") && event === "error") {
+      const detail = line.slice(5).trim();
+      throw new Error(detail && detail !== "null" ? detail : "Analysis failed on the Space");
+    }
+  }
+  throw new Error("Analysis Space returned no result");
+}
+
 export function startAnalysisService(): void {
+  if (isRemoteAnalysis()) {
+    logger.info({ url: ANALYSIS_SPACE_URL }, "Using remote analysis Space; not starting local Python service");
+    return;
+  }
   if (child || shuttingDown) return;
 
   const workspaceRoot = resolveWorkspaceRoot();
@@ -94,6 +158,7 @@ export function stopAnalysisService(): void {
 }
 
 export async function waitForAnalysisReady(maxWaitMs = 15_000): Promise<boolean> {
+  if (isRemoteAnalysis()) return true;
   const deadline = Date.now() + maxWaitMs;
   while (Date.now() < deadline) {
     try {
@@ -119,6 +184,7 @@ export interface AnalyzePayload {
 }
 
 export async function analyzeRecitationViaPython(payload: AnalyzePayload): Promise<unknown> {
+  if (isRemoteAnalysis()) return analyzeViaSpace(payload);
   // Ensure the child process is up if it was still warming up
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), ANALYSIS_TIMEOUT_MS);

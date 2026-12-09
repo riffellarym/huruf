@@ -1,12 +1,14 @@
-# Pushes main to the Hugging Face Space so it rebuilds automatically.
-# Needs, in GitHub repo settings:
-#   Secrets  -> HF_TOKEN  (Hugging Face access token with write access)
-#   Variables -> HF_SPACE (e.g. your-hf-username/huruf)
-name: Sync to Hugging Face Space
+# Publishes the analysis service to the Hugging Face Gradio Space on every push
+# to main (and on demand from the Actions tab).
+# Needs, in GitHub repo settings -> Secrets and variables -> Actions:
+#   Secret   HF_TOKEN  — Hugging Face access token with write access
+#   Variable HF_SPACE  — the Space id, e.g. FellaRym/huruf-analysis
+name: Sync analysis to Hugging Face Space
 
 on:
   push:
     branches: [main]
+    paths: ["analysis/**", "hf-space/**", ".github/workflows/sync-to-hf.yml"]
   workflow_dispatch:
 
 jobs:
@@ -14,15 +16,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - name: Assemble Space files
+        run: |
+          mkdir space
+          cp hf-space/* space/
+          cp analysis/server.py analysis/imam.py analysis/modeling.py analysis/config.json space/
+          ls -la space
       - name: Push to Space
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           HF_SPACE: ${{ vars.HF_SPACE }}
         run: |
           if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE" ]; then
-            echo "HF_TOKEN secret or HF_SPACE variable not set; skipping."
-            exit 0
+            echo "Set the HF_TOKEN secret and HF_SPACE variable first."
+            exit 1
           fi
-          git push --force "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" HEAD:main
+          cd space
+          git init -q -b main
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Sync from GitHub ${GITHUB_SHA::7}"
+          git push --force "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" main
