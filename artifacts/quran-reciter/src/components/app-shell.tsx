@@ -4,6 +4,7 @@ import {
   BookOpen,
   Sparkles,
   Mountain,
+  BookMarked,
   Languages,
   FileText,
   Moon,
@@ -35,6 +36,13 @@ const NAV_ITEMS: NavItem[] = [
     description: "Listen, recite & get feedback",
     icon: BookOpen,
     match: (loc) => loc === "/",
+  },
+  {
+    href: "/lessons",
+    label: "Tajweed lessons",
+    description: "All the rules, with diagrams",
+    icon: BookMarked,
+    match: (loc) => loc === "/lessons" || loc.startsWith("/lessons/"),
   },
   {
     href: "/drills",

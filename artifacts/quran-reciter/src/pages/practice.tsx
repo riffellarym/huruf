@@ -11,13 +11,14 @@ import type {
   WordAnalysis,
 } from "@workspace/api-client-react";
 import { Link } from "wouter";
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, RefreshCw, Moon } from "lucide-react";
+import { BookMarked, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, RefreshCw, Moon } from "lucide-react";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ReciteSection } from "@/components/recite-section";
 import { HowToFixPanel } from "@/components/how-to-fix-panel";
 import { ReportAiFeedback } from "@/components/report-ai-feedback";
 import { TrackBanner } from "@/components/track-banner";
 import { ChallengeBanner } from "@/components/challenge-banner";
+import { lessonById } from "@/lib/lessons";
 import {
   challengeById,
   findTargetIndexes,
@@ -60,7 +61,9 @@ const readSurahOrder = (): SurahOrder => {
 const toArabicDigits = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 
 // Opened from the learning track (/?verse=112:2&level=1) or a challenge (/?verse=15:22&challenge=words-1)
-const readTrackParams = (): { chapter: number; ayah: number; level: TrackLevel | null; challenge: string | null } => {
+const readTrackParams = (): {
+  chapter: number; ayah: number; level: TrackLevel | null; challenge: string | null; lesson: string | null; focus: string | null;
+} => {
   const q = new URLSearchParams(window.location.search);
   const m = /^(\d{1,3}):(\d{1,3})$/.exec(q.get("verse") ?? "");
   const lv = q.get("level");
@@ -69,6 +72,8 @@ const readTrackParams = (): { chapter: number; ayah: number; level: TrackLevel |
     ayah: m ? Number(m[2]) : 1,
     level: lv === "1" ? 1 : lv === "2" ? 2 : null,
     challenge: q.get("challenge"),
+    lesson: q.get("lesson"),
+    focus: q.get("focus"),
   };
 };
 
@@ -148,16 +153,20 @@ export default function Practice() {
   // Challenge mode: highlight the words in focus and record each analysed attempt
   const challenge = useMemo(() => challengeById(initial.challenge), [initial.challenge]);
   const challengeActive = Boolean(challenge && challenge.refs.includes(verseKey));
+  // Opened from a lesson example: highlight the example on the ayah it came from
+  const lesson = useMemo(() => lessonById(initial.lesson), [initial.lesson]);
+  const lessonActive = Boolean(lesson && initial.focus && verseKey === `${initial.chapter}:${initial.ayah}`);
   const focusPositions = useMemo(() => {
     const set = new Set<number>();
-    if (!challenge || !challengeActive || !verse || verse.verseKey !== verseKey) return set;
+    const targets = challenge && challengeActive ? challenge.targets : lessonActive && initial.focus ? [initial.focus] : [];
+    if (targets.length === 0 || !verse || verse.verseKey !== verseKey) return set;
     const spoken = verse.words.filter((w) => w.charType === "word");
-    for (const i of findTargetIndexes(spoken.map((w) => w.textUthmani), challenge.targets)) {
+    for (const i of findTargetIndexes(spoken.map((w) => w.textUthmani), targets)) {
       const w = spoken[i];
       if (w) set.add(w.position);
     }
     return set;
-  }, [challenge, challengeActive, verse, verseKey]);
+  }, [challenge, challengeActive, lessonActive, initial.focus, verse, verseKey]);
   const [challengeProgress, setChallengeProgress] = useState<ChallengeProgress>(loadChallengeProgress);
   const [challengeResult, setChallengeResult] = useState<{ verseKey: string; passed: boolean; mastered: boolean } | null>(null);
   const recordedAnalysis = useRef<AnalyzeRecitationResult | null>(null);
@@ -364,6 +373,21 @@ export default function Practice() {
             <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
           </Link>
         </section>
+
+        {lesson && lessonActive && !challengeActive && (
+          <section className="rounded-2xl border border-primary/25 bg-primary/5 p-3.5 flex items-start gap-2.5" aria-label="Lesson example" data-testid="banner-lesson">
+            <BookMarked className="h-4 w-4 text-primary shrink-0 mt-0.5" aria-hidden />
+            <div className="flex-1 min-w-0 text-sm">
+              <p className="font-medium">Lesson {lesson.number}: {lesson.title}</p>
+              <p className="text-xs text-muted-foreground">
+                {focusPositions.size > 0 ? "The example is highlighted in the ayah below." : "Find the example in the ayah below."} Listen first, then record yourself.
+              </p>
+            </div>
+            <Link href={`/lessons/${lesson.id}`} className={cn("text-xs font-medium text-primary underline underline-offset-2 rounded", FOCUS_RING)} data-testid="link-back-to-lesson">
+              Lesson
+            </Link>
+          </section>
+        )}
 
         {challenge && challengeActive && (
           <ChallengeBanner

@@ -13,6 +13,7 @@ import LettersPage from '@/pages/letters';
 import PageMode from '@/pages/page-mode';
 import DrillsPage from '@/pages/drills';
 import ChallengesPage from "@/pages/challenges";
+import LessonsPage from "@/pages/lessons";
 import DrillPage from '@/pages/drill';
 import KhatmPage from '@/pages/khatm';
 import ReviewPage from '@/pages/review';
@@ -39,6 +40,8 @@ function Router() {
           <Route path="/ai-reports" component={AiReportsPage} />
           <Route path="/drills" component={DrillsPage} />
           <Route path="/challenges" component={ChallengesPage} />
+          <Route path="/lessons" component={LessonsPage} />
+          <Route path="/lessons/:id" component={LessonsPage} />
           <Route path="/drills/:id" component={DrillPage} />
           <Route path="/letters" component={LettersPage} />
           <Route path="/page" component={PageMode} />
