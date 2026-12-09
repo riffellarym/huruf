@@ -1,10 +1,13 @@
 """HURUF analysis — Hugging Face Gradio Space (free ZeroGPU tier).
 
 Wraps analysis/server.py (HisnLabs Tajweed v2 with sifat heads). The sync
-workflow copies server.py, imam.py, modeling.py and config.json next to this
-file. Inference runs on CPU (the model is small), so it doesn't use the
-visitor's ZeroGPU quota. ZeroGPU Spaces must declare at least one GPU
-function, so gpu_check() exists for that.
+workflow copies server.py, imam.py, modeling.py, muaalem_backend.py and
+config.json next to this file. HisnLabs runs on CPU (the model is small), so it
+doesn't use any ZeroGPU quota.
+
+The larger Muaalem model (obadx/muaalem-model-v3_2) can be chosen per accuracy
+check, or for the app with the ANALYSIS_ENGINE=muaalem variable. It runs on the
+ZeroGPU GPU when quota allows and falls back to CPU otherwise.
 """
 
 import spaces  # must be imported before torch on ZeroGPU
@@ -12,10 +15,14 @@ import spaces  # must be imported before torch on ZeroGPU
 import json
 import os
 
+import logging
+
 import gradio as gr
 from fastapi import HTTPException
 
 import server
+
+logger = logging.getLogger("huruf.space")
 
 server.load_model()
 
@@ -30,7 +37,17 @@ def analyze(verse_key: str, text_uthmani: str, audio_base64: str, api_key: str) 
         req = server.AnalyzeRequest(
             verseKey=verse_key, textUthmani=text_uthmani, audioBase64=audio_base64
         )
-        result = server.analyze(req)
+        if server.DEFAULT_ENGINE == "muaalem":
+            audio = server.decode_wav_base64(req.audioBase64)
+            (raw,), _device = _muaalem_raw([audio])
+            import muaalem_backend
+
+            result = server.analyze_audio(
+                audio, req.textUthmani, req.verseKey, engine="muaalem",
+                heard_override=muaalem_backend.decode(len(audio), *raw),
+            )
+        else:
+            result = server.analyze(req)
     except HTTPException as exc:
         raise gr.Error(str(exc.detail))
     return json.dumps(result, ensure_ascii=False)
@@ -59,24 +76,76 @@ def _husary_audio(surah: int, ayah: int):
     raise RuntimeError(f"audio unavailable: {last_err}")
 
 
-def evaluate(surah: float, api_key: str) -> str:
+@spaces.GPU(duration=120)
+def _muaalem_raw_gpu(audios: list) -> list:
+    import torch
+
+    import muaalem_backend
+
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    return [muaalem_backend.raw_outputs(a, device=device) for a in audios]
+
+
+def _muaalem_raw(audios: list) -> tuple[list, str]:
+    """Muaalem network outputs for a batch of clips: GPU if the ZeroGPU quota allows, else CPU."""
+    import muaalem_backend
+
+    muaalem_backend.load()  # download/load on CPU outside the GPU window
+    try:
+        return _muaalem_raw_gpu(audios), "gpu"
+    except Exception as exc:  # quota exceeded, no GPU, etc.
+        logger.warning("Muaalem GPU run failed (%s); using CPU", str(exc)[:200])
+        return [muaalem_backend.raw_outputs(a, device="cpu") for a in audios], "cpu"
+
+
+def evaluate(surah: float, api_key: str, engine: str = "hisn") -> str:
     """Accuracy check: run Al-Husary's (correct) recitation of one surah with all thresholds at 0
-    and return every remark with its confidence. On a correct recitation every remark is a false alarm."""
+    and return every remark with its confidence. On a correct recitation every remark is a false alarm.
+    Also returns how far the heard phonetic script is from the expected one (phoneme error rate)."""
     if API_KEY and api_key != API_KEY:
         raise gr.Error("Unauthorized")
+    import time
+
+    import Levenshtein
     from quran_transcript import Aya
 
+    engine = engine if engine in server.ENGINES else "hisn"
     s = int(surah)
     n = Aya(s, 1).get().num_ayat_in_sura
     remarks, errors, words_total = [], [], 0
+    ph_errors, ph_total, infer_ms = 0, 0, 0.0
+
+    clips = []
     for a in range(1, n + 1):
         try:
-            text = Aya(s, a).get().uthmani
-            audio = _husary_audio(s, a)
-            res = server.analyze_audio(audio, text, f"{s}:{a}", min_prob=0.0, min_prob_jali=0.0, sifa_min_prob=0.0)
+            clips.append((a, Aya(s, a).get().uthmani, _husary_audio(s, a)))
+        except Exception as exc:
+            errors.append({"verse": f"{s}:{a}", "error": str(exc)[:200]})
+
+    device = "cpu"
+    overrides: dict[int, tuple] = {}
+    if engine == "muaalem" and clips:
+        import muaalem_backend
+
+        t0 = time.perf_counter()
+        raws, device = _muaalem_raw([c[2] for c in clips])
+        infer_ms = (time.perf_counter() - t0) * 1000
+        overrides = {a: muaalem_backend.decode(len(audio), *raw) for (a, _t, audio), raw in zip(clips, raws)}
+
+    for a, text, audio in clips:
+        try:
+            res = server.analyze_audio(
+                audio, text, f"{s}:{a}", min_prob=0.0, min_prob_jali=0.0, sifa_min_prob=0.0,
+                engine=engine, heard_override=overrides.get(a), debug=True,
+            )
         except Exception as exc:
             errors.append({"verse": f"{s}:{a}", "error": str(getattr(exc, "detail", exc))[:200]})
             continue
+        dbg = res.get("debug", {})
+        ph_errors += Levenshtein.distance(dbg.get("heard", ""), dbg.get("expected", ""))
+        ph_total += len(dbg.get("expected", ""))
+        if engine != "muaalem":
+            infer_ms += dbg.get("inferenceMs", 0)
         words_total += len(res["words"])
         for w in res["words"]:
             for m in w["mistakes"]:
@@ -89,7 +158,11 @@ def evaluate(surah: float, api_key: str) -> str:
                     "confidence": m.get("confidence", 1.0),
                 })
     return json.dumps(
-        {"surah": s, "ayat": n, "words": words_total, "remarks": remarks, "errors": errors},
+        {
+            "surah": s, "ayat": n, "words": words_total, "remarks": remarks, "errors": errors,
+            "engine": engine, "device": device, "phonemeErrors": ph_errors, "phonemes": ph_total,
+            "inferenceMs": round(infer_ms),
+        },
         ensure_ascii=False,
     )
 
@@ -104,7 +177,8 @@ def gpu_check() -> str:
 with gr.Blocks(title="HURUF analysis") as demo:
     gr.Markdown(
         "# HURUF analysis service\n"
-        "Pronunciation analysis API for the HURUF app (HisnLabs Tajweed v2, Apache-2.0). "
+        "Pronunciation analysis API for the HURUF app (HisnLabs Tajweed v2, Apache-2.0; "
+        "optional Muaalem v3.2, MIT). "
         "AI practice feedback: it can be wrong and does not replace a teacher."
     )
     with gr.Row():
@@ -122,8 +196,9 @@ with gr.Blocks(title="HURUF analysis") as demo:
     gr.Button("GPU check").click(gpu_check, outputs=output, api_name="gpu_check")
     with gr.Accordion("Accuracy check (admin)", open=False):
         eval_surah = gr.Number(label="Surah", value=112, precision=0)
+        eval_engine = gr.Dropdown(choices=list(server.ENGINES), value="hisn", label="Model")
         gr.Button("Run accuracy check").click(
-            evaluate, inputs=[eval_surah, api_key], outputs=output, api_name="evaluate"
+            evaluate, inputs=[eval_surah, api_key, eval_engine], outputs=output, api_name="evaluate"
         )
 
 demo.queue(default_concurrency_limit=2).launch()

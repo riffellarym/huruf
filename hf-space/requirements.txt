@@ -1,5 +1,5 @@
 torch
-transformers>=4.44
+transformers>=4.55
 safetensors>=0.4
 faster-whisper>=1.2.1
 levenshtein>=0.25
@@ -7,3 +7,5 @@ numpy>=1.26
 quran-transcript>=0.7.2
 fastapi
 pydantic>=2
+# Optional second model (Muaalem v3.2). 0.2.2 is the last MIT release of the package.
+quran-muaalem==0.2.2

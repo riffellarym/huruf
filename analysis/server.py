@@ -49,6 +49,10 @@ LEAD_SAMPLES = int(TARGET_SR * 0.4)  # training clips start and end with 0.4s si
 MIN_PROB = float(os.environ.get("ANALYSIS_MIN_PROB", "0.3"))  # tajweed / length remarks
 MIN_PROB_JALI = float(os.environ.get("ANALYSIS_MIN_PROB_JALI", "0.7"))  # wrong letter / vowel / dropped / added
 SIFA_MIN_PROB = float(os.environ.get("ANALYSIS_SIFA_MIN_PROB", "0.65"))  # tafkhim / tarqiq
+# Which model hears the recitation: "hisn" (HisnLabs Tajweed v2, default) or "muaalem"
+# (obadx/muaalem-model-v3_2, larger, see muaalem_backend.py). Each request may override it.
+ENGINES = ("hisn", "muaalem")
+DEFAULT_ENGINE = os.environ.get("ANALYSIS_ENGINE", "hisn")
 
 # Standalone Quranic pause/ornament signs that are not spoken words
 PAUSE_SIGNS = set("ۖۗۘۙۚۛۜ۞۩۝")
@@ -392,8 +396,18 @@ def analyze_audio(
     min_prob: float | None = None,
     min_prob_jali: float | None = None,
     sifa_min_prob: float | None = None,
+    engine: str | None = None,
+    heard_override: tuple | None = None,
+    debug: bool = False,
 ) -> dict[str, Any]:
-    """Analyse 16 kHz mono float audio against its Uthmani text. Thresholds default to the env settings."""
+    """Analyse 16 kHz mono float audio against its Uthmani text. Thresholds default to the env settings.
+
+    engine picks the hearing model ("hisn" or "muaalem"). heard_override lets a caller pass an
+    already computed hear() tuple (used when the Space runs Muaalem on the GPU in a batch).
+    debug adds the heard and expected phonetic script, for the accuracy check."""
+    engine = engine or DEFAULT_ENGINE
+    if engine not in ENGINES:
+        raise HTTPException(status_code=400, detail=f"Unknown engine: {engine}")
     if state["model"] is None:
         raise HTTPException(status_code=503, detail="Model is still loading")
 
@@ -412,7 +426,14 @@ def analyze_audio(
     spoken_words = [tok for _, tok in spoken_pairs]
 
     t_inf0 = time.perf_counter()
-    heard, probs, times, ph_frames, taf_probs = hear(audio, riwaya="hafs")
+    if heard_override is not None:
+        heard, probs, times, ph_frames, taf_probs = heard_override
+    elif engine == "muaalem":
+        import muaalem_backend
+
+        heard, probs, times, ph_frames, taf_probs = muaalem_backend.hear(audio)
+    else:
+        heard, probs, times, ph_frames, taf_probs = hear(audio, riwaya="hafs")
     inf_ms = (time.perf_counter() - t_inf0) * 1000
 
     ref = imam.recited(spoken_words, heard, riwaya="hafs")
@@ -504,19 +525,23 @@ def analyze_audio(
 
     total_ms = (time.perf_counter() - t_start) * 1000
     logger.info(
-        "Analyzed verse=%s audio=%.2fs words=%d inference=%.0fms total=%.0fms",
+        "Analyzed verse=%s engine=%s audio=%.2fs words=%d inference=%.0fms total=%.0fms",
         verse_key,
+        engine,
         audio_sec,
         len(words_out),
         inf_ms,
         total_ms,
     )
 
-    return {
+    result: dict[str, Any] = {
         "status": "ok",
         "verseKey": verse_key,
         "words": words_out,
     }
+    if debug:
+        result["debug"] = {"engine": engine, "heard": heard, "expected": ref.phonemes, "inferenceMs": round(inf_ms)}
+    return result
 
 
 if __name__ == "__main__":
