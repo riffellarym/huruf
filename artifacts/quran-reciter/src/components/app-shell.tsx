@@ -8,6 +8,7 @@ import {
   Moon,
   Menu,
   X,
+  Award,
   FlaskConical,
   GraduationCap,
 } from "lucide-react";
@@ -61,6 +62,13 @@ const NAV_ITEMS: NavItem[] = [
     description: "60 hizb · 604-page khatm",
     icon: Moon,
     match: (loc) => loc === "/khatm",
+  },
+  {
+    href: "/track",
+    label: "Learning track",
+    description: "Level 1 clear mistakes, level 2 tajweed",
+    icon: Award,
+    match: (loc) => loc === "/track",
   },
   {
     href: "/reviews",

@@ -15,6 +15,17 @@ import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, RefreshCw, 
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ReciteSection } from "@/components/recite-section";
 import { HowToFixPanel } from "@/components/how-to-fix-panel";
+import { TrackBanner } from "@/components/track-banner";
+import {
+  filterForLevel,
+  isPass,
+  loadProgress,
+  markPassed,
+  nextVerse,
+  trackUrl,
+  type TrackLevel,
+  type TrackProgress,
+} from "@/lib/track";
 import {
   computeKhatmSchedule,
   loadKhatmState,
@@ -37,9 +48,23 @@ const readSurahOrder = (): SurahOrder => {
 
 const toArabicDigits = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 
+// Opened from the learning track: /?verse=112:2&level=1
+const readTrackParams = (): { chapter: number; ayah: number; level: TrackLevel | null } => {
+  const q = new URLSearchParams(window.location.search);
+  const m = /^(\d{1,3}):(\d{1,3})$/.exec(q.get("verse") ?? "");
+  const lv = q.get("level");
+  return {
+    chapter: m ? Number(m[1]) : 1,
+    ayah: m ? Number(m[2]) : 1,
+    level: lv === "1" ? 1 : lv === "2" ? 2 : null,
+  };
+};
+
 export default function Practice() {
-  const [chapterId, setChapterId] = useState(1);
-  const [ayah, setAyah] = useState(1);
+  const [initial] = useState(readTrackParams);
+  const [chapterId, setChapterId] = useState(initial.chapter);
+  const [ayah, setAyah] = useState(initial.ayah);
+  const [trackLevel] = useState<TrackLevel | null>(initial.level);
   const verseKey = `${chapterId}:${ayah}`;
 
   const chaptersQ = useListChapters();
@@ -89,13 +114,24 @@ export default function Practice() {
     return computeKhatmSchedule(khatmState.plan, khatmState.readPages, []);
   }, [khatmState]);
 
+  // In the learning track, Level 1 shows only clear mistakes (اللحن الجلي)
+  const shownAnalysis = useMemo(() => filterForLevel(analysis, trackLevel), [analysis, trackLevel]);
   const analysisByPos = useMemo(() => {
     const map = new Map<number, WordAnalysis>();
-    for (const w of analysis?.words ?? []) {
+    for (const w of shownAnalysis?.words ?? []) {
       map.set(w.position, w);
     }
     return map;
-  }, [analysis]);
+  }, [shownAnalysis]);
+
+  const [trackProgress, setTrackProgress] = useState<TrackProgress>(loadProgress);
+  const [justPassed, setJustPassed] = useState<string | null>(null);
+  useEffect(() => {
+    if (!trackLevel || !shownAnalysis || shownAnalysis.verseKey !== verseKey || !isPass(shownAnalysis)) return;
+    if (!trackProgress.passed[trackLevel][verseKey]) setJustPassed(verseKey);
+    setTrackProgress(markPassed(trackLevel, verseKey, "ai"));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shownAnalysis, trackLevel, verseKey]);
 
   // --- Audio engine
   const refAudio = useRef<HTMLAudioElement | null>(null);
@@ -290,6 +326,25 @@ export default function Practice() {
             <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
           </Link>
         </section>
+
+        {trackLevel && (
+          <TrackBanner
+            level={trackLevel}
+            verseKey={verseKey}
+            hasResult={Boolean(shownAnalysis && shownAnalysis.verseKey === verseKey)}
+            passed={trackProgress.passed[trackLevel][verseKey]}
+            justPassed={justPassed === verseKey}
+            nextVerseKey={nextVerse(verseKey)}
+            onNext={() => {
+              const nk = nextVerse(verseKey);
+              if (!nk) return;
+              const [c, v] = nk.split(":").map(Number);
+              go(c!, v!);
+              window.history.replaceState(null, "", trackUrl(trackLevel, nk));
+            }}
+            onTeacherPass={() => setTrackProgress(markPassed(trackLevel, verseKey, "teacher"))}
+          />
+        )}
 
         {/* Surah order */}
         <div className="rise flex items-center justify-end gap-2" style={{ animationDelay: ".06s" }}>
@@ -546,7 +601,7 @@ export default function Practice() {
               textUthmani={verse.textUthmani}
               hasReferenceAudio={Boolean(rec)}
               referencePlaying={playing}
-              analysis={analysis}
+              analysis={shownAnalysis}
               onAnalysisChange={setAnalysis}
               onSelectFlaggedWord={(pos) => {
                 const found = verse.words.find((w) => w.position === pos && w.charType === "word");
