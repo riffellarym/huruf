@@ -1,10 +1,14 @@
-"""Accuracy check for HURUF's pronunciation analysis.
+"""Accuracy check for HURUF's pronunciation analysis, for one or more hearing models.
 
 Runs Al-Husary's recitation (correct by definition) of each surah through the
 analysis Space with every threshold at 0, so each remark is a false alarm.
-Then shows how many false alarms each threshold setting would leave.
+Shows, per model:
+  - phoneme error rate: how far what the model heard is from the expected
+    phonetic script (lower = it hears a correct recitation more faithfully)
+  - false alarms per 100 words at each threshold, and by rule
+and a side-by-side table when more than one model runs.
 
-Usage:  python scripts/eval_accuracy.py 78 114
+Usage:  python scripts/eval_accuracy.py 78 114 [hisn,muaalem]
 Env:    HF_SPACE (e.g. FellaRym/huruf-analysis), ANALYSIS_API_KEY, optional HF_TOKEN
 Writes: eval-results.json and eval-summary.md
 """
@@ -22,69 +26,123 @@ JALI = {"wrong letter", "wrong vowel", "dropped", "added", "skipped word"}
 SIFA = {"tafkhim", "tarqiq"}
 THRESHOLDS = [0.0, 0.3, 0.5, 0.6, 0.65, 0.7, 0.8, 0.9, 0.95]
 CURRENT = {"letters": 0.7, "tajweed": 0.3, "tafkhim": 0.65}
+GROUP_NAMES = {
+    "letters": "Letters (wrong/dropped/added/skipped)",
+    "tajweed": "Tajweed (madd/ghunnah/qalqalah…)",
+    "tafkhim": "Tafkhim / tarqiq",
+}
+ENGINE_NAMES = {"hisn": "HisnLabs v2 (current)", "muaalem": "Muaalem v3.2"}
 
 
 def group(t: str) -> str:
     return "letters" if t in JALI else "tafkhim" if t in SIFA else "tajweed"
 
 
-def main() -> None:
-    first, last = int(sys.argv[1]), int(sys.argv[2])
-    client = Client(os.environ["HF_SPACE"], hf_token=os.environ.get("HF_TOKEN") or None)
-    key = os.environ.get("ANALYSIS_API_KEY", "")
-
+def run_engine(client: Client, key: str, engine: str, first: int, last: int) -> list[dict]:
     results = []
     for s in range(first, last + 1):
-        print(f"surah {s}…", flush=True)
+        print(f"[{engine}] surah {s}…", flush=True)
         try:
-            results.append(json.loads(client.predict(s, key, api_name="/evaluate")))
+            results.append(json.loads(client.predict(s, key, engine, api_name="/evaluate")))
         except Exception as exc:  # keep going; report at the end
-            results.append({"surah": s, "ayat": 0, "words": 0, "remarks": [], "errors": [{"verse": str(s), "error": str(exc)[:200]}]})
+            results.append({
+                "surah": s, "ayat": 0, "words": 0, "remarks": [], "engine": engine,
+                "errors": [{"verse": str(s), "error": str(exc)[:200]}],
+            })
+    return results
 
-    with open("eval-results.json", "w", encoding="utf-8") as f:
-        json.dump(results, f, ensure_ascii=False, indent=1)
 
+def stats(results: list[dict]) -> dict:
     words = sum(r["words"] for r in results)
-    ayat = sum(r["ayat"] for r in results)
     remarks = [m for r in results for m in r["remarks"]]
-    errors = [e for r in results for e in r["errors"]]
+    now = [m for m in remarks if m["confidence"] >= CURRENT[group(m["type"])]]
+    ph_err = sum(r.get("phonemeErrors", 0) for r in results)
+    ph_tot = sum(r.get("phonemes", 0) for r in results)
+    return {
+        "ayat": sum(r["ayat"] for r in results),
+        "words": words,
+        "remarks": remarks,
+        "now": now,
+        "errors": [e for r in results for e in r["errors"]],
+        "per": 100 * ph_err / ph_tot if ph_tot else None,
+        "fa_now": 100 * len(now) / max(words, 1),
+        "fa_group": {g: 100 * sum(1 for m in now if group(m["type"]) == g) / max(words, 1) for g in GROUP_NAMES},
+        "inference_s": sum(r.get("inferenceMs", 0) for r in results) / 1000,
+        "devices": sorted({r.get("device", "cpu") for r in results if r["words"]}),
+    }
 
+
+def engine_section(engine: str, st: dict) -> list[str]:
+    words = st["words"]
     lines = [
-        f"# HURUF accuracy check — Al-Husary, surahs {first}–{last}",
+        f"## {ENGINE_NAMES.get(engine, engine)}",
         "",
-        f"{ayat} ayat, {words} words analysed, {len(errors)} ayat failed to load.",
-        "Al-Husary's recitation is correct, so every remark below is a **false alarm**.",
+        f"{st['ayat']} ayat, {words} words analysed, {len(st['errors'])} failed.",
         "",
-        "## False alarms per 100 words, by threshold",
+        "### False alarms per 100 words, by threshold",
         "",
-        "| Threshold | " + " | ".join(["Letters (wrong/dropped/added/skipped)", "Tajweed (madd/ghunnah/qalqalah…)", "Tafkhim / tarqiq"]) + " |",
+        "| Threshold | " + " | ".join(GROUP_NAMES.values()) + " |",
         "| --- | --- | --- | --- |",
     ]
     for t in THRESHOLDS:
         row = []
-        for g in ("letters", "tajweed", "tafkhim"):
-            n = sum(1 for m in remarks if group(m["type"]) == g and m["confidence"] >= t)
+        for g in GROUP_NAMES:
+            n = sum(1 for m in st["remarks"] if group(m["type"]) == g and m["confidence"] >= t)
             mark = " ←now" if abs(CURRENT[g] - t) < 1e-9 else ""
             row.append(f"{100 * n / max(words, 1):.1f}{mark}")
         lines.append(f"| {t:.2f} | " + " | ".join(row) + " |")
 
-    lines += ["", "## Remarks by rule (current thresholds)", "", "| Rule | Count | Per 100 words |", "| --- | --- | --- |"]
-    by_rule = Counter(
-        m["rule"] for m in remarks if m["confidence"] >= CURRENT[group(m["type"])]
-    )
-    for rule, n in by_rule.most_common():
+    lines += ["", "### Remarks by rule (current thresholds)", "", "| Rule | Count | Per 100 words |", "| --- | --- | --- |"]
+    for rule, n in Counter(m["rule"] for m in st["now"]).most_common():
         lines.append(f"| {rule} | {n} | {100 * n / max(words, 1):.1f} |")
 
-    lines += ["", "## Words flagged most often (current thresholds)", "", "| Verse | Word | Remarks |", "| --- | --- | --- |"]
+    lines += ["", "### Words flagged most often (current thresholds)", "", "| Verse | Word | Remarks |", "| --- | --- | --- |"]
     per_word = defaultdict(list)
-    for m in remarks:
-        if m["confidence"] >= CURRENT[group(m["type"])]:
-            per_word[(m["verse"], m["word"])].append(m["type"])
-    for (v, w), ts in sorted(per_word.items(), key=lambda kv: -len(kv[1]))[:25]:
+    for m in st["now"]:
+        per_word[(m["verse"], m["word"])].append(m["type"])
+    for (v, w), ts in sorted(per_word.items(), key=lambda kv: -len(kv[1]))[:15]:
         lines.append(f"| {v} | {w} | {', '.join(sorted(set(ts)))} |")
 
-    if errors:
-        lines += ["", "## Failed", ""] + [f"- {e['verse']}: {e['error']}" for e in errors[:30]]
+    if st["errors"]:
+        lines += ["", "### Failed", ""] + [f"- {e['verse']}: {e['error']}" for e in st["errors"][:20]]
+    return lines + [""]
+
+
+def main() -> None:
+    first, last = int(sys.argv[1]), int(sys.argv[2])
+    engines = [e.strip() for e in (sys.argv[3] if len(sys.argv) > 3 else "hisn").split(",") if e.strip()]
+    client = Client(os.environ["HF_SPACE"], hf_token=os.environ.get("HF_TOKEN") or None)
+    key = os.environ.get("ANALYSIS_API_KEY", "")
+
+    all_results = {e: run_engine(client, key, e, first, last) for e in engines}
+    with open("eval-results.json", "w", encoding="utf-8") as f:
+        json.dump(all_results, f, ensure_ascii=False, indent=1)
+    all_stats = {e: stats(r) for e, r in all_results.items()}
+
+    lines = [
+        f"# HURUF accuracy check — Al-Husary, surahs {first}–{last}",
+        "",
+        "Al-Husary's recitation is correct, so every remark is a **false alarm**, and the phoneme",
+        "error rate shows how faithfully each model hears a correct recitation. Lower is better for both.",
+        "This does not measure missed mistakes: that needs recordings with known errors.",
+        "",
+        "## Side by side (current thresholds)",
+        "",
+        "| Model | Phoneme error rate | False alarms /100 words | "
+        + " | ".join(f"{n} /100" for n in GROUP_NAMES.values())
+        + " | Model time | Ran on |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for e, st in all_stats.items():
+        per = f"{st['per']:.2f}%" if st["per"] is not None else "n/a"
+        groups = " | ".join(f"{st['fa_group'][g]:.1f}" for g in GROUP_NAMES)
+        lines.append(
+            f"| {ENGINE_NAMES.get(e, e)} | {per} | {st['fa_now']:.1f} | {groups} | "
+            f"{st['inference_s']:.0f} s | {', '.join(st['devices']) or 'n/a'} |"
+        )
+    lines.append("")
+    for e, st in all_stats.items():
+        lines += engine_section(e, st)
 
     with open("eval-summary.md", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")

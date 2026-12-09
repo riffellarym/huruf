@@ -11,11 +11,14 @@ on:
       last_surah:
         description: Last surah
         default: "114"
+      engines:
+        description: "Models to compare (hisn = HisnLabs, muaalem = Muaalem v3.2)"
+        default: "hisn,muaalem"
 
 jobs:
   eval:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,7 +30,7 @@ jobs:
           HF_SPACE: ${{ vars.HF_SPACE }}
           ANALYSIS_API_KEY: ${{ secrets.ANALYSIS_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: python scripts/eval_accuracy.py "${{ inputs.first_surah }}" "${{ inputs.last_surah }}"
+        run: python scripts/eval_accuracy.py "${{ inputs.first_surah }}" "${{ inputs.last_surah }}" "${{ inputs.engines }}"
       - run: cat eval-summary.md >> "$GITHUB_STEP_SUMMARY"
         if: always()
       - uses: actions/upload-artifact@v4

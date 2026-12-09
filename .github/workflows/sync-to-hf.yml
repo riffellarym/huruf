@@ -20,7 +20,7 @@ jobs:
         run: |
           mkdir space
           cp hf-space/* space/
-          cp analysis/server.py analysis/imam.py analysis/modeling.py analysis/config.json space/
+          cp analysis/server.py analysis/imam.py analysis/modeling.py analysis/muaalem_backend.py analysis/config.json space/
           ls -la space
       - name: Push to Space
         env:
