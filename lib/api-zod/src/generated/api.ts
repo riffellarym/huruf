@@ -117,7 +117,7 @@ export const AnalyzeRecitationResponse = zod.object({
   "word": zod.string(),
   "status": zod.enum(['correct', 'minor', 'wrong', 'missed']),
   "mistakes": zod.array(zod.object({
-  "type": zod.enum(['wrong letter', 'wrong vowel', 'dropped', 'added', 'skipped word', 'madd', 'ghunnah', 'qalqalah']),
+  "type": zod.enum(['wrong letter', 'wrong vowel', 'dropped', 'added', 'skipped word', 'madd', 'ghunnah', 'qalqalah', 'tafkhim', 'tarqiq']),
   "expectedLetter": zod.string().nullable(),
   "heardLetter": zod.string().nullable(),
   "remark": zod.string()

@@ -18,4 +18,6 @@ export const RecitationMistakeType = {
   madd: 'madd',
   ghunnah: 'ghunnah',
   qalqalah: 'qalqalah',
+  tafkhim: 'tafkhim',
+  tarqiq: 'tarqiq',
 } as const;

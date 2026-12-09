@@ -351,6 +351,8 @@ components:
             - "madd"
             - "ghunnah"
             - "qalqalah"
+            - "tafkhim"
+            - "tarqiq"
         expectedLetter:
           type: ["string", "null"]
         heardLetter:
