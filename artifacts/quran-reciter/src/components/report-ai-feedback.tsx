@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { AlertCircle, Check, Flag, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { REASON_LABEL, feedbackEnabled, reportAiFeedback, type FeedbackReason } from "@/lib/ai-feedback";
@@ -12,10 +12,12 @@ export interface ReportAiFeedbackProps {
   word: string;
   mistakeType: string;
   remark: string;
+  className?: string;
 }
 
 /** "This feedback is wrong" link + short form, shown under an AI remark. */
-export function ReportAiFeedback(props: ReportAiFeedbackProps) {
+export function ReportAiFeedback({ className, ...props }: ReportAiFeedbackProps) {
+  const groupId = useId();
   const [enabled, setEnabled] = useState(false);
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState<FeedbackReason>("rule_not_applicable");
@@ -36,7 +38,7 @@ export function ReportAiFeedback(props: ReportAiFeedbackProps) {
 
   if (sent) {
     return (
-      <p className="text-[11px] inline-flex items-center gap-1.5 opacity-90" data-testid="text-report-sent">
+      <p className={cn("text-[11px] inline-flex items-center gap-1.5 opacity-90", className)} data-testid="text-report-sent">
         <Check className="h-3 w-3" aria-hidden /> Thanks, your report will be checked.
       </p>
     );
@@ -48,7 +50,7 @@ export function ReportAiFeedback(props: ReportAiFeedbackProps) {
         type="button"
         onClick={() => setOpen(true)}
         data-testid="button-report-ai"
-        className={cn("text-[11px] underline underline-offset-2 opacity-80 hover:opacity-100 inline-flex items-center gap-1 rounded", FOCUS_RING)}
+        className={cn("text-[11px] underline underline-offset-2 opacity-80 hover:opacity-100 inline-flex items-center gap-1 rounded", FOCUS_RING, className)}
       >
         <Flag className="h-3 w-3" aria-hidden /> This feedback is wrong
       </button>
@@ -69,14 +71,14 @@ export function ReportAiFeedback(props: ReportAiFeedbackProps) {
   };
 
   return (
-    <div className="rounded-lg bg-background text-foreground p-3 space-y-2.5 mt-1" data-testid="form-report-ai">
+    <div className={cn("rounded-lg bg-background text-foreground p-3 space-y-2.5 mt-1 text-left", className)} data-testid="form-report-ai">
       <fieldset className="space-y-1.5">
         <legend className="text-xs font-medium mb-1">What's wrong with this feedback?</legend>
         {(Object.keys(REASON_LABEL) as FeedbackReason[]).map((r) => (
           <label key={r} className="flex items-center gap-2 text-xs">
             <input
               type="radio"
-              name={`reason-${props.wordPosition}-${props.mistakeType}`}
+              name={`reason-${groupId}`}
               checked={reason === r}
               onChange={() => setReason(r)}
               data-testid={`radio-reason-${r}`}

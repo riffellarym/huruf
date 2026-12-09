@@ -27,7 +27,7 @@ export interface PublicReview {
   verseKey: string;
   textUthmani: string;
   words: ReviewWord[];
-  aiResult: { words?: { position: number; status: string; mistakes?: { remark?: string }[] }[] } | null;
+  aiResult: { words?: { position: number; status: string; mistakes?: { remark?: string; type?: string }[] }[] } | null;
   learnerNote: string | null;
   createdAt: string;
   expiresAt: string;

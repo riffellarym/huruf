@@ -126,6 +126,7 @@ export function HowToFixPanel({
   const [drillResult, setDrillResult] = useState<{
     passed: boolean;
     remark?: string;
+    mistakeType?: string;
     error?: string;
   } | null>(null);
 
@@ -223,6 +224,7 @@ export function HowToFixPanel({
           setDrillResult({
             passed: false,
             remark: firstWord.mistakes[0]?.remark ?? "Try pronouncing the word again clearly.",
+            mistakeType: firstWord.mistakes[0]?.type ?? firstWord.status,
           });
         }
       } catch (err) {
@@ -276,6 +278,19 @@ export function HowToFixPanel({
     isTajweedIssue && primaryMistake
       ? TAJWEED_RULES[primaryMistake.type as TajweedRuleKey]
       : null;
+
+  // Report link for the "how to fix it" cards, about the mistake the card explains.
+  const cardReport = primaryMistake ? (
+    <div className="pt-1 text-muted-foreground">
+      <ReportAiFeedback
+        verseKey={verseKey}
+        wordPosition={wordAnalysis.position}
+        word={wordAnalysis.word}
+        mistakeType={primaryMistake.type}
+        remark={primaryMistake.remark}
+      />
+    </div>
+  ) : null;
 
   return (
     <div
@@ -385,6 +400,7 @@ export function HowToFixPanel({
             </div>
             <p className="text-sm text-foreground/90 leading-relaxed">{tajweedRule.summary}</p>
             <p className="text-xs text-muted-foreground leading-relaxed">{tajweedRule.howTo}</p>
+            {cardReport}
           </div>
         ) : showSideBySide && expectedMakhraj && heardMakhraj ? (
           <div className="space-y-2.5" data-testid="panel-makhraj-swap">
@@ -419,6 +435,7 @@ export function HowToFixPanel({
                 </p>
               </div>
             </div>
+            {cardReport}
           </div>
         ) : expectedMakhraj ? (
           <div className="space-y-2.5" data-testid="panel-makhraj-single">
@@ -427,6 +444,7 @@ export function HowToFixPanel({
             </h3>
             <MakhrajDiagram activeId={expectedMakhraj.id} accent="expected" />
             <p className="text-sm text-foreground/90 leading-relaxed">{expectedMakhraj.tip_en}</p>
+            {cardReport}
           </div>
         ) : null}
 
@@ -537,6 +555,15 @@ export function HowToFixPanel({
                     </p>
                     {drillResult.remark && (
                       <p className="text-xs opacity-90">{drillResult.remark}</p>
+                    )}
+                    {!drillResult.passed && drillResult.remark && drillResult.mistakeType && (
+                      <ReportAiFeedback
+                        verseKey={verseKey}
+                        wordPosition={wordAnalysis.position}
+                        word={word.textUthmani}
+                        mistakeType={drillResult.mistakeType}
+                        remark={drillResult.remark}
+                      />
                     )}
                     {drillResult.error && (
                       <p className="text-xs opacity-90">{drillResult.error}</p>

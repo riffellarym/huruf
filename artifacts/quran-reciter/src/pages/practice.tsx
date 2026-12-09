@@ -15,6 +15,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, RefreshCw, 
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ReciteSection } from "@/components/recite-section";
 import { HowToFixPanel } from "@/components/how-to-fix-panel";
+import { ReportAiFeedback } from "@/components/report-ai-feedback";
 import { TrackBanner } from "@/components/track-banner";
 import {
   filterForLevel,
@@ -578,6 +579,13 @@ export default function Practice() {
                                   )}
                                 </div>
                                 <p className="text-primary-foreground/95 leading-relaxed">{m.remark}</p>
+                                <ReportAiFeedback
+                                  verseKey={verse.verseKey}
+                                  wordPosition={wa.position}
+                                  word={wa.word}
+                                  mistakeType={m.type}
+                                  remark={m.remark}
+                                />
                               </div>
                             ))}
                           </div>

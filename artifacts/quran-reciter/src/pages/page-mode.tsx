@@ -27,6 +27,7 @@ import {
   type PageStopResult,
   type WaqfSignKind,
 } from "@/lib/waqf";
+import { ReportAiFeedback } from "@/components/report-ai-feedback";
 import { analyseFullPage, type PageAnalysisResult } from "@/lib/page-analysis";
 import { cn } from "@/lib/utils";
 
@@ -604,6 +605,15 @@ export default function PageMode() {
                         {stop.ibtida.message}
                       </p>
                     )}
+
+                    <ReportAiFeedback
+                      className="text-muted-foreground"
+                      verseKey={stop.verseKey}
+                      wordPosition={stop.wordPosition}
+                      word={stop.wordText}
+                      mistakeType={stop.ibtida && !stop.ibtida.ok ? "ibtida" : "waqf"}
+                      remark={stop.ibtida && !stop.ibtida.ok ? `${stop.explanation} ${stop.ibtida.message}` : stop.explanation}
+                    />
                   </div>
                 ))}
               </div>
