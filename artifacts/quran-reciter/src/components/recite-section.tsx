@@ -25,6 +25,7 @@ import {
   type SavedRecording,
 } from "@/lib/recording-store";
 import { cn } from "@/lib/utils";
+import { TeacherReviewPanel } from "@/components/teacher-review-panel";
 
 const CONSENT_STORAGE_KEY = "huruf_mic_agreed_v2";
 const METER_BARS = 14;
@@ -697,6 +698,15 @@ export function ReciteSection({
               <Sparkles className="h-4 w-4 text-accent shrink-0" aria-hidden />
               Analyse saved recording
             </button>
+          )}
+
+          {!analysing && (
+            <TeacherReviewPanel
+              verseKey={saved.verseKey}
+              textUthmani={textUthmani}
+              recording={saved.blob}
+              analysis={analysis}
+            />
           )}
 
           {comparePhase !== "idle" && (

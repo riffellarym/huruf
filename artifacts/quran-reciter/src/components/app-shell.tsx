@@ -9,6 +9,7 @@ import {
   Menu,
   X,
   FlaskConical,
+  GraduationCap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -60,6 +61,13 @@ const NAV_ITEMS: NavItem[] = [
     description: "60 hizb · 604-page khatm",
     icon: Moon,
     match: (loc) => loc === "/khatm",
+  },
+  {
+    href: "/reviews",
+    label: "Teacher reviews",
+    description: "Corrections from your teacher",
+    icon: GraduationCap,
+    match: (loc) => loc === "/reviews" || loc.startsWith("/review/"),
   },
 ];
 
