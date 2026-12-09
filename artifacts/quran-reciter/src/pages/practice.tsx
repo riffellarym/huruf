@@ -425,7 +425,7 @@ export default function Practice() {
         </section>
 
         {/* Reader */}
-        <section className="rise relative rounded-[28px] bg-primary text-primary-foreground overflow-hidden shadow-[0_24px_50px_-28px_hsl(164_62%_15%/0.7)]" style={{ animationDelay: ".16s" }}>
+        <section className="rise relative rounded-[28px] quran-card text-primary-foreground overflow-hidden shadow-[0_24px_50px_-28px_hsl(220_55%_10%/0.75)]" style={{ animationDelay: ".16s" }}>
           <div className="absolute inset-2 rounded-[22px] border border-accent/40 pointer-events-none" />
           <div className="absolute inset-3.5 rounded-[18px] border border-accent/15 pointer-events-none" />
           <div className="relative px-6 pt-7 pb-8">

@@ -553,7 +553,7 @@ export default function DrillPage() {
 
             {/* Ayat with ONLY target letters highlighted */}
             <section
-              className="rise relative rounded-[28px] bg-primary text-primary-foreground overflow-hidden shadow-[0_24px_50px_-28px_hsl(164_62%_15%/0.7)]"
+              className="rise relative rounded-[28px] quran-card text-primary-foreground overflow-hidden shadow-[0_24px_50px_-28px_hsl(220_55%_10%/0.75)]"
               data-testid="section-drill-ayat"
             >
               <div className="absolute inset-2 rounded-[22px] border border-accent/40 pointer-events-none" />
