@@ -200,6 +200,48 @@ def hear(
     return "".join(out), probs, times, frames, taf_probs
 
 
+def sifat_group_spans(ref: imam.Ref) -> list[tuple[int, int]]:
+    """Map each ref.sifat group to its [start, end) range in ref.phonemes.
+
+    The sifat groups don't concatenate to exactly ref.phonemes (lengthened vowels such
+    as 'رََ' appear once in the group), so counting characters drifts and lands on the
+    wrong letter and word. Align the two strings instead.
+    """
+    groups = [s.phonemes for s in ref.sifat]
+    joined = "".join(groups)
+    owner: list[int] = []  # group index for each char of `joined`
+    for g_idx, g in enumerate(groups):
+        owner.extend([g_idx] * len(g))
+
+    lo = [None] * len(groups)
+    hi = [None] * len(groups)
+
+    def mark(g_idx: int, start: int, end: int) -> None:
+        lo[g_idx] = start if lo[g_idx] is None else min(lo[g_idx], start)
+        hi[g_idx] = end if hi[g_idx] is None else max(hi[g_idx], end)
+
+    for tag, i1, i2, j1, j2 in Levenshtein.opcodes(joined, ref.phonemes):
+        if tag in ("equal", "replace"):
+            n = min(i2 - i1, j2 - j1)
+            for k in range(n):
+                mark(owner[i1 + k], j1 + k, j1 + k + 1)
+            if tag == "replace" and j2 - j1 > n and i2 > i1:
+                mark(owner[i2 - 1], j1 + n, j2)
+        elif tag == "insert" and i1 > 0:
+            # extra chars in ref.phonemes (e.g. a doubled vowel) belong to the group before
+            mark(owner[i1 - 1], j1, j2)
+
+    spans: list[tuple[int, int]] = []
+    prev_end = 0
+    for g_idx in range(len(groups)):
+        if lo[g_idx] is None:
+            spans.append((prev_end, prev_end))
+        else:
+            spans.append((lo[g_idx], hi[g_idx]))
+            prev_end = hi[g_idx]
+    return spans
+
+
 def extract_tafkhim_notes(
     ref: imam.Ref,
     heard: str,
@@ -221,12 +263,10 @@ def extract_tafkhim_notes(
     taf_vocab = modeling.SIFAT["tafkheem_or_taqeeq"]  # ['mofakham', 'moraqaq', 'low_mofakham']
     n_frames = taf_probs.shape[0]
 
-    pos = 0
-    for s in ref.sifat:
+    for s, (a, z) in zip(ref.sifat, sifat_group_spans(ref)):
         group_ph = s.phonemes
-        a = pos
-        z = pos + len(group_ph)
-        pos = z
+        if z <= a:
+            continue
 
         want = getattr(s, "tafkheem_or_taqeeq", None)
         if not want or want not in (HEAVY_LABELS | LIGHT_LABELS):

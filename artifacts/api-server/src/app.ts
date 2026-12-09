@@ -4,6 +4,7 @@ import express, { type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
+import aiFeedbackRouter from "./routes/ai-feedback";
 import { logger } from "./lib/logger";
 
 const app: Express = express();
@@ -32,6 +33,7 @@ app.use(express.json({ limit: "15mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", router);
+app.use("/api", aiFeedbackRouter);
 
 // Outside Replit (e.g. a Hugging Face Docker Space) one process serves both the
 // API and the built web app. STATIC_DIR points at the Vite build output.

@@ -28,6 +28,7 @@ import {
   type RecordingResult,
 } from "@/lib/wav-recorder";
 import { cn } from "@/lib/utils";
+import { ReportAiFeedback } from "@/components/report-ai-feedback";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -351,9 +352,16 @@ export function HowToFixPanel({
               </p>
             ) : null}
             {wordAnalysis.mistakes.map((m, i) => (
-              <p key={i} className="text-primary-foreground/90 text-xs leading-relaxed">
-                {m.remark}
-              </p>
+              <div key={i} className="space-y-1">
+                <p className="text-primary-foreground/90 text-xs leading-relaxed">{m.remark}</p>
+                <ReportAiFeedback
+                  verseKey={verseKey}
+                  wordPosition={wordAnalysis.position}
+                  word={wordAnalysis.word}
+                  mistakeType={m.type}
+                  remark={m.remark}
+                />
+              </div>
             ))}
           </div>
         </div>

@@ -2,6 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { logger } from "./logger";
+import { applySuppressions } from "./ai-feedback-store";
 
 const ANALYSIS_PORT = Number(process.env["ANALYSIS_PORT"] ?? "5055");
 const ANALYSIS_BASE_URL = `http://127.0.0.1:${ANALYSIS_PORT}`;
@@ -184,7 +185,12 @@ export interface AnalyzePayload {
 }
 
 export async function analyzeRecitationViaPython(payload: AnalyzePayload): Promise<unknown> {
-  if (isRemoteAnalysis()) return analyzeViaSpace(payload);
+  // Hide AI remarks that an admin confirmed as wrong (see ai-feedback-store)
+  const raw = isRemoteAnalysis() ? await analyzeViaSpace(payload) : await analyzeLocally(payload);
+  return applySuppressions(payload.verseKey, raw);
+}
+
+async function analyzeLocally(payload: AnalyzePayload): Promise<unknown> {
   // Ensure the child process is up if it was still warming up
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), ANALYSIS_TIMEOUT_MS);
