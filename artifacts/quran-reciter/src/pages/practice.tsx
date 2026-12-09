@@ -17,6 +17,14 @@ import { ReciteSection } from "@/components/recite-section";
 import { HowToFixPanel } from "@/components/how-to-fix-panel";
 import { ReportAiFeedback } from "@/components/report-ai-feedback";
 import { TrackBanner } from "@/components/track-banner";
+import { ChallengeBanner } from "@/components/challenge-banner";
+import {
+  challengeById,
+  findTargetIndexes,
+  loadChallengeProgress,
+  recordChallengeAttempt,
+  type ChallengeProgress,
+} from "@/lib/challenges";
 import { TajweedLegend, TajweedText } from "@/components/tajweed-text";
 import { categoriesIn } from "@/lib/tajweed";
 import {
@@ -51,8 +59,8 @@ const readSurahOrder = (): SurahOrder => {
 
 const toArabicDigits = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 
-// Opened from the learning track: /?verse=112:2&level=1
-const readTrackParams = (): { chapter: number; ayah: number; level: TrackLevel | null } => {
+// Opened from the learning track (/?verse=112:2&level=1) or a challenge (/?verse=15:22&challenge=words-1)
+const readTrackParams = (): { chapter: number; ayah: number; level: TrackLevel | null; challenge: string | null } => {
   const q = new URLSearchParams(window.location.search);
   const m = /^(\d{1,3}):(\d{1,3})$/.exec(q.get("verse") ?? "");
   const lv = q.get("level");
@@ -60,6 +68,7 @@ const readTrackParams = (): { chapter: number; ayah: number; level: TrackLevel |
     chapter: m ? Number(m[1]) : 1,
     ayah: m ? Number(m[2]) : 1,
     level: lv === "1" ? 1 : lv === "2" ? 2 : null,
+    challenge: q.get("challenge"),
   };
 };
 
@@ -135,6 +144,32 @@ export default function Practice() {
     setTrackProgress(markPassed(trackLevel, verseKey, "ai"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shownAnalysis, trackLevel, verseKey]);
+
+  // Challenge mode: highlight the words in focus and record each analysed attempt
+  const challenge = useMemo(() => challengeById(initial.challenge), [initial.challenge]);
+  const challengeActive = Boolean(challenge && challenge.refs.includes(verseKey));
+  const focusPositions = useMemo(() => {
+    const set = new Set<number>();
+    if (!challenge || !challengeActive || !verse || verse.verseKey !== verseKey) return set;
+    const spoken = verse.words.filter((w) => w.charType === "word");
+    for (const i of findTargetIndexes(spoken.map((w) => w.textUthmani), challenge.targets)) {
+      const w = spoken[i];
+      if (w) set.add(w.position);
+    }
+    return set;
+  }, [challenge, challengeActive, verse, verseKey]);
+  const [challengeProgress, setChallengeProgress] = useState<ChallengeProgress>(loadChallengeProgress);
+  const [challengeResult, setChallengeResult] = useState<{ verseKey: string; passed: boolean; mastered: boolean } | null>(null);
+  const recordedAnalysis = useRef<AnalyzeRecitationResult | null>(null);
+  useEffect(() => {
+    if (!challenge || !challengeActive || !analysis || analysis.verseKey !== verseKey) return;
+    if (recordedAnalysis.current === analysis) return;
+    if (challenge.targets.length > 0 && focusPositions.size === 0) return; // wait for the ayah's words
+    recordedAnalysis.current = analysis;
+    const r = recordChallengeAttempt(challenge, verseKey, analysis, focusPositions);
+    setChallengeProgress(r.progress);
+    setChallengeResult({ verseKey, passed: r.passed, mastered: r.mastered });
+  }, [analysis, challenge, challengeActive, verseKey, focusPositions]);
 
   // --- Audio engine
   const refAudio = useRef<HTMLAudioElement | null>(null);
@@ -330,6 +365,20 @@ export default function Practice() {
           </Link>
         </section>
 
+        {challenge && challengeActive && (
+          <ChallengeBanner
+            item={challenge}
+            verseKey={verseKey}
+            progress={challengeProgress[challenge.id]}
+            lastResult={challengeResult && challengeResult.verseKey === verseKey ? challengeResult : null}
+            focusFound={focusPositions.size > 0}
+            onGo={(vk) => {
+              const [c, v] = vk.split(":").map(Number);
+              go(c!, v!);
+            }}
+          />
+        )}
+
         {trackLevel && (
           <TrackBanner
             level={trackLevel}
@@ -476,6 +525,7 @@ export default function Practice() {
                     const wa = analysisByPos.get(w.position);
                     const isActive = activePos === w.position;
                     const isSelected = tappedWord?.id === w.id;
+                    const isFocus = focusPositions.has(w.position);
                     const statusStyle =
                       wa?.status === "correct"
                         ? "bg-emerald-500/15 ring-1 ring-emerald-600/50"
@@ -509,10 +559,18 @@ export default function Practice() {
                               ? cn(statusStyle, isSelected && "ring-2 ring-accent")
                               : isSelected
                                 ? "bg-black/[0.06] ring-2 ring-accent"
-                                : "hover:bg-black/5",
+                                : isFocus
+                                  ? "bg-accent/15 ring-2 ring-accent/70"
+                                  : "hover:bg-black/5",
                         )}
+                        data-focus={isFocus ? "true" : undefined}
                       >
                         <TajweedText className="leading-[1.85]" parts={w.tajweed} text={w.textUthmani} enabled={!isActive} />
+                        {!statusLabel && isFocus && !isActive && (
+                          <span dir="ltr" className="font-sans text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full -mt-1 mb-0.5 leading-none bg-accent/25 text-[hsl(30_70%_30%)]">
+                            Focus
+                          </span>
+                        )}
                         {statusLabel && (
                           <span
                             dir="ltr"
