@@ -643,14 +643,107 @@ export function parseTajweedSegments(html: string): TajweedPart[][] {
 function parseTajweedWords(html: string, drill: DrillConfig): TajweedSegment[][] {
   return parseTajweedSegments(html).map((word) =>
     markTargetLetters(
-      word.map((p) => ({
-        text: p.text,
-        tajweedClass: p.rule,
-        isTarget: isTargetTajweedClass(drill, p.rule),
-      })),
+      // The target (highlight) covers the whole tagged span; the colour only the merged sound.
+      reachBackToTanweenLetter(
+        word.flatMap((p) => refineTajweedPart(p).map((q) => ({ ...q, isTarget: isTargetTajweedClass(drill, p.rule) }))),
+      ).map((q) => ({ text: q.text, tajweedClass: q.rule, isTarget: q.isTarget })),
       drill.target_letters,
     ),
   );
+}
+
+// ---- Colouring only the sound a rule changes ----
+// Quran Foundation's tags for noon/meem rules cover the whole stretch where the rule
+// happens, e.g. "تًا ل" for idgham without ghunnah in أَشْتَاتًا لِّيُرَوْا. Coloured as
+// is, the ت and the ل (both pronounced) would turn grey. Printed tajweed mushafs colour
+// only the merged or hidden sound: the tanween or the noon/meem sakinah (and, for
+// idgham with ghunnah, the letter the ghunnah is held on).
+
+const TANWEEN = /[\u064B-\u064D\u08F0-\u08F2\u06E2\u06ED]/;
+const VOWEL = /[\u064E-\u0651\u0670]/;
+const NOON_RULES = new Set(["idgham_wo_ghunnah", "idgham_ghunnah", "ikhafa", "iqlab"]);
+const MEEM_RULES = new Set(["idgham_shafawi", "ikhafa_shafawi"]);
+const LETTER_RULES = new Set(["idgham_mutajanisayn", "idgham_mutaqaribayn"]);
+
+function clusters(text: string): string[] {
+  const out: string[] = [];
+  for (const ch of text) {
+    if (out.length && (COMBINING.test(ch) || /[\u08F0-\u08F2]/.test(ch))) out[out.length - 1] += ch;
+    else out.push(ch);
+  }
+  return out;
+}
+
+/**
+ * A tag can start at the tanween itself (نَجِي<ikhafa>ًّا ق), leaving its letter outside.
+ * Browsers paint a mark in its letter's colour, so for the coloured (non-grey) rules
+ * the letter before the tanween takes the rule too.
+ */
+export function reachBackToTanweenLetter<T extends TajweedPart>(parts: T[]): T[] {
+  const out = parts.map((p) => ({ ...p }));
+  for (let k = 1; k < out.length; k++) {
+    const p = out[k]!;
+    const prev = out[k - 1]!;
+    if (!p.rule || p.rule === "idgham_wo_ghunnah" || prev.rule || !/^[\u064B-\u064D\u08F0-\u08F2]/.test(p.text)) continue;
+    const cs = clusters(prev.text);
+    const last = cs.pop();
+    if (!last || !/\p{L}/u.test(last)) continue;
+    prev.text = cs.join("");
+    p.text = last + p.text;
+  }
+  return out.filter((p) => p.text);
+}
+
+/** Split a tagged part so only the letters/marks the rule changes keep its class. */
+export function refineTajweedPart(part: TajweedPart): TajweedPart[] {
+  const rule = part.rule;
+  if (!rule || !(NOON_RULES.has(rule) || MEEM_RULES.has(rule) || LETTER_RULES.has(rule))) return [part];
+  const out: TajweedPart[] = [];
+  const push = (text: string, r: string | null) => {
+    if (!text) return;
+    const last = out[out.length - 1];
+    if (last && last.rule === r) last.text += text;
+    else out.push({ text, rule: r });
+  };
+  let prevTanweenFath = false;
+  for (const c of clusters(part.text)) {
+    const chars = [...c];
+    // A tag can start on the previous letter's vowel (e.g. م<iqlab>ِنۢ ب): then the
+    // cluster has no letter of its own.
+    const base = /\p{L}/u.test(chars[0]!) ? chars[0]! : null;
+    const marks = base ? chars.slice(1) : chars;
+    // Before iqlab/ikhfa a tanween may be written as a vowel plus a small meem (طُۢ).
+    const smallMeem = marks.some((m) => m === "\u06E2" || m === "\u06ED");
+    const hasTanween = smallMeem || marks.some((m) => /[\u064B-\u064D\u08F0-\u08F2]/.test(m));
+    const hasVowel = marks.some((m) => VOWEL.test(m));
+    const sakin = base !== null && !hasTanween && !hasVowel;
+    if (!base) {
+      for (const m of marks) push(m, NOON_RULES.has(rule) && /[\u064B-\u064D\u08F0-\u08F2]/.test(m) ? rule : null);
+    } else if (NOON_RULES.has(rule)) {
+      if (base === "\u0646" && !hasVowel && !marks.some((m) => /[\u064B-\u064D\u08F0-\u08F2]/.test(m)))
+        push(c, rule); // noon sakinah (with its small meem in iqlab)
+      else if (hasTanween) {
+        if (rule === "idgham_wo_ghunnah") {
+          // Grey means "not pronounced", and the letter carrying the tanween is pronounced:
+          // only the tanween mark is grey. (Chrome paints a mark in its letter's colour, so
+          // there the silent alif after it is what shows grey.)
+          push(base, null);
+          for (const m of marks) push(m, TANWEEN.test(m) ? rule : null);
+        } else push(c, rule); // ghunnah/ikhfa/iqlab: the letter with its tanween, as a mark can't be coloured alone
+      } else if (prevTanweenFath && (base === "\u0627" || base === "\u0649") && !hasVowel)
+        push(c, rule === "idgham_wo_ghunnah" ? rule : null); // alif after tanween: silent when joined
+      else if (rule === "idgham_ghunnah" && "\u064A\u0646\u0645\u0648".includes(base))
+        push(c, rule); // the letter the ghunnah is held on
+      else push(c, null);
+    } else if (MEEM_RULES.has(rule)) {
+      if (base === "\u0645" && (sakin || rule === "idgham_shafawi")) push(c, rule);
+      else push(c, null);
+    } else {
+      push(c, sakin ? rule : null); // the first, unvoweled letter merges into the next
+    }
+    prevTanweenFath = marks.includes("\u064B") || marks.includes("\u08F0");
+  }
+  return out;
 }
 
 const COMBINING = /[\u064B-\u065F\u0670\u06D6-\u06ED]/;
@@ -807,9 +900,10 @@ export function tajweedPartsForWords(
   let spokenIdx = 0;
   return words.map((w) => {
     if (w.charType !== "word") return null;
-    const parts = parsed[spokenIdx];
+    const raw = parsed[spokenIdx];
     spokenIdx += 1;
-    if (!parts) return null;
+    if (!raw) return null;
+    const parts = reachBackToTanweenLetter(raw.flatMap(refineTajweedPart));
     if (!w.textMushaf) return alignTajweedToWord(w.textUthmani, parts);
     return alignTajweedToWord(w.textMushaf, parts) ?? alignTajweedToWord(mushafText(null, w.textUthmani), parts);
   });
@@ -966,7 +1060,8 @@ export async function getDrillDetail(drill: DrillConfig): Promise<DrillDetailRes
           tajweedWordSegs[spokenIdx] ??
           markTargetLetters([{ text: uthmani, tajweedClass: null, isTarget: false }], drill.target_letters);
         spokenIdx += 1;
-        targetMarkCount = segments.filter((s) => s.isTarget).length;
+        // one target per highlighted stretch (a stretch may be split into pieces by colour)
+        targetMarkCount = segments.filter((s, k) => s.isTarget && !segments[k - 1]?.isTarget).length;
         verseTargetMarks += targetMarkCount;
         // Show the mushaf spelling; keep the Uthmani segments if the letters don't line up.
         segments =
