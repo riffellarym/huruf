@@ -130,29 +130,47 @@ export interface TajweedRuleGuide {
   howTo: string;
 }
 
-export const TAJWEED_RULES: Record<"madd" | "ghunnah" | "qalqalah", TajweedRuleGuide> = {
+export type TajweedRuleKey = "madd" | "ghunnah" | "qalqalah" | "tafkhim" | "tarqiq";
+
+export const TAJWEED_RULES: Record<TajweedRuleKey, TajweedRuleGuide> = {
   madd: {
     title: "Madd (Vowel Elongation)",
     arabicTitle: "المد",
     summary:
-      "Madd means stretching a long vowel (ا, و, or ي) smoothly for the required number of counts—usually 2, 4, or 6—without breaking your breath or changing pitch abruptly.",
+      "Madd means stretching a long vowel (ا, و, or ي) smoothly for the required number of counts—usually 2, 4, or 6—without breaking your breath.",
     howTo:
-      "Count steady beats with your own recitation pace: 2 counts for a natural madd, 4–5 when followed by a hamzah (ء), and 6 for a necessary madd. Keep matching madds the same length.",
+      "Hold the vowel for the right count; play the correct word at 0.75x to feel the length and match it.",
   },
   ghunnah: {
     title: "Ghunnah (Nasal Hum)",
     arabicTitle: "الغنة",
     summary:
-      "Ghunnah is a warm, resonant humming sound that flows through the nasal passage (Al-Khayshum) for 2 full counts on ن or م with a shaddah, and during ikhfa, iqlab, or idgham with ghunnah.",
+      "Ghunnah is the warm nasal sound on ن or م with a shaddah, and during ikhfa, iqlab, or idgham with ghunnah.",
     howTo:
-      "Hold the nasal hum steadily for 2 counts—if you lightly pinch your nose, the sound should stop. For ikhfa, hide the ن without touching the tongue tip to the gums.",
+      "Hum through the nose for about two counts—if you lightly pinch your nose, the hum should stop.",
   },
   qalqalah: {
     title: "Qalqalah (Echoing Bounce)",
     arabicTitle: "القلقلة",
     summary:
-      "Qalqalah is a crisp, light echoing bounce given to the five letters ق ط ب ج د (memorised as قُطْبُ جَدٍّ) whenever they carry a sukoon or you stop on them.",
+      "Qalqalah is a light bounce on ق ط ب ج د when it has sukoon or when you stop on it.",
     howTo:
-      "Close the articulation point completely and release it cleanly with a quick bounce—without adding a full vowel (fatha, kasra, or damma) after the letter.",
+      "Close the articulation point completely and release it cleanly with a light bounce on ق ط ب ج د when it has sukoon—without adding a full vowel after it.",
+  },
+  tafkhim: {
+    title: "Tafkhim (Heavy Pronunciation)",
+    arabicTitle: "التفخيم",
+    summary:
+      "Tafkhim makes a letter sound full and heavy—needed on emphatic letters (خ ص ض غ ط ق ظ) and on ر, the ل of اللّٰه, or ا when the rule calls for heaviness.",
+    howTo:
+      "Raise the back of the tongue so the letter sounds full and heavy, keeping space inside the mouth.",
+  },
+  tarqiq: {
+    title: "Tarqiq (Light Pronunciation)",
+    arabicTitle: "الترقيق",
+    summary:
+      "Tarqiq keeps a letter light and thin so it does not turn heavy when next to emphatic letters or in light positions of ر and ل.",
+    howTo:
+      "Keep the tongue low so the letter sounds light and clear, without pulling the back of the tongue up.",
   },
 };

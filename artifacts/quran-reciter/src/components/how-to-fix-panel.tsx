@@ -20,6 +20,7 @@ import {
   extractBaseLetter,
   getMakhrajForLetter,
   TAJWEED_RULES,
+  type TajweedRuleKey,
 } from "@/lib/makharij";
 import {
   startWavRecording,
@@ -130,7 +131,9 @@ export function HowToFixPanel({
   const isTajweedIssue =
     primaryMistake?.type === "madd" ||
     primaryMistake?.type === "ghunnah" ||
-    primaryMistake?.type === "qalqalah";
+    primaryMistake?.type === "qalqalah" ||
+    primaryMistake?.type === "tafkhim" ||
+    primaryMistake?.type === "tarqiq";
 
   const expectedBase = extractBaseLetter(primaryMistake?.expectedLetter);
   const heardBase = extractBaseLetter(primaryMistake?.heardLetter);
@@ -268,7 +271,7 @@ export function HowToFixPanel({
 
   const tajweedRule =
     isTajweedIssue && primaryMistake
-      ? TAJWEED_RULES[primaryMistake.type as "madd" | "ghunnah" | "qalqalah"]
+      ? TAJWEED_RULES[primaryMistake.type as TajweedRuleKey]
       : null;
 
   return (
