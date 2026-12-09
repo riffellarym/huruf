@@ -287,8 +287,8 @@
    ],
    "links": [
     {
-     "href": "/letters",
-     "label": "Letters & Makharij"
+     "href": "/lessons/letters",
+     "label": "Letters & Makharij explorer"
     }
    ],
    "sources": [
@@ -442,8 +442,8 @@
    ],
    "links": [
     {
-     "href": "/letters",
-     "label": "Letters & Makharij"
+     "href": "/lessons/letters",
+     "label": "Letters & Makharij explorer"
     }
    ],
    "sources": [
