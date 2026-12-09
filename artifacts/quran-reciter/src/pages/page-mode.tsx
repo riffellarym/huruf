@@ -460,19 +460,19 @@ export default function PageMode() {
                 </button>
               </div>
             ) : page ? (
-              <div className="space-y-2" dir="rtl" lang="ar" data-testid="mushaf-lines">
+              <div className="mushaf-page space-y-2 px-3 py-3 sm:px-4" dir="rtl" lang="ar" data-testid="mushaf-lines">
                 {page.lines.map((line) => (
                   <div
                     key={line.lineNumber}
                     data-testid={`mushaf-line-${line.lineNumber}`}
-                    className="flex flex-wrap items-center justify-start gap-x-1.5 gap-y-2 border-b border-primary-foreground/10 pb-2 last:border-b-0"
+                    className="flex flex-wrap items-center justify-start gap-x-1.5 gap-y-2 border-b border-black/10 pb-2 last:border-b-0"
                   >
                     {line.words.map((w) => {
                       if (w.charType === "end") {
                         return (
                           <span
                             key={w.id}
-                            className="inline-grid place-items-center mx-0.5 h-8 min-w-8 px-1 rounded-full border border-accent/60 text-accent font-quran text-[18px]"
+                            className="inline-grid place-items-center mx-0.5 h-8 min-w-8 px-1 rounded-full border border-accent/70 text-[hsl(30_70%_38%)] font-quran text-[18px]"
                           >
                             {w.textUthmani}
                           </span>

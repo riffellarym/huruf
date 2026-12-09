@@ -565,18 +565,18 @@ export default function DrillPage() {
                   <span>Target letters highlighted</span>
                 </div>
 
-                <div dir="rtl" lang="ar" className="space-y-3" data-testid="drill-verses-text">
+                <div dir="rtl" lang="ar" className="mushaf-page space-y-3 px-3 py-3 sm:px-4" data-testid="drill-verses-text">
                   {data.verses.map((v) => (
                     <div
                       key={v.verseKey}
-                      className="flex flex-wrap items-center gap-x-1.5 gap-y-2 border-b border-primary-foreground/10 pb-3 last:border-b-0 last:pb-0"
+                      className="flex flex-wrap items-center gap-x-1.5 gap-y-2 border-b border-black/10 pb-3 last:border-b-0 last:pb-0"
                     >
                       {v.words.map((w) => {
                         if (w.charType === "end") {
                           return (
                             <span
                               key={w.id}
-                              className="inline-grid place-items-center mx-0.5 h-9 min-w-9 px-1 rounded-full border border-accent/60 text-accent font-quran text-[18px]"
+                              className="inline-grid place-items-center mx-0.5 h-9 min-w-9 px-1 rounded-full border border-accent/70 text-[hsl(30_70%_38%)] font-quran text-[18px]"
                             >
                               {w.textUthmani}
                             </span>
@@ -610,12 +610,12 @@ export default function DrillPage() {
                             className={cn(
                               "min-h-[44px] px-1.5 py-0.5 rounded-xl font-quran text-[32px] sm:text-[36px] leading-[1.9] inline-flex items-baseline transition-colors",
                               hasTargetMissed
-                                ? "bg-amber-400/25 ring-1 ring-amber-300/80"
+                                ? "bg-amber-400/25 ring-1 ring-amber-500/70"
                                 : wa && wa.status === "correct" && w.targetMarkCount > 0
-                                  ? "bg-emerald-400/20 ring-1 ring-emerald-300/60"
+                                  ? "bg-emerald-500/15 ring-1 ring-emerald-600/50"
                                   : wa && (wa.status === "wrong" || wa.status === "missed")
-                                    ? "bg-rose-500/25 ring-1 ring-rose-300/75"
-                                    : "hover:bg-primary-foreground/8",
+                                    ? "bg-rose-500/20 ring-1 ring-rose-500/70"
+                                    : "hover:bg-black/5",
                               FOCUS_RING,
                             )}
                           >
@@ -626,10 +626,15 @@ export default function DrillPage() {
                                   !seg.isTarget && colorsOn && tajweedClass(seg.tajweedClass),
                                   seg.isTarget &&
                                     (hasTargetMissed
-                                      ? "text-rose-200 underline decoration-rose-300 decoration-2 underline-offset-8"
+                                      ? "text-rose-700 underline decoration-rose-500 decoration-2 underline-offset-8"
                                       : wa && wa.status === "correct"
-                                        ? "text-emerald-200 underline decoration-emerald-300 decoration-2 underline-offset-8"
-                                        : "text-accent underline decoration-accent decoration-2 underline-offset-8"),
+                                        ? "text-emerald-700 underline decoration-emerald-600 decoration-2 underline-offset-8"
+                                        : cn(
+                                            colorsOn && tajweedClass(seg.tajweedClass)
+                                              ? tajweedClass(seg.tajweedClass)
+                                              : "text-[hsl(30_70%_38%)]",
+                                            "underline decoration-accent decoration-[3px] underline-offset-8",
+                                          )),
                                 )}
                               >
                                 {seg.text}

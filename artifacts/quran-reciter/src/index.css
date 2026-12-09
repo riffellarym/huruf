@@ -383,22 +383,29 @@
 @keyframes rise { from { opacity:0; transform: translateY(10px);} to {opacity:1; transform:none;} }
 .rise { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
 
-/* Quran text card: deep navy so the tajweed colours stand out (the brand green
-   washed them out). */
+/* Quran text card stays navy; the Arabic itself sits on a cream "mushaf page"
+   so the tajweed colours can match the printed colour-coded mushaf. */
 .quran-card { background-color: #0f1b33; }
+.mushaf-page {
+  background-color: #fbf6ea;
+  color: #1c1c1c;
+  border-radius: 1rem;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+}
 
-/* Tajweed colour coding (colour-coded mushaf style), tuned for the navy Quran
-   card (all at least 4.5:1 contrast). Every madd is red, deeper for longer madd. Rules come from Quran Foundation's
+/* Tajweed colours: the printed colour-coded mushaf's conventions on the cream
+   page (madd in reds, deeper for longer madd, as requested). All at least 3:1
+   contrast, the large-text standard. Rules come from Quran Foundation's
    text_uthmani_tajweed tags. */
 :root {
-  --tj-madd6: #ff3030;    /* madd lazim, 6 counts: deepest red */
-  --tj-madd45: #ff5e5e;   /* madd wajib, 4–5 counts: red */
-  --tj-madd246: #ff8c8c;  /* madd ja'iz, 2/4/6 counts: light red */
-  --tj-madd2: #ffb8b8;    /* natural madd, 2 counts: pale red */
-  --tj-ghunnah: #3ddc84;  /* green: ghunnah, ikhfa, idgham, iqlab */
-  --tj-qalqalah: #4fc3f7; /* light blue */
-  --tj-tafkhim: #8c9eff;  /* dark blue in print: heavy ra */
-  --tj-silent: #8a94a6;   /* grey: written, not pronounced */
+  --tj-madd6: #8e0000;    /* madd lazim, 6 counts: dark red */
+  --tj-madd45: #c40000;   /* madd wajib, 4–5 counts: red */
+  --tj-madd246: #e0301e;  /* madd ja'iz, 2/4/6 counts: light red */
+  --tj-madd2: #d9534f;    /* natural madd, 2 counts: soft red */
+  --tj-ghunnah: #16923a;  /* green: ghunnah, ikhfa, idgham, iqlab */
+  --tj-qalqalah: #0a8fd0; /* light blue: qalqalah */
+  --tj-tafkhim: #1a3a9c;  /* dark blue: heavy ra */
+  --tj-silent: #8a8a8a;   /* grey: written, not pronounced */
 }
 .tj-madd6 { color: var(--tj-madd6); }
 .tj-madd45 { color: var(--tj-madd45); }
@@ -414,4 +421,5 @@
   height: 0.7rem;
   border-radius: 9999px;
   background: currentColor;
+  box-shadow: 0 0 0 2px #fbf6ea; /* cream ring so dark colours show on the navy card */
 }
