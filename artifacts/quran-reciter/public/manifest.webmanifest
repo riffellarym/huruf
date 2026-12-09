@@ -1,0 +1,18 @@
+{
+  "name": "HURUF — Quran Recitation Practice",
+  "short_name": "HURUF",
+  "description": "Mobile-first Quran recitation practice studio with tajweed feedback and Ramadan Khatm plan.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f2e9",
+  "theme_color": "#165042",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
