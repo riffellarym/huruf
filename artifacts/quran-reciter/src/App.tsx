@@ -7,6 +7,7 @@ import NotFound from '@/pages/not-found';
 import Practice from '@/pages/practice';
 import LettersPage from '@/pages/letters';
 import PageMode from '@/pages/page-mode';
+import DrillPage from '@/pages/drill';
 import {
   Route,
   Switch,
@@ -25,6 +26,7 @@ function Router() {
         <Route path="/" component={Practice} />
         <Route path="/letters" component={LettersPage} />
         <Route path="/page" component={PageMode} />
+        <Route path="/drills/:id" component={DrillPage} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>
