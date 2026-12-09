@@ -25,6 +25,16 @@ import { cn } from "@/lib/utils";
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
+type SurahOrder = "beginner" | "mushaf";
+const SURAH_ORDER_KEY = "huruf.surahOrder";
+const readSurahOrder = (): SurahOrder => {
+  try {
+    return localStorage.getItem(SURAH_ORDER_KEY) === "mushaf" ? "mushaf" : "beginner";
+  } catch {
+    return "beginner";
+  }
+};
+
 const toArabicDigits = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 
 export default function Practice() {
@@ -45,7 +55,17 @@ export default function Practice() {
   });
   const verse = verseQ.data;
 
-  const chapters = chaptersQ.data?.chapters ?? [];
+  // Surah list order: "beginner" = Al-Fatihah, Juz' 30, then 2–77; "mushaf" = 1–114
+  const [surahOrder, setSurahOrder] = useState<SurahOrder>(readSurahOrder);
+  const changeSurahOrder = (o: SurahOrder) => {
+    setSurahOrder(o);
+    try { localStorage.setItem(SURAH_ORDER_KEY, o); } catch { /* storage unavailable */ }
+  };
+  const apiChapters = chaptersQ.data?.chapters;
+  const chapters = useMemo(() => {
+    const list = apiChapters ?? [];
+    return surahOrder === "mushaf" ? [...list].sort((a, b) => a.id - b.id) : list;
+  }, [apiChapters, surahOrder]);
   const chapter = chapters.find((c) => c.id === chapterId);
   const versesCount = chapter?.versesCount ?? verse?.chapterVersesCount ?? 7;
   const isPrelive = chaptersQ.data?.environment === "prelive";
@@ -271,6 +291,29 @@ export default function Practice() {
           </Link>
         </section>
 
+        {/* Surah order */}
+        <div className="rise flex items-center justify-end gap-2" style={{ animationDelay: ".06s" }}>
+          <span id="surah-order-label" className="text-xs text-muted-foreground">Surah order</span>
+          <div role="radiogroup" aria-labelledby="surah-order-label" className="inline-flex rounded-xl border bg-card/80 p-1">
+            {([["beginner", "Beginner"], ["mushaf", "Mushaf"]] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={surahOrder === value}
+                data-testid={`button-surah-order-${value}`}
+                onClick={() => changeSurahOrder(value)}
+                className={cn(
+                  "min-h-9 px-3 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  surahOrder === value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Picker */}
         <section className="rise rounded-2xl border bg-card/80 p-3 flex gap-2 items-center" style={{ animationDelay: ".08s" }}>
           <button data-testid="button-prev-ayah" onClick={prev} disabled={!hasPrev} aria-label="Previous ayah"
@@ -289,7 +332,10 @@ export default function Practice() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="max-h-[60vh]">
-                {[["Al-Fatihah & Juz' 30", groups.first], ["Surahs 2 to 77", groups.rest]].map(([label, list]) => (
+                {(surahOrder === "mushaf"
+                  ? [["All surahs (Mushaf order)", chapters]]
+                  : [["Al-Fatihah & Juz' 30", groups.first], ["Surahs 2 to 77", groups.rest]]
+                ).map(([label, list]) => (
                   <SelectGroup key={label as string}>
                     <SelectLabel className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{label as string}</SelectLabel>
                     {(list as typeof chapters).map((c) => (
