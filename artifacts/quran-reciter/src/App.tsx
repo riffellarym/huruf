@@ -6,6 +6,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import Practice from '@/pages/practice';
+import AiReportsPage from '@/pages/ai-reports';
 import LettersPage from '@/pages/letters';
 import PageMode from '@/pages/page-mode';
 import DrillsPage from '@/pages/drills';
@@ -30,6 +31,7 @@ function Router() {
       <RoutedErrorBoundary>
         <Switch>
           <Route path="/" component={Practice} />
+          <Route path="/ai-reports" component={AiReportsPage} />
           <Route path="/drills" component={DrillsPage} />
           <Route path="/drills/:id" component={DrillPage} />
           <Route path="/letters" component={LettersPage} />
