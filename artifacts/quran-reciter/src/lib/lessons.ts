@@ -5,6 +5,8 @@ import rawLessons from "@data/lessons.json";
 
 export type Tone =
   | "plain"
+  | "ok"
+  | "no"
   | "ghunnah"
   | "silent"
   | "qalqalah"
@@ -14,22 +16,21 @@ export type Tone =
   | "madd246"
   | "madd6";
 
+/** A flowchart step: a yes/no question, or an outcome (end of the path). */
+export type FlowNode =
+  | { q: string; qa?: string; yes: FlowNode; no: FlowNode }
+  | { out: string; arabic?: string; detail?: string; tone: Tone };
+
+export interface MindBranch {
+  label: string;
+  arabic?: string;
+  tone: Tone;
+  leaves: Array<{ t: string; a?: string }>;
+}
+
 export type Diagram =
-  | {
-      type: "tree";
-      root: string;
-      rootLabel?: string;
-      branches: Array<{ label: string; arabic: string; letters: string; how: string; tone: Tone }>;
-    }
-  | { type: "table"; columns: string[]; rows: string[][] }
-  | { type: "bars"; unit: string; items: Array<{ label: string; value: number | number[]; tone: Tone }> }
-  | { type: "areas"; items: Array<{ name: string; arabic: string; letters: string; note: string }> }
-  | {
-      type: "paths";
-      title: string;
-      items: Array<{ label: string; arabic: string; ok: boolean; steps: string[] }>;
-    }
-  | { type: "signs"; items: Array<{ sign: string; label: string; tone: Tone }> };
+  | { type: "flow"; title?: string; start: string; startArabic?: string; node: FlowNode; notes?: string[] }
+  | { type: "mindmap"; title?: string; center: string; centerArabic?: string; branches: MindBranch[] };
 
 export interface LessonExample {
   ref: string;
@@ -45,7 +46,7 @@ export interface Lesson {
   arabic: string;
   summary: string;
   points: string[];
-  diagram: Diagram;
+  diagrams: Diagram[];
   examples: LessonExample[];
   links: Array<{ href: string; label: string }>;
   sources: string[];

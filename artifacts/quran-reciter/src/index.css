@@ -423,3 +423,14 @@
   background: currentColor;
   box-shadow: 0 0 0 2px #fbf6ea; /* cream ring so dark colours show on the navy card */
 }
+
+/* Lesson diagrams: allowed / not allowed (not tajweed rules) */
+:root {
+  --tj-ok: #15803d;
+  --tj-no: #be123c;
+}
+
+/* Flowchart decision node: a pointed box (the flowchart "decision" shape, with room for text) */
+.flow-decision {
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+}
