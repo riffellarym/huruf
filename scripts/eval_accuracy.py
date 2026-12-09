@@ -111,7 +111,11 @@ def engine_section(engine: str, st: dict) -> list[str]:
 def main() -> None:
     first, last = int(sys.argv[1]), int(sys.argv[2])
     engines = [e.strip() for e in (sys.argv[3] if len(sys.argv) > 3 else "hisn").split(",") if e.strip()]
-    client = Client(os.environ["HF_SPACE"], hf_token=os.environ.get("HF_TOKEN") or None)
+    token = os.environ.get("HF_TOKEN") or None
+    try:  # gradio_client renamed hf_token -> token
+        client = Client(os.environ["HF_SPACE"], token=token)
+    except TypeError:
+        client = Client(os.environ["HF_SPACE"], hf_token=token)
     key = os.environ.get("ANALYSIS_API_KEY", "")
 
     all_results = {e: run_engine(client, key, e, first, last) for e in engines}
