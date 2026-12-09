@@ -331,14 +331,75 @@ components:
           type: string
           minLength: 1
         audioBase64:
-          type: ["string", "null"]
+          type: string
+          minLength: 1
       required:
         - verseKey
         - textUthmani
+        - audioBase64
+    RecitationMistake:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+            - "wrong letter"
+            - "wrong vowel"
+            - "dropped"
+            - "added"
+            - "skipped word"
+            - "madd"
+            - "ghunnah"
+            - "qalqalah"
+        expectedLetter:
+          type: ["string", "null"]
+        heardLetter:
+          type: ["string", "null"]
+        remark:
+          type: string
+      required:
+        - type
+        - expectedLetter
+        - heardLetter
+        - remark
+    WordAnalysis:
+      type: object
+      properties:
+        position:
+          type: integer
+        word:
+          type: string
+        status:
+          type: string
+          enum:
+            - "correct"
+            - "minor"
+            - "wrong"
+            - "missed"
+        mistakes:
+          type: array
+          items:
+            $ref: "#/components/schemas/RecitationMistake"
+      required:
+        - position
+        - word
+        - status
+        - mistakes
     AnalyzeRecitationResult:
       type: object
       properties:
         status:
           type: string
+          enum:
+            - "ok"
+            - "not_available"
+        verseKey:
+          type: string
+        words:
+          type: array
+          items:
+            $ref: "#/components/schemas/WordAnalysis"
       required:
         - status
+        - verseKey
+        - words

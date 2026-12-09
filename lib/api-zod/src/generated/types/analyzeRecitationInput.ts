@@ -11,6 +11,6 @@ export interface AnalyzeRecitationInput {
   verseKey: string;
   /** @minLength 1 */
   textUthmani: string;
-  /** @nullable */
-  audioBase64?: string | null;
+  /** @minLength 1 */
+  audioBase64: string;
 }

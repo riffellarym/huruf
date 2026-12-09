@@ -13,6 +13,7 @@ import {
   getVerseDetail,
   QuranApiError,
 } from "../lib/quran-foundation";
+import { analyzeRecitationViaPython } from "../lib/analysis-service";
 
 const router: IRouter = Router();
 
@@ -86,11 +87,30 @@ router.post("/analyze", async (req, res): Promise<void> => {
   }
 
   req.log.info(
-    { verseKey: parsed.data.verseKey, hasAudio: Boolean(parsed.data.audioBase64) },
-    "Recitation analysis requested (stubbed not_available)",
+    { verseKey: parsed.data.verseKey, audioBytesB64: parsed.data.audioBase64.length },
+    "Forwarding recitation audio to internal Python analysis service",
   );
 
-  res.json(AnalyzeRecitationResponse.parse({ status: "not_available" }));
+  try {
+    const rawResult = await analyzeRecitationViaPython({
+      verseKey: parsed.data.verseKey,
+      textUthmani: parsed.data.textUthmani,
+      audioBase64: parsed.data.audioBase64,
+    });
+    res.json(AnalyzeRecitationResponse.parse(rawResult));
+  } catch (err) {
+    const isTimeout = err instanceof Error && err.name === "AbortError";
+    req.log.error(
+      { verseKey: parsed.data.verseKey, isTimeout, err: err instanceof Error ? err.message : String(err) },
+      "Pronunciation analysis failed",
+    );
+    res.status(isTimeout ? 504 : 502).json({
+      error: isTimeout
+        ? "Pronunciation analysis timed out after 20 seconds."
+        : "Pronunciation analysis service could not process the recording.",
+      code: isTimeout ? "ANALYSIS_TIMEOUT" : "ANALYSIS_FAILED",
+    });
+  }
 });
 
 export default router;

@@ -99,16 +99,30 @@ export const analyzeRecitationBodyVerseKeyMin = 1;
 
 export const analyzeRecitationBodyTextUthmaniMin = 1;
 
+export const analyzeRecitationBodyAudioBase64Min = 1;
+
 
 
 export const AnalyzeRecitationBody = zod.object({
   "verseKey": zod.string().min(analyzeRecitationBodyVerseKeyMin),
   "textUthmani": zod.string().min(analyzeRecitationBodyTextUthmaniMin),
-  "audioBase64": zod.string().nullish()
+  "audioBase64": zod.string().min(analyzeRecitationBodyAudioBase64Min)
 })
 
 export const AnalyzeRecitationResponse = zod.object({
-  "status": zod.string()
+  "status": zod.enum(['ok', 'not_available']),
+  "verseKey": zod.string(),
+  "words": zod.array(zod.object({
+  "position": zod.int(),
+  "word": zod.string(),
+  "status": zod.enum(['correct', 'minor', 'wrong', 'missed']),
+  "mistakes": zod.array(zod.object({
+  "type": zod.enum(['wrong letter', 'wrong vowel', 'dropped', 'added', 'skipped word', 'madd', 'ghunnah', 'qalqalah']),
+  "expectedLetter": zod.string().nullable(),
+  "heardLetter": zod.string().nullable(),
+  "remark": zod.string()
+}))
+}))
 })
 
 

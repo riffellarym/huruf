@@ -5,7 +5,11 @@
  * HURUF Quran recitation practice API
  * OpenAPI spec version: 0.1.0
  */
+import type { AnalyzeRecitationResultStatus } from './analyzeRecitationResultStatus';
+import type { WordAnalysis } from './wordAnalysis';
 
 export interface AnalyzeRecitationResult {
-  status: string;
+  status: AnalyzeRecitationResultStatus;
+  verseKey: string;
+  words: WordAnalysis[];
 }

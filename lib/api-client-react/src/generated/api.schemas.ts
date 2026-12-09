@@ -95,12 +95,62 @@ export interface AnalyzeRecitationInput {
   verseKey: string;
   /** @minLength 1 */
   textUthmani: string;
-  /** @nullable */
-  audioBase64?: string | null;
+  /** @minLength 1 */
+  audioBase64: string;
 }
 
+export type RecitationMistakeType = typeof RecitationMistakeType[keyof typeof RecitationMistakeType];
+
+
+export const RecitationMistakeType = {
+  wrong_letter: 'wrong letter',
+  wrong_vowel: 'wrong vowel',
+  dropped: 'dropped',
+  added: 'added',
+  skipped_word: 'skipped word',
+  madd: 'madd',
+  ghunnah: 'ghunnah',
+  qalqalah: 'qalqalah',
+} as const;
+
+export interface RecitationMistake {
+  type: RecitationMistakeType;
+  /** @nullable */
+  expectedLetter: string | null;
+  /** @nullable */
+  heardLetter: string | null;
+  remark: string;
+}
+
+export type WordAnalysisStatus = typeof WordAnalysisStatus[keyof typeof WordAnalysisStatus];
+
+
+export const WordAnalysisStatus = {
+  correct: 'correct',
+  minor: 'minor',
+  wrong: 'wrong',
+  missed: 'missed',
+} as const;
+
+export interface WordAnalysis {
+  position: number;
+  word: string;
+  status: WordAnalysisStatus;
+  mistakes: RecitationMistake[];
+}
+
+export type AnalyzeRecitationResultStatus = typeof AnalyzeRecitationResultStatus[keyof typeof AnalyzeRecitationResultStatus];
+
+
+export const AnalyzeRecitationResultStatus = {
+  ok: 'ok',
+  not_available: 'not_available',
+} as const;
+
 export interface AnalyzeRecitationResult {
-  status: string;
+  status: AnalyzeRecitationResultStatus;
+  verseKey: string;
+  words: WordAnalysis[];
 }
 
 export type GetVerseParams = {
