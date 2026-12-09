@@ -6,6 +6,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import Practice from '@/pages/practice';
 import LettersPage from '@/pages/letters';
+import PageMode from '@/pages/page-mode';
 import {
   Route,
   Switch,
@@ -23,6 +24,7 @@ function Router() {
       <Switch>
         <Route path="/" component={Practice} />
         <Route path="/letters" component={LettersPage} />
+        <Route path="/page" component={PageMode} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>

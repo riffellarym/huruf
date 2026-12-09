@@ -223,12 +223,25 @@ export default function Practice() {
           <h1 className="font-serif text-[28px] leading-none tracking-[0.18em] text-primary" data-testid="text-app-name">HURUF</h1>
           <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground mt-1.5">Recitation practice studio</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          <Link
+            href="/page"
+            data-testid="link-page-mode"
+            className={cn(
+              "min-h-[44px] px-3 rounded-xl border border-border bg-card/85 text-xs sm:text-sm font-medium text-foreground inline-flex items-center gap-1.5 hover:bg-secondary transition-colors",
+              FOCUS_RING,
+            )}
+          >
+            Page
+            <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-accent/20 text-foreground">
+              Exp
+            </span>
+          </Link>
           <Link
             href="/letters"
             data-testid="link-letters"
             className={cn(
-              "min-h-[44px] px-4 rounded-xl border border-border bg-card/85 text-sm font-medium text-foreground inline-flex items-center gap-1.5 hover:bg-secondary transition-colors",
+              "min-h-[44px] px-3.5 rounded-xl border border-border bg-card/85 text-xs sm:text-sm font-medium text-foreground inline-flex items-center gap-1.5 hover:bg-secondary transition-colors",
               FOCUS_RING,
             )}
           >

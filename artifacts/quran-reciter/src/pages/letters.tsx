@@ -48,12 +48,25 @@ export default function LettersPage() {
             href="/"
             data-testid="link-practice"
             className={cn(
-              "min-h-[44px] px-4 rounded-xl border border-border bg-card/85 text-sm font-medium text-foreground inline-flex items-center gap-2 hover:bg-secondary transition-colors",
+              "min-h-[44px] px-3.5 rounded-xl border border-border bg-card/85 text-sm font-medium text-foreground inline-flex items-center gap-1.5 hover:bg-secondary transition-colors",
               FOCUS_RING,
             )}
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
-            Practice
+            Ayah
+          </Link>
+          <Link
+            href="/page"
+            data-testid="link-page-mode"
+            className={cn(
+              "min-h-[44px] px-3 rounded-xl border border-border bg-card/85 text-sm font-medium text-foreground inline-flex items-center gap-1.5 hover:bg-secondary transition-colors",
+              FOCUS_RING,
+            )}
+          >
+            Page
+            <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-accent/20 text-foreground">
+              Exp
+            </span>
           </Link>
         </nav>
       </header>
