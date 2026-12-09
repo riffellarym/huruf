@@ -59,3 +59,4 @@ Thumbs.db
 __pycache__/
 *.pyc
 analysis/onnx/
+analysis/model.safetensors
