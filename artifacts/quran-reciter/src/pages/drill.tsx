@@ -28,6 +28,7 @@ import {
   type RecordingResult,
 } from "@/lib/wav-recorder";
 import { cn } from "@/lib/utils";
+import { logAnalysis } from "@/lib/mistake-log";
 
 const CONSENT_STORAGE_KEY = "huruf_mic_agreed_v2";
 const ANALYSIS_TIMEOUT_MS = 25_000;
@@ -297,6 +298,7 @@ export default function DrillPage() {
           throw new Error(err.error ?? `Analysis failed (${res.status})`);
         }
         const json = (await res.json()) as AnalyzeRecitationResult;
+        logAnalysis(json, "drill");
         if (controller.signal.aborted) return;
         setAnalysis(json);
       } catch (err) {

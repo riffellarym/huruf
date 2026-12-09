@@ -7,6 +7,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import Practice from '@/pages/practice';
 import TrackPage from '@/pages/track';
+import InsightsPage from '@/pages/insights';
 import AiReportsPage from '@/pages/ai-reports';
 import LettersPage from '@/pages/letters';
 import PageMode from '@/pages/page-mode';
@@ -33,6 +34,7 @@ function Router() {
         <Switch>
           <Route path="/" component={Practice} />
           <Route path="/track" component={TrackPage} />
+          <Route path="/insights" component={InsightsPage} />
           <Route path="/ai-reports" component={AiReportsPage} />
           <Route path="/drills" component={DrillsPage} />
           <Route path="/drills/:id" component={DrillPage} />

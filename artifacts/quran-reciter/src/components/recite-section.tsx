@@ -25,6 +25,7 @@ import {
   type SavedRecording,
 } from "@/lib/recording-store";
 import { cn } from "@/lib/utils";
+import { logAnalysis } from "@/lib/mistake-log";
 import { TeacherReviewPanel } from "@/components/teacher-review-panel";
 
 const CONSENT_STORAGE_KEY = "huruf_mic_agreed_v2";
@@ -159,6 +160,7 @@ export function ReciteSection({
 
         const data = (await res.json()) as AnalyzeRecitationResult;
         if (controller.signal.aborted) return;
+        logAnalysis(data, "ayah");
         onAnalysisChange(data);
       } catch (err) {
         if (analyzeAbortRef.current !== controller) return;

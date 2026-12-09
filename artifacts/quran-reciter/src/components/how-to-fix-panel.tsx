@@ -28,6 +28,7 @@ import {
   type RecordingResult,
 } from "@/lib/wav-recorder";
 import { cn } from "@/lib/utils";
+import { logAnalysis } from "@/lib/mistake-log";
 import { ReportAiFeedback } from "@/components/report-ai-feedback";
 
 const FOCUS_RING =
@@ -213,6 +214,7 @@ export function HowToFixPanel({
           throw new Error(`Analysis failed (${res.status})`);
         }
         const data = (await res.json()) as AnalyzeRecitationResult;
+        logAnalysis(data, "word");
         if (controller.signal.aborted) return;
         const firstWord = data.words[0];
         if (!firstWord || firstWord.status === "correct") {
