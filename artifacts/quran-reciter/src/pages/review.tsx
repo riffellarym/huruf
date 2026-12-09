@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useRoute } from "wouter";
 import { AlertCircle, Check, GraduationCap, Loader2, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ReportAiFeedback } from "@/components/report-ai-feedback";
 import {
   STATUS_LABEL,
   fetchReview,
@@ -34,6 +35,14 @@ function aiFlags(review: PublicReview): Map<number, string> {
     }
   }
   return map;
+}
+
+/** AI remarks on one word, for the teacher to report when the AI got it wrong. */
+function aiMistakesAt(review: PublicReview, position: number): Array<{ type: string; remark: string }> {
+  const w = review.aiResult?.words?.find((x) => x.position === position);
+  return (w?.mistakes ?? [])
+    .filter((m): m is { remark: string; type?: string } => Boolean(m.remark))
+    .map((m) => ({ type: m.type ?? w?.status ?? "unknown", remark: m.remark }));
 }
 
 function TeacherForm({ review, teacherKey }: { review: PublicReview; teacherKey: string }) {
@@ -125,6 +134,17 @@ function TeacherForm({ review, teacherKey }: { review: PublicReview; teacherKey:
               </span>
             )}
           </p>
+          {aiMistakesAt(review, sel.position).map((m, i) => (
+            <ReportAiFeedback
+              key={`${sel.position}-${i}`}
+              className="text-muted-foreground"
+              verseKey={review.verseKey}
+              wordPosition={sel.position}
+              word={sel.word}
+              mistakeType={m.type}
+              remark={m.remark}
+            />
+          ))}
           <div role="radiogroup" aria-label="Word status" className="flex flex-wrap gap-2">
             {STATUSES.map((s) => (
               <button

@@ -21,6 +21,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { HowToFixPanel } from "@/components/how-to-fix-panel";
+import { ReportAiFeedback } from "@/components/report-ai-feedback";
 import {
   startWavRecording,
   type ActiveRecorder,
@@ -399,6 +400,7 @@ export default function DrillPage() {
       word: DrillWordItem;
       wordAnalysis: WordAnalysis;
       remark: string;
+      mistakeType: string;
     }> = [];
     const otherIssues: Array<{
       globalPos: number;
@@ -424,6 +426,7 @@ export default function DrillPage() {
             word: fw.word,
             wordAnalysis: wa,
             remark: wa.mistakes[0]?.remark ?? "This word was not heard.",
+            mistakeType: wa.mistakes[0]?.type ?? "missed",
           });
         } else if (targetMistakes.length > 0) {
           missedTargetMarks += Math.min(fw.word.targetMarkCount, targetMistakes.length);
@@ -433,6 +436,7 @@ export default function DrillPage() {
             word: fw.word,
             wordAnalysis: wa,
             remark: targetMistakes[0].remark,
+            mistakeType: targetMistakes[0].type,
           });
         }
       } else if (targetMistakes.length > 0) {
@@ -442,6 +446,7 @@ export default function DrillPage() {
           word: fw.word,
           wordAnalysis: wa,
           remark: targetMistakes[0].remark,
+          mistakeType: targetMistakes[0].type,
         });
       }
 
@@ -854,8 +859,8 @@ export default function DrillPage() {
                           </p>
                           <div className="space-y-1.5">
                             {drillScore.targetRuleIssues.map((item) => (
+                              <div key={item.globalPos} className="space-y-1">
                               <button
-                                key={item.globalPos}
                                 type="button"
                                 onClick={() =>
                                   setFixTarget({
@@ -878,6 +883,15 @@ export default function DrillPage() {
                                   {item.word.textUthmani}
                                 </span>
                               </button>
+                              <ReportAiFeedback
+                                className="text-amber-950 ml-1"
+                                verseKey={item.verseKey}
+                                wordPosition={item.word.position}
+                                word={item.word.textUthmani}
+                                mistakeType={item.mistakeType}
+                                remark={item.remark}
+                              />
+                              </div>
                             ))}
                           </div>
                         </div>
