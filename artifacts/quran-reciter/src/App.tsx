@@ -5,6 +5,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import Practice from '@/pages/practice';
+import LettersPage from '@/pages/letters';
 import {
   Route,
   Switch,
@@ -21,6 +22,7 @@ function Router() {
     <RoutedErrorBoundary>
       <Switch>
         <Route path="/" component={Practice} />
+        <Route path="/letters" component={LettersPage} />
         <Route component={NotFound} />
       </Switch>
     </RoutedErrorBoundary>
