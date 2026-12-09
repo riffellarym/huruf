@@ -461,11 +461,11 @@ export default function Practice() {
               </div>
             ) : verse ? (
               <>
-                <div dir="rtl" lang="ar" className="font-quran mt-7 text-[32px] sm:text-[38px] leading-[2.1] text-right flex flex-wrap items-start gap-x-1.5 gap-y-3" data-testid="text-arabic">
+                <div dir="rtl" lang="ar" className="mushaf-page font-quran mt-6 px-3 py-4 sm:px-5 text-[32px] sm:text-[38px] leading-[2.1] text-right flex flex-wrap items-start gap-x-1.5 gap-y-3" data-testid="text-arabic">
                   {verse.words.map((w) => {
                     if (w.charType === "end") {
                       return (
-                        <span key={w.id} className="inline-grid place-items-center mx-1 mt-2 h-11 min-w-11 px-1 rounded-full border border-accent/60 text-accent text-[22px] align-middle">
+                        <span key={w.id} className="inline-grid place-items-center mx-1 mt-2 h-11 min-w-11 px-1 rounded-full border border-accent/70 text-[hsl(30_70%_38%)] text-[22px] align-middle">
                           {w.textUthmani || toArabicDigits(verse.verseNumber)}
                         </span>
                       );
@@ -478,11 +478,11 @@ export default function Practice() {
                     const isSelected = tappedWord?.id === w.id;
                     const statusStyle =
                       wa?.status === "correct"
-                        ? "bg-emerald-400/20 ring-1 ring-emerald-300/60 text-emerald-50"
+                        ? "bg-emerald-500/15 ring-1 ring-emerald-600/50"
                         : wa?.status === "minor"
-                          ? "bg-amber-400/25 ring-1 ring-amber-300/80 text-amber-50"
+                          ? "bg-amber-400/25 ring-1 ring-amber-500/70"
                           : wa?.status === "wrong" || wa?.status === "missed"
-                            ? "bg-rose-500/30 ring-1 ring-rose-300/85 text-rose-50"
+                            ? "bg-rose-500/20 ring-1 ring-rose-500/70"
                             : "";
                     const statusLabel =
                       wa?.status === "correct"
@@ -506,10 +506,10 @@ export default function Practice() {
                           isActive
                             ? "bg-accent text-accent-foreground -translate-y-0.5 ring-2 ring-accent"
                             : statusStyle
-                              ? cn(statusStyle, isSelected && "ring-2 ring-primary-foreground")
+                              ? cn(statusStyle, isSelected && "ring-2 ring-accent")
                               : isSelected
-                                ? "bg-primary-foreground/12 text-accent"
-                                : "hover:bg-primary-foreground/8",
+                                ? "bg-black/[0.06] ring-2 ring-accent"
+                                : "hover:bg-black/5",
                         )}
                       >
                         <TajweedText className="leading-[1.85]" parts={w.tajweed} text={w.textUthmani} enabled={!isActive} />
@@ -521,10 +521,10 @@ export default function Practice() {
                               isActive
                                 ? "bg-accent-foreground/15 text-accent-foreground"
                                 : wa?.status === "correct"
-                                  ? "bg-emerald-300/25 text-emerald-100"
+                                  ? "bg-emerald-600/15 text-emerald-900"
                                   : wa?.status === "minor"
-                                    ? "bg-amber-300/30 text-amber-100"
-                                    : "bg-rose-300/30 text-rose-100",
+                                    ? "bg-amber-500/25 text-amber-950"
+                                    : "bg-rose-600/15 text-rose-900",
                             )}
                           >
                             {statusLabel}
