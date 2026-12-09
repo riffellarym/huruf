@@ -66,7 +66,7 @@ function FocusWord({ text, parts, colours, wholeWord }: { text: string; parts: P
       {parts.map((p, i) => {
         const c = tajweedCategory(p.rule);
         return c && colours.includes(c) ? (
-          <span key={i} className={`tj tj-${c} font-bold`} data-testid="focus-rule-letters">
+          <span key={i} className={`tj tj-${c}`} data-testid="focus-rule-letters">
             {p.text}
           </span>
         ) : (

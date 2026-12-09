@@ -85,7 +85,7 @@ function renderHighlightedWord(wordText: string, targetLetter: string | null) {
           <span
             key={idx}
             className={cn(
-              match && "text-accent underline decoration-accent decoration-2 underline-offset-8",
+              match && "bg-amber-300/60",
             )}
           >
             {cluster}
