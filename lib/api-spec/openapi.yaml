@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: HURUF Quran recitation practice API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: quran
+    description: Quran Foundation content proxy endpoints
 paths:
   /healthz:
     get:
@@ -24,6 +26,85 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /chapters:
+    get:
+      operationId: listChapters
+      tags: [quran]
+      summary: List all Quran chapters ordered with Al-Fatiha and Juz' 30 first
+      responses:
+        "200":
+          description: Ordered list of chapters
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChaptersResponse"
+        "502":
+          description: Upstream Quran Foundation API error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /reciters:
+    get:
+      operationId: listReciters
+      tags: [quran]
+      summary: List available reciters with Mahmoud Khalil Al-Husary as default
+      responses:
+        "200":
+          description: List of reciters and default reciter ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecitersResponse"
+        "502":
+          description: Upstream Quran Foundation API error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /verses/by-key:
+    get:
+      operationId: getVerse
+      tags: [quran]
+      summary: Get an ayah with Uthmani text, translation, transliteration, word-by-word audio, and recitation timing segments
+      parameters:
+        - name: verseKey
+          in: query
+          required: true
+          description: Verse key in chapter:ayah format (e.g. 1:1)
+          schema:
+            type: string
+        - name: reciterId
+          in: query
+          required: false
+          description: Optional reciter ID (defaults to Mahmoud Khalil Al-Husary)
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Ayah detail with words and reference recitation timing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerseDetail"
+        "400":
+          description: Invalid verse key
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Verse not found in the active Quran Foundation environment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "502":
+          description: Upstream Quran Foundation API error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +114,186 @@ components:
           type: string
       required:
         - status
-
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        code:
+          type: ["string", "null"]
+      required:
+        - error
+    Chapter:
+      type: object
+      properties:
+        id:
+          type: integer
+        nameSimple:
+          type: string
+        nameArabic:
+          type: string
+        translatedName:
+          type: string
+        versesCount:
+          type: integer
+        revelationPlace:
+          type: string
+        isJuz30:
+          type: boolean
+        available:
+          type: boolean
+      required:
+        - id
+        - nameSimple
+        - nameArabic
+        - translatedName
+        - versesCount
+        - revelationPlace
+        - isJuz30
+        - available
+    ChaptersResponse:
+      type: object
+      properties:
+        environment:
+          type: string
+        chapters:
+          type: array
+          items:
+            $ref: "#/components/schemas/Chapter"
+      required:
+        - environment
+        - chapters
+    Reciter:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        style:
+          type: ["string", "null"]
+        isDefault:
+          type: boolean
+      required:
+        - id
+        - name
+        - style
+        - isDefault
+    RecitersResponse:
+      type: object
+      properties:
+        defaultReciterId:
+          type: integer
+        reciters:
+          type: array
+          items:
+            $ref: "#/components/schemas/Reciter"
+      required:
+        - defaultReciterId
+        - reciters
+    VerseWord:
+      type: object
+      properties:
+        id:
+          type: integer
+        position:
+          type: integer
+        charType:
+          type: string
+        textUthmani:
+          type: string
+        audioUrl:
+          type: ["string", "null"]
+        translation:
+          type: ["string", "null"]
+        transliteration:
+          type: ["string", "null"]
+      required:
+        - id
+        - position
+        - charType
+        - textUthmani
+        - audioUrl
+        - translation
+        - transliteration
+    WordSegment:
+      type: object
+      properties:
+        wordPosition:
+          type: integer
+        startMs:
+          type: integer
+        endMs:
+          type: integer
+      required:
+        - wordPosition
+        - startMs
+        - endMs
+    VerseRecitation:
+      type: object
+      properties:
+        reciterId:
+          type: integer
+        reciterName:
+          type: string
+        audioUrl:
+          type: string
+        timestampFromMs:
+          type: integer
+        timestampToMs:
+          type: integer
+        segments:
+          type: array
+          items:
+            $ref: "#/components/schemas/WordSegment"
+      required:
+        - reciterId
+        - reciterName
+        - audioUrl
+        - timestampFromMs
+        - timestampToMs
+        - segments
+    VerseDetail:
+      type: object
+      properties:
+        verseKey:
+          type: string
+        chapterId:
+          type: integer
+        verseNumber:
+          type: integer
+        chapterNameSimple:
+          type: string
+        chapterNameArabic:
+          type: string
+        chapterVersesCount:
+          type: integer
+        textUthmani:
+          type: string
+        translationText:
+          type: ["string", "null"]
+        translationName:
+          type: ["string", "null"]
+        transliterationText:
+          type: ["string", "null"]
+        words:
+          type: array
+          items:
+            $ref: "#/components/schemas/VerseWord"
+        recitation:
+          oneOf:
+            - $ref: "#/components/schemas/VerseRecitation"
+            - type: "null"
+      required:
+        - verseKey
+        - chapterId
+        - verseNumber
+        - chapterNameSimple
+        - chapterNameArabic
+        - chapterVersesCount
+        - textUthmani
+        - translationText
+        - translationName
+        - transliterationText
+        - words
+        - recitation
