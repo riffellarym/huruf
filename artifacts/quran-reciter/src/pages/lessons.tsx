@@ -105,12 +105,19 @@ function LessonPage({ id }: { id: string }) {
         <p className="text-sm text-foreground/90 leading-relaxed">{lesson.summary}</p>
       </header>
 
-      <section className="rise rounded-2xl border bg-card/90 p-4 sm:p-5 space-y-3" aria-labelledby="diagram-heading">
-        <h2 id="diagram-heading" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-          Summary
-        </h2>
-        <LessonDiagram diagram={lesson.diagram} />
-      </section>
+      {lesson.diagrams.map((dg, k) => (
+        <section
+          key={k}
+          className="rise rounded-2xl border bg-card/90 p-4 sm:p-5 space-y-3"
+          aria-label={dg.type === "flow" ? "Flowchart" : "Mind map"}
+        >
+          <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            {dg.type === "flow" ? "Flowchart" : "Mind map"}
+            {dg.title && <span className="normal-case tracking-normal font-normal"> · {dg.title}</span>}
+          </h2>
+          <LessonDiagram diagram={dg} />
+        </section>
+      ))}
 
       <section className="rise rounded-2xl border bg-card/90 p-4 sm:p-5 space-y-3" aria-labelledby="rules-heading">
         <h2 id="rules-heading" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">

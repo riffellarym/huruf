@@ -12,36 +12,6 @@
     "Recitation speeds: tahqiq (slow, for learning), tadwir (medium) and hadr (fast). Every rule applies at every speed.",
     "Learn by listening to a qualified reciter and reciting to a teacher; HURUF's track starts with clear mistakes (Level 1), then hidden ones (Level 2)."
    ],
-   "diagram": {
-    "type": "table",
-    "columns": [
-     "",
-     "Clear mistake (جلي)",
-     "Hidden mistake (خفي)"
-    ],
-    "rows": [
-     [
-      "What changes",
-      "A letter, vowel or word",
-      "A tajweed rule"
-     ],
-     [
-      "Example",
-      "ح said as ه in ٱلْحَمْدُ",
-      "Madd shortened, ghunnah dropped"
-     ],
-     [
-      "Meaning",
-      "Can change",
-      "Stays the same"
-     ],
-     [
-      "Ruling",
-      "Must be avoided",
-      "Should be perfected"
-     ]
-    ]
-   },
    "examples": [
     {
      "ref": "1:2",
@@ -71,7 +41,104 @@
    "sources": [
     "al-Muqaddimah al-Jazariyyah, Ibn al-Jazari"
    ],
-   "number": 1
+   "number": 1,
+   "diagrams": [
+    {
+     "type": "mindmap",
+     "center": "Tajweed",
+     "branches": [
+      {
+       "label": "Where letters come from",
+       "tone": "tafkhim",
+       "leaves": [
+        {
+         "t": "Makharij: 17 points in 5 areas",
+         "a": "مخارج الحروف"
+        }
+       ]
+      },
+      {
+       "label": "Letter qualities",
+       "tone": "qalqalah",
+       "leaves": [
+        {
+         "t": "Sifat with and without opposites",
+         "a": "صفات الحروف"
+        }
+       ]
+      },
+      {
+       "label": "Rules from the letters around",
+       "tone": "ghunnah",
+       "leaves": [
+        {
+         "t": "Noon & meem sakinah"
+        },
+        {
+         "t": "Ghunnah"
+        },
+        {
+         "t": "Lam, heavy & light"
+        },
+        {
+         "t": "Qalqalah"
+        },
+        {
+         "t": "Madd"
+        },
+        {
+         "t": "Idgham"
+        }
+       ]
+      },
+      {
+       "label": "Stopping and starting",
+       "tone": "madd246",
+       "leaves": [
+        {
+         "t": "Waqf signs"
+        },
+        {
+         "t": "Hamzat al-wasl"
+        }
+       ]
+      },
+      {
+       "label": "Two kinds of mistakes",
+       "tone": "madd6",
+       "leaves": [
+        {
+         "t": "Clear: changes a letter or vowel",
+         "a": "لحن جلي"
+        },
+        {
+         "t": "Hidden: misses a rule",
+         "a": "لحن خفي"
+        }
+       ]
+      },
+      {
+       "label": "Speeds",
+       "tone": "silent",
+       "leaves": [
+        {
+         "t": "Slow",
+         "a": "تحقيق"
+        },
+        {
+         "t": "Medium",
+         "a": "تدوير"
+        },
+        {
+         "t": "Fast",
+         "a": "حدر"
+        }
+       ]
+      }
+     ],
+     "centerArabic": "التجويد"
+    }
+   ]
   },
   {
    "id": "istiadha",
@@ -83,60 +150,6 @@
     "Basmala: at the start of every surah except At-Tawbah (9). In the middle of a surah it is optional.",
     "Between two surahs, joining the end of the surah to the basmala and then stopping is not allowed: it makes the basmala sound like part of the previous surah."
    ],
-   "diagram": {
-    "type": "paths",
-    "title": "End of a surah → basmala → next surah",
-    "items": [
-     {
-      "label": "Stop after each",
-      "arabic": "قطع الجميع",
-      "ok": true,
-      "steps": [
-       "Surah end",
-       "■",
-       "Basmala",
-       "■",
-       "Next surah"
-      ]
-     },
-     {
-      "label": "Join everything",
-      "arabic": "وصل الجميع",
-      "ok": true,
-      "steps": [
-       "Surah end",
-       "→",
-       "Basmala",
-       "→",
-       "Next surah"
-      ]
-     },
-     {
-      "label": "Stop, then join basmala to the surah",
-      "arabic": "قطع الأول ووصل الثاني بالثالث",
-      "ok": true,
-      "steps": [
-       "Surah end",
-       "■",
-       "Basmala",
-       "→",
-       "Next surah"
-      ]
-     },
-     {
-      "label": "Join basmala to the end, then stop",
-      "arabic": "وصل الأول بالثاني وقطع الثالث",
-      "ok": false,
-      "steps": [
-       "Surah end",
-       "→",
-       "Basmala",
-       "■",
-       "Next surah"
-      ]
-     }
-    ]
-   },
    "examples": [
     {
      "ref": "1:1",
@@ -155,7 +168,96 @@
    "sources": [
     "Hafs 'an 'Asim by way of al-Shatibiyyah"
    ],
-   "number": 2
+   "number": 2,
+   "diagrams": [
+    {
+     "type": "flow",
+     "start": "Starting to recite",
+     "node": {
+      "q": "Are you starting at the beginning of a surah?",
+      "yes": {
+       "q": "Is it At-Tawbah (surah 9)?",
+       "yes": {
+        "out": "Isti'adha only",
+        "tone": "plain",
+        "arabic": "الاستعاذة",
+        "detail": "No basmala at the start of At-Tawbah"
+       },
+       "no": {
+        "out": "Isti'adha, then basmala",
+        "tone": "ok",
+        "arabic": "الاستعاذة والبسملة"
+       }
+      },
+      "no": {
+       "out": "Isti'adha; basmala is optional",
+       "tone": "plain",
+       "arabic": "في أثناء السورة",
+       "detail": "In the middle of a surah"
+      }
+     }
+    },
+    {
+     "type": "mindmap",
+     "center": "Between two surahs",
+     "branches": [
+      {
+       "label": "Stop after each",
+       "tone": "ok",
+       "leaves": [
+        {
+         "t": "End ■ Basmala ■ Next surah"
+        },
+        {
+         "t": "Allowed",
+         "a": "قطع الجميع"
+        }
+       ]
+      },
+      {
+       "label": "Join everything",
+       "tone": "ok",
+       "leaves": [
+        {
+         "t": "End → Basmala → Next surah"
+        },
+        {
+         "t": "Allowed",
+         "a": "وصل الجميع"
+        }
+       ]
+      },
+      {
+       "label": "Stop, then join the basmala to the surah",
+       "tone": "ok",
+       "leaves": [
+        {
+         "t": "End ■ Basmala → Next surah"
+        },
+        {
+         "t": "Allowed",
+         "a": "قطع الأول ووصل الثاني بالثالث"
+        }
+       ]
+      },
+      {
+       "label": "Join the basmala to the end, then stop",
+       "tone": "no",
+       "leaves": [
+        {
+         "t": "End → Basmala ■ Next surah"
+        },
+        {
+         "t": "Not allowed: the basmala would sound like part of the previous surah",
+         "a": "وصل الأول بالثاني وقطع الثالث"
+        }
+       ]
+      }
+     ],
+     "centerArabic": "بين السورتين",
+     "title": "■ stop · → join"
+    }
+   ]
   },
   {
    "id": "makharij",
@@ -169,41 +271,6 @@
     "Ash-Shafatan (the lips): ف (lower lip with upper teeth), و ب م (both lips).",
     "Al-Khayshum (the nose): the ghunnah of ن and م."
    ],
-   "diagram": {
-    "type": "areas",
-    "items": [
-     {
-      "name": "Empty space",
-      "arabic": "الجوف",
-      "letters": "ا و ي",
-      "note": "Madd letters"
-     },
-     {
-      "name": "Throat",
-      "arabic": "الحلق",
-      "letters": "ء ه ع ح غ خ",
-      "note": "3 points"
-     },
-     {
-      "name": "Tongue",
-      "arabic": "اللسان",
-      "letters": "ق ك ج ش ي ض ل ن ر ط د ت ص ز س ظ ذ ث",
-      "note": "10 points"
-     },
-     {
-      "name": "Lips",
-      "arabic": "الشفتان",
-      "letters": "ف و ب م",
-      "note": "2 points"
-     },
-     {
-      "name": "Nose",
-      "arabic": "الخيشوم",
-      "letters": "ن م",
-      "note": "Ghunnah"
-     }
-    ]
-   },
    "examples": [
     {
      "ref": "114:1",
@@ -227,7 +294,119 @@
    "sources": [
     "al-Muqaddimah al-Jazariyyah, Ibn al-Jazari"
    ],
-   "number": 3
+   "number": 3,
+   "diagrams": [
+    {
+     "type": "mindmap",
+     "center": "Makharij · 17 points",
+     "branches": [
+      {
+       "label": "Empty space",
+       "tone": "madd2",
+       "leaves": [
+        {
+         "t": "The madd letters",
+         "a": "ا و ي"
+        }
+       ],
+       "arabic": "الجوف"
+      },
+      {
+       "label": "Throat",
+       "tone": "madd6",
+       "leaves": [
+        {
+         "t": "Deepest",
+         "a": "ء ه"
+        },
+        {
+         "t": "Middle",
+         "a": "ع ح"
+        },
+        {
+         "t": "Nearest the mouth",
+         "a": "غ خ"
+        }
+       ],
+       "arabic": "الحلق"
+      },
+      {
+       "label": "Tongue",
+       "tone": "tafkhim",
+       "leaves": [
+        {
+         "t": "Back",
+         "a": "ق"
+        },
+        {
+         "t": "Back, a little forward",
+         "a": "ك"
+        },
+        {
+         "t": "Middle",
+         "a": "ج ش ي"
+        },
+        {
+         "t": "Side",
+         "a": "ض"
+        },
+        {
+         "t": "Edge",
+         "a": "ل"
+        },
+        {
+         "t": "Tip",
+         "a": "ن"
+        },
+        {
+         "t": "Tip, toward the back",
+         "a": "ر"
+        },
+        {
+         "t": "Tip with the gums",
+         "a": "ط د ت"
+        },
+        {
+         "t": "Tip with the lower teeth",
+         "a": "ص ز س"
+        },
+        {
+         "t": "Tip with the upper teeth",
+         "a": "ظ ذ ث"
+        }
+       ],
+       "arabic": "اللسان"
+      },
+      {
+       "label": "Lips",
+       "tone": "qalqalah",
+       "leaves": [
+        {
+         "t": "Lower lip with upper teeth",
+         "a": "ف"
+        },
+        {
+         "t": "Both lips",
+         "a": "و ب م"
+        }
+       ],
+       "arabic": "الشفتان"
+      },
+      {
+       "label": "Nose",
+       "tone": "ghunnah",
+       "leaves": [
+        {
+         "t": "The ghunnah of",
+         "a": "ن م"
+        }
+       ],
+       "arabic": "الخيشوم"
+      }
+     ],
+     "centerArabic": "مخارج الحروف"
+    }
+   ]
   },
   {
    "id": "sifat",
@@ -241,61 +420,6 @@
     "Itbaq (tongue presses the palate) ص ض ط ظ vs. infitah.",
     "Without opposites: safir ص ز س, qalqalah قطب جد, lin (و ي with sukun after fatha), inhiraf ل ر, takrir ر (avoid rolling it), tafashshi ش, istitala ض."
    ],
-   "diagram": {
-    "type": "table",
-    "columns": [
-     "Quality",
-     "Letters",
-     "Opposite"
-    ],
-    "rows": [
-     [
-      "Hams (whisper)",
-      "فحثه شخص سكت",
-      "Jahr"
-     ],
-     [
-      "Shidda (strength)",
-      "أجد قط بكت",
-      "Rakhawa (tawassut: لن عمر)"
-     ],
-     [
-      "Isti'la (elevation)",
-      "خص ضغط قظ",
-      "Istifal"
-     ],
-     [
-      "Itbaq (adhesion)",
-      "ص ض ط ظ",
-      "Infitah"
-     ],
-     [
-      "Safir (whistle)",
-      "ص ز س",
-      "none"
-     ],
-     [
-      "Qalqalah (echo)",
-      "قطب جد",
-      "none"
-     ],
-     [
-      "Takrir (repetition)",
-      "ر",
-      "none"
-     ],
-     [
-      "Tafashshi (spreading)",
-      "ش",
-      "none"
-     ],
-     [
-      "Istitala (lengthening)",
-      "ض",
-      "none"
-     ]
-    ]
-   },
    "examples": [
     {
      "ref": "112:2",
@@ -325,7 +449,115 @@
    "sources": [
     "al-Muqaddimah al-Jazariyyah, Ibn al-Jazari"
    ],
-   "number": 4
+   "number": 4,
+   "diagrams": [
+    {
+     "type": "mindmap",
+     "center": "Sifat",
+     "branches": [
+      {
+       "label": "Breath",
+       "tone": "qalqalah",
+       "leaves": [
+        {
+         "t": "Hams, breath flows",
+         "a": "فحثه شخص سكت"
+        },
+        {
+         "t": "Jahr, breath held: all the others"
+        }
+       ],
+       "arabic": "الهمس والجهر"
+      },
+      {
+       "label": "Sound",
+       "tone": "madd246",
+       "leaves": [
+        {
+         "t": "Shidda, sound stops",
+         "a": "أجد قط بكت"
+        },
+        {
+         "t": "In between",
+         "a": "لن عمر"
+        },
+        {
+         "t": "Rakhawa, sound flows: the others"
+        }
+       ],
+       "arabic": "الشدة والرخاوة"
+      },
+      {
+       "label": "Tongue position",
+       "tone": "tafkhim",
+       "leaves": [
+        {
+         "t": "Isti'la, heavy",
+         "a": "خص ضغط قظ"
+        },
+        {
+         "t": "Itbaq, tongue presses the palate",
+         "a": "ص ض ط ظ"
+        },
+        {
+         "t": "Istifal and infitah: the others"
+        }
+       ],
+       "arabic": "الاستعلاء والإطباق"
+      },
+      {
+       "label": "Ease",
+       "tone": "silent",
+       "leaves": [
+        {
+         "t": "Idhlaq, light on the tongue",
+         "a": "فر من لب"
+        },
+        {
+         "t": "Ismat: the others"
+        }
+       ],
+       "arabic": "الإذلاق والإصمات"
+      },
+      {
+       "label": "Without opposites",
+       "tone": "ghunnah",
+       "leaves": [
+        {
+         "t": "Whistle",
+         "a": "ص ز س"
+        },
+        {
+         "t": "Echo",
+         "a": "قطب جد"
+        },
+        {
+         "t": "Lin",
+         "a": "وْ يْ"
+        },
+        {
+         "t": "Inhiraf",
+         "a": "ل ر"
+        },
+        {
+         "t": "Takrir, don't roll",
+         "a": "ر"
+        },
+        {
+         "t": "Spreading",
+         "a": "ش"
+        },
+        {
+         "t": "Lengthening",
+         "a": "ض"
+        }
+       ],
+       "arabic": "صفات بلا ضد"
+      }
+     ],
+     "centerArabic": "صفات الحروف"
+    }
+   ]
   },
   {
    "id": "noon",
@@ -339,48 +571,6 @@
     "Ikhfa (hiding): before the other 15 letters ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك, the noon is hidden with ghunnah.",
     "Every ghunnah here lasts 2 counts."
    ],
-   "diagram": {
-    "type": "tree",
-    "root": "نْ  ـًـٍـٌ",
-    "branches": [
-     {
-      "label": "Izhar",
-      "arabic": "إظهار",
-      "letters": "ء ه ع ح غ خ",
-      "how": "Noon pronounced clearly",
-      "tone": "plain"
-     },
-     {
-      "label": "Idgham with ghunnah",
-      "arabic": "إدغام بغنة",
-      "letters": "ي ن م و",
-      "how": "Merged, ghunnah 2 counts",
-      "tone": "ghunnah"
-     },
-     {
-      "label": "Idgham without ghunnah",
-      "arabic": "إدغام بغير غنة",
-      "letters": "ل ر",
-      "how": "Fully merged, no ghunnah",
-      "tone": "silent"
-     },
-     {
-      "label": "Iqlab",
-      "arabic": "إقلاب",
-      "letters": "ب",
-      "how": "Becomes a hidden meem, ghunnah",
-      "tone": "ghunnah"
-     },
-     {
-      "label": "Ikhfa",
-      "arabic": "إخفاء",
-      "letters": "ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك",
-      "how": "Hidden, ghunnah 2 counts",
-      "tone": "ghunnah"
-     }
-    ],
-    "rootLabel": "followed by…"
-   },
    "examples": [
     {
      "ref": "2:62",
@@ -422,7 +612,59 @@
    "sources": [
     "Tuhfat al-Atfal, al-Jamzuri"
    ],
-   "number": 5
+   "number": 5,
+   "diagrams": [
+    {
+     "type": "flow",
+     "start": "Noon with sukun or tanween: look at the next letter",
+     "node": {
+      "q": "Is it a throat letter?",
+      "yes": {
+       "out": "Izhar",
+       "tone": "plain",
+       "arabic": "إظهار",
+       "detail": "Pronounce the noon clearly"
+      },
+      "no": {
+       "q": "Is it one of these?",
+       "yes": {
+        "out": "Idgham with ghunnah",
+        "tone": "ghunnah",
+        "arabic": "إدغام بغنة",
+        "detail": "Merge, ghunnah 2 counts. Not inside one word: دُنْيَا"
+       },
+       "no": {
+        "q": "Is it one of these?",
+        "yes": {
+         "out": "Idgham without ghunnah",
+         "tone": "silent",
+         "arabic": "إدغام بغير غنة",
+         "detail": "Merge fully, no ghunnah"
+        },
+        "no": {
+         "q": "Is it ب?",
+         "yes": {
+          "out": "Iqlab",
+          "tone": "ghunnah",
+          "arabic": "إقلاب",
+          "detail": "Becomes a hidden meem, ghunnah 2 counts"
+         },
+         "no": {
+          "out": "Ikhfa",
+          "tone": "ghunnah",
+          "arabic": "إخفاء",
+          "detail": "Hide the noon, ghunnah 2 counts (the other 15 letters)"
+         }
+        },
+        "qa": "ل ر"
+       },
+       "qa": "ي ن م و"
+      },
+      "qa": "ء ه ع ح غ خ"
+     },
+     "startArabic": "نْ  ـًـٍـٌ"
+    }
+   ]
   },
   {
    "id": "meem",
@@ -434,34 +676,6 @@
     "Idgham mithlayn (small idgham): before another م, they merge with ghunnah.",
     "Izhar shafawi: before every other letter the meem is clear, especially before و and ف where it is easy to slip."
    ],
-   "diagram": {
-    "type": "tree",
-    "root": "مْ",
-    "branches": [
-     {
-      "label": "Ikhfa shafawi",
-      "arabic": "إخفاء شفوي",
-      "letters": "ب",
-      "how": "Hidden on the lips, ghunnah",
-      "tone": "ghunnah"
-     },
-     {
-      "label": "Idgham mithlayn",
-      "arabic": "إدغام مثلين صغير",
-      "letters": "م",
-      "how": "Merged, ghunnah 2 counts",
-      "tone": "ghunnah"
-     },
-     {
-      "label": "Izhar shafawi",
-      "arabic": "إظهار شفوي",
-      "letters": "all other letters",
-      "how": "Clear; take care before و ف",
-      "tone": "plain"
-     }
-    ],
-    "rootLabel": "followed by…"
-   },
    "examples": [
     {
      "ref": "105:4",
@@ -486,7 +700,38 @@
    "sources": [
     "Tuhfat al-Atfal, al-Jamzuri"
    ],
-   "number": 6
+   "number": 6,
+   "diagrams": [
+    {
+     "type": "flow",
+     "start": "Meem with sukun: look at the next letter",
+     "node": {
+      "q": "Is it ب?",
+      "yes": {
+       "out": "Ikhfa shafawi",
+       "tone": "ghunnah",
+       "arabic": "إخفاء شفوي",
+       "detail": "Hide the meem on the lips, ghunnah"
+      },
+      "no": {
+       "q": "Is it م?",
+       "yes": {
+        "out": "Idgham mithlayn",
+        "tone": "ghunnah",
+        "arabic": "إدغام مثلين",
+        "detail": "Merge, ghunnah 2 counts"
+       },
+       "no": {
+        "out": "Izhar shafawi",
+        "tone": "plain",
+        "arabic": "إظهار شفوي",
+        "detail": "Pronounce clearly; take care before و and ف"
+       }
+      }
+     },
+     "startArabic": "مْ"
+    }
+   ]
   },
   {
    "id": "ghunnah",
@@ -498,22 +743,6 @@
     "Hold it for 2 counts, the same length as a natural madd.",
     "It happens in the middle of a word (إِنَّ, ثُمَّ) and after idgham across words (مِن مَّالٍ)."
    ],
-   "diagram": {
-    "type": "bars",
-    "unit": "counts",
-    "items": [
-     {
-      "label": "نّ  مّ  (shadda)",
-      "value": 2,
-      "tone": "ghunnah"
-     },
-     {
-      "label": "Idgham with ghunnah / ikhfa / iqlab",
-      "value": 2,
-      "tone": "ghunnah"
-     }
-    ]
-   },
    "examples": [
     {
      "ref": "2:20",
@@ -537,7 +766,79 @@
    "sources": [
     "Tuhfat al-Atfal, al-Jamzuri"
    ],
-   "number": 7
+   "number": 7,
+   "diagrams": [
+    {
+     "type": "mindmap",
+     "center": "Ghunnah · 2 counts",
+     "branches": [
+      {
+       "label": "Shadda",
+       "tone": "ghunnah",
+       "leaves": [
+        {
+         "t": "Noon with shadda",
+         "a": "نّ"
+        },
+        {
+         "t": "Meem with shadda",
+         "a": "مّ"
+        }
+       ],
+       "arabic": "المشدد"
+      },
+      {
+       "label": "Noon sakinah & tanween",
+       "tone": "ghunnah",
+       "leaves": [
+        {
+         "t": "Idgham with ghunnah",
+         "a": "ي ن م و"
+        },
+        {
+         "t": "Iqlab",
+         "a": "ب"
+        },
+        {
+         "t": "Ikhfa: 15 letters"
+        }
+       ],
+       "arabic": "النون الساكنة"
+      },
+      {
+       "label": "Meem sakinah",
+       "tone": "ghunnah",
+       "leaves": [
+        {
+         "t": "Ikhfa shafawi",
+         "a": "ب"
+        },
+        {
+         "t": "Idgham mithlayn",
+         "a": "م"
+        }
+       ],
+       "arabic": "الميم الساكنة"
+      },
+      {
+       "label": "No ghunnah",
+       "tone": "silent",
+       "leaves": [
+        {
+         "t": "Izhar",
+         "a": "ء ه ع ح غ خ"
+        },
+        {
+         "t": "Idgham without ghunnah",
+         "a": "ل ر"
+        }
+       ],
+       "arabic": "بلا غنة"
+      }
+     ],
+     "centerArabic": "الغنة"
+    }
+   ]
   },
   {
    "id": "lam",
@@ -550,41 +851,6 @@
     "Lam of the name Allah: heavy after a fatha or damma, light after a kasra.",
     "Lam of a verb (قُلْ) is clear, except before ل or ر where it merges: قُل رَّبِّ."
    ],
-   "diagram": {
-    "type": "tree",
-    "root": "ال  ·  ٱللَّه",
-    "branches": [
-     {
-      "label": "Qamariyyah",
-      "arabic": "قمرية",
-      "letters": "ابغ حجك وخف عقيمه",
-      "how": "Lam pronounced",
-      "tone": "plain"
-     },
-     {
-      "label": "Shamsiyyah",
-      "arabic": "شمسية",
-      "letters": "ط ث ص ر ت ض ذ ن د س ظ ز ش ل",
-      "how": "Lam silent, next letter doubled",
-      "tone": "silent"
-     },
-     {
-      "label": "Allah after fatha / damma",
-      "arabic": "تفخيم",
-      "letters": "ـَ ـُ  ٱللَّه",
-      "how": "Heavy lam",
-      "tone": "tafkhim"
-     },
-     {
-      "label": "Allah after kasra",
-      "arabic": "ترقيق",
-      "letters": "ـِ  ٱللَّه",
-      "how": "Light lam",
-      "tone": "plain"
-     }
-    ],
-    "rootLabel": "the lam in…"
-   },
    "examples": [
     {
      "ref": "1:2",
@@ -622,7 +888,66 @@
     "Tuhfat al-Atfal, al-Jamzuri",
     "al-Muqaddimah al-Jazariyyah, Ibn al-Jazari"
    ],
-   "number": 8
+   "number": 8,
+   "diagrams": [
+    {
+     "type": "flow",
+     "start": "A lam to read",
+     "node": {
+      "q": "Is it the lam of ال (the)?",
+      "yes": {
+       "q": "Is the next letter one of these?",
+       "yes": {
+        "out": "Lam qamariyyah",
+        "tone": "plain",
+        "arabic": "قمرية",
+        "detail": "Pronounce the lam"
+       },
+       "no": {
+        "out": "Lam shamsiyyah",
+        "tone": "silent",
+        "arabic": "شمسية",
+        "detail": "Lam is silent, the next letter is doubled"
+       },
+       "qa": "ابغ حجك وخف عقيمه"
+      },
+      "no": {
+       "q": "Is it the lam of ٱللَّه?",
+       "yes": {
+        "q": "Is the vowel before it a kasra?",
+        "yes": {
+         "out": "Light lam",
+         "tone": "plain",
+         "arabic": "ترقيق",
+         "detail": "بِسْمِ ٱللَّهِ"
+        },
+        "no": {
+         "out": "Heavy lam",
+         "tone": "tafkhim",
+         "arabic": "تفخيم",
+         "detail": "After a fatha or damma, or when starting with it"
+        }
+       },
+       "no": {
+        "q": "Is it a lam with sukun before ل or ر?",
+        "yes": {
+         "out": "Merge",
+         "tone": "silent",
+         "arabic": "إدغام",
+         "detail": "قُل رَّبِّ"
+        },
+        "no": {
+         "out": "Pronounce it",
+         "tone": "plain",
+         "arabic": "إظهار",
+         "detail": "قُلْ هُوَ"
+        }
+       }
+      }
+     },
+     "startArabic": "ل"
+    }
+   ]
   },
   {
    "id": "tafkhim",
@@ -637,48 +962,6 @@
     "When stopping, some ra may be read either way: فِرْقٍ, مِصْرَ, ٱلْقِطْرِ, يَسْرِ, نُذُرِ.",
     "Alif follows the letter before it: heavy in قَالَ, light in كَانَ."
    ],
-   "diagram": {
-    "type": "tree",
-    "root": "ر",
-    "branches": [
-     {
-      "label": "Fatha / damma",
-      "arabic": "رَ رُ",
-      "letters": "رَبِّ  رُسُلٌ",
-      "how": "Heavy",
-      "tone": "tafkhim"
-     },
-     {
-      "label": "Sukun after fatha / damma",
-      "arabic": "ـَرْ ـُرْ",
-      "letters": "مَرْيَمَ",
-      "how": "Heavy",
-      "tone": "tafkhim"
-     },
-     {
-      "label": "Sukun after a non-original kasra, or heavy letter after",
-      "arabic": "ٱرْ  ـِرْط",
-      "letters": "ٱرْجِعُوٓا  قِرْطَاسٍ",
-      "how": "Heavy",
-      "tone": "tafkhim"
-     },
-     {
-      "label": "Kasra, or sukun after an original kasra",
-      "arabic": "رِ  ـِرْ",
-      "letters": "رِجَالٌ  فِرْعَوْنَ",
-      "how": "Light",
-      "tone": "plain"
-     },
-     {
-      "label": "Some words when stopping",
-      "arabic": "الوجهان",
-      "letters": "فِرْقٍ  مِصْرَ  ٱلْقِطْرِ",
-      "how": "Either is allowed",
-      "tone": "madd2"
-     }
-    ],
-    "rootLabel": "what comes with it?"
-   },
    "examples": [
     {
      "ref": "1:2",
@@ -720,7 +1003,131 @@
    "sources": [
     "al-Muqaddimah al-Jazariyyah, Ibn al-Jazari"
    ],
-   "number": 9
+   "number": 9,
+   "diagrams": [
+    {
+     "type": "flow",
+     "start": "A ra (ر)",
+     "node": {
+      "q": "Does it have a fatha or damma?",
+      "yes": {
+       "out": "Heavy",
+       "tone": "tafkhim",
+       "arabic": "تفخيم",
+       "detail": "رَبِّ  رُسُلٌ"
+      },
+      "no": {
+       "q": "Does it have a kasra?",
+       "yes": {
+        "out": "Light",
+        "tone": "plain",
+        "arabic": "ترقيق",
+        "detail": "رِجَالٌ"
+       },
+       "no": {
+        "q": "Is there a ي with sukun right before it?",
+        "yes": {
+         "out": "Light",
+         "tone": "plain",
+         "arabic": "ترقيق",
+         "detail": "قَدِيرٌ  ٱلْخَيْرُ when stopping"
+        },
+        "no": {
+         "q": "Is the letter before it (skipping one letter with sukun) a fatha or damma?",
+         "yes": {
+          "out": "Heavy",
+          "tone": "tafkhim",
+          "arabic": "تفخيم",
+          "detail": "مَرْيَمَ  قُرْءَانٌ"
+         },
+         "no": {
+          "q": "Is that kasra original and in the same word?",
+          "yes": {
+           "q": "Is a heavy letter right after the ra, in the same word?",
+           "yes": {
+            "out": "Heavy",
+            "tone": "tafkhim",
+            "arabic": "تفخيم",
+            "detail": "قِرْطَاسٍ  فِرْقَةٍ"
+           },
+           "no": {
+            "out": "Light",
+            "tone": "plain",
+            "arabic": "ترقيق",
+            "detail": "فِرْعَوْنَ  مِرْيَةٍ"
+           },
+           "qa": "خص ضغط قظ"
+          },
+          "no": {
+           "out": "Heavy",
+           "tone": "tafkhim",
+           "arabic": "تفخيم",
+           "detail": "ٱرْجِعُوٓا: the kasra is not original"
+          }
+         }
+        }
+       }
+      }
+     },
+     "title": "Is this ra heavy or light?",
+     "notes": [
+      "When stopping, some words may be read either way: فِرْقٍ  مِصْرَ  ٱلْقِطْرِ  يَسْرِ  نُذُرِ."
+     ]
+    },
+    {
+     "type": "mindmap",
+     "center": "Heavy and light",
+     "branches": [
+      {
+       "label": "Always heavy",
+       "tone": "tafkhim",
+       "leaves": [
+        {
+         "t": "The 7 letters",
+         "a": "خص ضغط قظ"
+        },
+        {
+         "t": "Heaviest with fatha and alif"
+        },
+        {
+         "t": "Lightest with kasra, still heavy"
+        }
+       ],
+       "arabic": "مفخم دائمًا"
+      },
+      {
+       "label": "Depends on context",
+       "tone": "madd246",
+       "leaves": [
+        {
+         "t": "Ra",
+         "a": "ر"
+        },
+        {
+         "t": "The lam of",
+         "a": "ٱللَّه"
+        },
+        {
+         "t": "Alif: follows the letter before",
+         "a": "ا"
+        }
+       ],
+       "arabic": "بحسب السياق"
+      },
+      {
+       "label": "Always light",
+       "tone": "plain",
+       "leaves": [
+        {
+         "t": "All other letters"
+        }
+       ],
+       "arabic": "مرقق دائمًا"
+      }
+     ],
+     "centerArabic": "التفخيم والترقيق"
+    }
+   ]
   },
   {
    "id": "qalqalah",
@@ -734,27 +1141,6 @@
     "Strongest when stopping on a letter with shadda: وَتَبَّ.",
     "The echo leans toward the vowel before it, but must not become a full vowel."
    ],
-   "diagram": {
-    "type": "bars",
-    "unit": "strength",
-    "items": [
-     {
-      "label": "Small: sukun mid-word (يَجْعَلُونَ)",
-      "value": 1,
-      "tone": "qalqalah"
-     },
-     {
-      "label": "Big: stopping at the end (ٱلْفَلَقِ)",
-      "value": 2,
-      "tone": "qalqalah"
-     },
-     {
-      "label": "Strongest: stopping on shadda (وَتَبَّ)",
-      "value": 3,
-      "tone": "qalqalah"
-     }
-    ]
-   },
    "examples": [
     {
      "ref": "2:19",
@@ -784,7 +1170,49 @@
    "sources": [
     "al-Muqaddimah al-Jazariyyah, Ibn al-Jazari"
    ],
-   "number": 10
+   "number": 10,
+   "diagrams": [
+    {
+     "type": "flow",
+     "start": "One of the five letters",
+     "node": {
+      "q": "Does it have a vowel, and you are not stopping on it?",
+      "yes": {
+       "out": "No qalqalah",
+       "tone": "plain",
+       "detail": "A vowel on the letter means no echo"
+      },
+      "no": {
+       "q": "Is it in the middle of your reading (sukun, not a stop)?",
+       "yes": {
+        "out": "Small qalqalah",
+        "tone": "qalqalah",
+        "arabic": "قلقلة صغرى",
+        "detail": "يَجْعَلُونَ"
+       },
+       "no": {
+        "q": "You are stopping on it. Does it have a shadda?",
+        "yes": {
+         "out": "Strongest qalqalah",
+         "tone": "qalqalah",
+         "arabic": "قلقلة أكبر",
+         "detail": "وَتَبَّ"
+        },
+        "no": {
+         "out": "Big qalqalah",
+         "tone": "qalqalah",
+         "arabic": "قلقلة كبرى",
+         "detail": "ٱلْفَلَقِ"
+        }
+       }
+      }
+     },
+     "startArabic": "ق ط ب ج د",
+     "notes": [
+      "Only these five letters (قُطْبُ جَدٍّ) have qalqalah. The echo leans toward the vowel before it but must never become a full vowel."
+     ]
+    }
+   ]
   },
   {
    "id": "madd",
@@ -801,47 +1229,6 @@
     "Opening letters: نقص عسلكم take 6 counts (ع 4 or 6), حي طهر take 2, and alif none.",
     "Keep the same length for the same kind of madd throughout your recitation."
    ],
-   "diagram": {
-    "type": "bars",
-    "unit": "counts",
-    "items": [
-     {
-      "label": "Natural (طبيعي), badal, 'iwad, small sila",
-      "value": 2,
-      "tone": "madd2"
-     },
-     {
-      "label": "Connected (واجب متصل)",
-      "value": [
-       4,
-       5
-      ],
-      "tone": "madd45"
-     },
-     {
-      "label": "Separated (جائز منفصل), big sila",
-      "value": [
-       4,
-       5
-      ],
-      "tone": "madd45"
-     },
-     {
-      "label": "'Arid lil-sukun, lin (when stopping)",
-      "value": [
-       2,
-       4,
-       6
-      ],
-      "tone": "madd246"
-     },
-     {
-      "label": "Necessary (لازم)",
-      "value": 6,
-      "tone": "madd6"
-     }
-    ]
-   },
    "examples": [
     {
      "ref": "2:30",
@@ -908,7 +1295,77 @@
     "Tuhfat al-Atfal, al-Jamzuri",
     "Hafs 'an 'Asim by way of al-Shatibiyyah"
    ],
-   "number": 11
+   "number": 11,
+   "diagrams": [
+    {
+     "type": "flow",
+     "start": "A madd letter (ا و ي) or a lin letter (وْ يْ after a fatha)",
+     "node": {
+      "q": "Is it و or ي with sukun after a fatha (lin)?",
+      "yes": {
+       "q": "Are you stopping right after it?",
+       "yes": {
+        "out": "Lin",
+        "tone": "madd246",
+        "arabic": "مد اللين",
+        "detail": "2, 4 or 6 counts: قُرَيْشٍ"
+       },
+       "no": {
+        "out": "No madd",
+        "tone": "plain",
+        "detail": "Read normally: خَوْفٍ in the middle of reading"
+       }
+      },
+      "no": {
+       "q": "Is there a hamza after it in the same word?",
+       "yes": {
+        "out": "Connected",
+        "tone": "madd45",
+        "arabic": "واجب متصل",
+        "detail": "4 or 5 counts (6 if stopping on the hamza): جَآءَ"
+       },
+       "no": {
+        "q": "Is there a hamza at the start of the next word?",
+        "yes": {
+         "out": "Separated",
+         "tone": "madd45",
+         "arabic": "جائز منفصل",
+         "detail": "4 or 5 counts: إِنَّآ أَعْطَيْنَـٰكَ"
+        },
+        "no": {
+         "q": "Is there a permanent sukun or shadda after it?",
+         "yes": {
+          "out": "Necessary",
+          "tone": "madd6",
+          "arabic": "لازم",
+          "detail": "6 counts: ٱلضَّآلِّينَ  الٓمٓ"
+         },
+         "no": {
+          "q": "Are you stopping on the letter after it?",
+          "yes": {
+           "out": "'Arid lil-sukun",
+           "tone": "madd246",
+           "arabic": "عارض للسكون",
+           "detail": "2, 4 or 6 counts: نَسْتَعِينُ"
+          },
+          "no": {
+           "out": "Natural",
+           "tone": "madd2",
+           "arabic": "طبيعي",
+           "detail": "2 counts: قَالَ"
+          }
+         }
+        }
+       }
+      }
+     },
+     "title": "How long is this madd?",
+     "notes": [
+      "Also 2 counts: badal (hamza before the madd: ءَامَنُوا۟), 'iwad (stopping on tanween fath) and small sila (هُۥ between two vowels). Big sila (هُۥ before a hamza): 4 or 5.",
+      "Opening letters: نقص عسلكم 6 counts (ع 4 or 6), حي طهر 2 counts, alif none."
+     ]
+    }
+   ]
   },
   {
    "id": "idgham",
@@ -921,36 +1378,6 @@
     "In بَسَطتَ and أَحَطتُ the merge is partial: the heaviness of ط stays (إدغام ناقص).",
     "Mutaqaribayn (close points): ل–ر and ق–ك merge: قُل رَّبِّ, أَلَمْ نَخْلُقكُّم."
    ],
-   "diagram": {
-    "type": "table",
-    "columns": [
-     "Type",
-     "When",
-     "Example"
-    ],
-    "rows": [
-     [
-      "Mithlayn (مثلان)",
-      "Same letter",
-      "ٱضْرِب بِّعَصَاكَ"
-     ],
-     [
-      "Mutajanisayn (متجانسان)",
-      "Same point, different qualities",
-      "قَد تَّبَيَّنَ"
-     ],
-     [
-      "Partial (ناقص)",
-      "ط keeps its heaviness",
-      "بَسَطتَ"
-     ],
-     [
-      "Mutaqaribayn (متقاربان)",
-      "Close points",
-      "قُل رَّبِّ"
-     ]
-    ]
-   },
    "examples": [
     {
      "ref": "2:60",
@@ -992,7 +1419,51 @@
    "sources": [
     "al-Muqaddimah al-Jazariyyah, Ibn al-Jazari"
    ],
-   "number": 12
+   "number": 12,
+   "diagrams": [
+    {
+     "type": "flow",
+     "start": "A letter with sukun meets the next letter",
+     "node": {
+      "q": "Is it the same letter?",
+      "yes": {
+       "out": "Mithlayn: merge",
+       "tone": "silent",
+       "arabic": "مثلان",
+       "detail": "ٱضْرِب بِّعَصَاكَ"
+      },
+      "no": {
+       "q": "Same point of articulation?",
+       "yes": {
+        "out": "Mutajanisayn: merge",
+        "tone": "silent",
+        "arabic": "متجانسان",
+        "detail": "قَد تَّبَيَّنَ · ط before ت keeps its heaviness: بَسَطتَ"
+       },
+       "no": {
+        "q": "Close points?",
+        "yes": {
+         "out": "Mutaqaribayn: merge",
+         "tone": "silent",
+         "arabic": "متقاربان",
+         "detail": "قُل رَّبِّ  أَلَمْ نَخْلُقكُّم"
+        },
+        "no": {
+         "out": "No merging",
+         "tone": "plain",
+         "arabic": "إظهار",
+         "detail": "Pronounce both letters"
+        },
+        "qa": "ل ر · ق ك"
+       },
+       "qa": "ت د ط · ث ذ ظ · ب م"
+      }
+     },
+     "notes": [
+      "Noon and meem with sukun have their own rules (lessons 5 and 6)."
+     ]
+    }
+   ]
   },
   {
    "id": "waqf",
@@ -1005,41 +1476,6 @@
     "When stopping: the last letter takes a sukun, a tanween fath becomes an alif (عَلِيمًا → عَلِيمَا), and ة becomes ه.",
     "Starting on hamzat al-wasl: with fatha in 'al-'; with damma if the third letter has an original damma (ٱدْعُونِىٓ); otherwise with kasra (ٱهْدِنَا)."
    ],
-   "diagram": {
-    "type": "signs",
-    "items": [
-     {
-      "sign": "م",
-      "label": "Must stop",
-      "tone": "madd6"
-     },
-     {
-      "sign": "لا",
-      "label": "Do not stop",
-      "tone": "madd45"
-     },
-     {
-      "sign": "ج",
-      "label": "Either",
-      "tone": "plain"
-     },
-     {
-      "sign": "قلى",
-      "label": "Stopping better",
-      "tone": "ghunnah"
-     },
-     {
-      "sign": "صلى",
-      "label": "Continuing better",
-      "tone": "qalqalah"
-     },
-     {
-      "sign": "∴",
-      "label": "Stop at one of the pair",
-      "tone": "tafkhim"
-     }
-    ]
-   },
    "examples": [
     {
      "ref": "1:6",
@@ -1069,7 +1505,120 @@
    "sources": [
     "al-Muqaddimah al-Jazariyyah, Ibn al-Jazari"
    ],
-   "number": 13
+   "number": 13,
+   "diagrams": [
+    {
+     "type": "mindmap",
+     "center": "Stopping",
+     "branches": [
+      {
+       "label": "Signs",
+       "tone": "madd6",
+       "leaves": [
+        {
+         "t": "Must stop",
+         "a": "م"
+        },
+        {
+         "t": "Do not stop",
+         "a": "لا"
+        },
+        {
+         "t": "Either",
+         "a": "ج"
+        },
+        {
+         "t": "Stopping is better",
+         "a": "قلى"
+        },
+        {
+         "t": "Continuing is better",
+         "a": "صلى"
+        },
+        {
+         "t": "Stop at one of the pair",
+         "a": "∴ ∴"
+        }
+       ],
+       "arabic": "علامات الوقف"
+      },
+      {
+       "label": "Kinds of stop",
+       "tone": "tafkhim",
+       "leaves": [
+        {
+         "t": "Complete",
+         "a": "تام"
+        },
+        {
+         "t": "Sufficient",
+         "a": "كاف"
+        },
+        {
+         "t": "Good, restart before it",
+         "a": "حسن"
+        },
+        {
+         "t": "Wrong: breaks the meaning",
+         "a": "قبيح"
+        }
+       ],
+       "arabic": "أنواع الوقف"
+      },
+      {
+       "label": "How to stop",
+       "tone": "madd246",
+       "leaves": [
+        {
+         "t": "Last letter takes a sukun"
+        },
+        {
+         "t": "Tanween fath becomes an alif",
+         "a": "ـًا ← ـَا"
+        },
+        {
+         "t": "Ta marbuta becomes ha",
+         "a": "ة ← ه"
+        },
+        {
+         "t": "Madd before the last letter: 2, 4 or 6"
+        }
+       ],
+       "arabic": "كيفية الوقف"
+      }
+     ],
+     "centerArabic": "الوقف"
+    },
+    {
+     "type": "flow",
+     "start": "Starting on a hamzat al-wasl (ٱ)",
+     "node": {
+      "q": "Is it the ال of a noun?",
+      "yes": {
+       "out": "Start with fatha",
+       "tone": "ok",
+       "arabic": "أَ",
+       "detail": "ٱلْحَمْدُ → أَلْحَمْدُ"
+      },
+      "no": {
+       "q": "Does the third letter have an original damma?",
+       "yes": {
+        "out": "Start with damma",
+        "tone": "ok",
+        "arabic": "أُ",
+        "detail": "ٱدْعُونِىٓ → أُدْعُونِي"
+       },
+       "no": {
+        "out": "Start with kasra",
+        "tone": "ok",
+        "arabic": "إِ",
+        "detail": "ٱهْدِنَا → إِهْدِنَا"
+       }
+      }
+     },
+     "title": "Starting again (ibtida)"
+    }
+   ]
   },
   {
    "id": "special",
@@ -1082,36 +1631,6 @@
     "Ishmam (rounding the lips on the merged noon) in تَأْمَ۫نَّا.",
     "Tashil (easing the second hamza) in ءَا۬عْجَمِىٌّ."
    ],
-   "diagram": {
-    "type": "table",
-    "columns": [
-     "Rule",
-     "Where",
-     "How"
-    ],
-    "rows": [
-     [
-      "Sakt (سكت)",
-      "18:1 · 36:52 · 75:27 · 83:14",
-      "Short pause, no breath"
-     ],
-     [
-      "Imala (إمالة)",
-      "11:41",
-      "Alif leans toward ي"
-     ],
-     [
-      "Ishmam (إشمام)",
-      "12:11",
-      "Round the lips on the noon"
-     ],
-     [
-      "Tashil (تسهيل)",
-      "41:44",
-      "Second hamza eased"
-     ]
-    ]
-   },
    "examples": [
     {
      "ref": "18:1",
@@ -1147,7 +1666,72 @@
    "sources": [
     "Hafs 'an 'Asim by way of al-Shatibiyyah"
    ],
-   "number": 14
+   "number": 14,
+   "diagrams": [
+    {
+     "type": "mindmap",
+     "center": "Special words in Hafs",
+     "branches": [
+      {
+       "label": "Sakt: short pause, no breath",
+       "tone": "madd6",
+       "leaves": [
+        {
+         "t": "18:1–2",
+         "a": "عِوَجًا ۜ قَيِّمًا"
+        },
+        {
+         "t": "36:52",
+         "a": "مَّرْقَدِنَا ۜ هَـٰذَا"
+        },
+        {
+         "t": "75:27",
+         "a": "مَنْ ۜ رَاقٍ"
+        },
+        {
+         "t": "83:14",
+         "a": "بَلْ ۜ رَانَ"
+        }
+       ],
+       "arabic": "السكت"
+      },
+      {
+       "label": "Imala: alif leans toward ي",
+       "tone": "madd246",
+       "leaves": [
+        {
+         "t": "11:41",
+         "a": "مَجْر۪ىٰهَا"
+        }
+       ],
+       "arabic": "الإمالة"
+      },
+      {
+       "label": "Ishmam: round the lips",
+       "tone": "qalqalah",
+       "leaves": [
+        {
+         "t": "12:11",
+         "a": "تَأْمَ۫نَّا"
+        }
+       ],
+       "arabic": "الإشمام"
+      },
+      {
+       "label": "Tashil: ease the second hamza",
+       "tone": "ghunnah",
+       "leaves": [
+        {
+         "t": "41:44",
+         "a": "ءَا۬عْجَمِىٌّ"
+        }
+       ],
+       "arabic": "التسهيل"
+      }
+     ],
+     "centerArabic": "رواية حفص"
+    }
+   ]
   }
  ]
 }

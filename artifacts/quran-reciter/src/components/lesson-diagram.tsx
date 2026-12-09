@@ -1,233 +1,282 @@
-import { ArrowDown, Check, X } from "lucide-react";
+import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowDown, ArrowRight, CornerDownRight, Flag, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { Diagram, Tone } from "@/lib/lessons";
+import type { Diagram, FlowNode, MindBranch, Tone } from "@/lib/lessons";
 
 /** Colour for a rule, matching the tajweed colours used on the Quran text. */
-const toneColor = (tone: Tone): string =>
-  tone === "plain" ? "hsl(var(--primary))" : `var(--tj-${tone})`;
+const toneColor = (tone: Tone): string => (tone === "plain" ? "hsl(var(--primary))" : `var(--tj-${tone})`);
 
-function Tree({ d }: { d: Extract<Diagram, { type: "tree" }> }) {
+// Arabic runs inside English text get the Quran font and right-to-left direction.
+const ARABIC_RUN =
+  /([؀-ۿࢠ-ࣿﹰ-﻿](?:[؀-ۿࢠ-ࣿﹰ-﻿\s·]*[؀-ۿࢠ-ࣿﹰ-﻿])?)/g;
+function Mixed({ text, arabicClass = "text-[1.15em]" }: { text: string; arabicClass?: string }) {
+  const parts = text.split(ARABIC_RUN);
   return (
-    <div className="space-y-2" data-testid="diagram-tree">
-      <div className="mx-auto w-fit max-w-full rounded-xl border-2 border-primary/40 bg-primary/5 px-4 py-2 flex items-baseline gap-2.5">
-        {d.rootLabel && <span className="text-sm text-muted-foreground order-2">{d.rootLabel}</span>}
-        <span dir="rtl" lang="ar" className="font-quran text-xl text-primary order-1">
-          {d.root}
-        </span>
-      </div>
-      <div className="flex justify-center text-muted-foreground" aria-hidden>
-        <ArrowDown className="h-4 w-4" />
-      </div>
-      <div className={cn("grid gap-2.5 grid-cols-1", d.branches.length > 3 ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-3")}>
-        {d.branches.map((b) => (
-          <div
-            key={b.label}
-            className="rounded-xl border bg-background p-3 space-y-1.5 border-t-4"
-            style={{ borderTopColor: toneColor(b.tone) }}
-          >
-            <div className="flex items-baseline justify-between gap-2">
-              <p className="text-sm font-semibold" style={{ color: toneColor(b.tone) }}>
-                {b.label}
-              </p>
-              <span dir="rtl" lang="ar" className="font-quran text-base text-muted-foreground shrink-0">
-                {b.arabic}
-              </span>
-            </div>
-            <p dir="rtl" lang="ar" className="font-quran text-xl leading-relaxed text-foreground text-right">
-              {b.letters}
-            </p>
-            <p className="text-xs text-muted-foreground">{b.how}</p>
-          </div>
-        ))}
-      </div>
-    </div>
+    <>
+      {parts.map((p, i) =>
+        i % 2 === 1 ? (
+          <bdi key={i} dir="rtl" lang="ar" className={cn("font-quran leading-none", arabicClass)}>
+            {p}
+          </bdi>
+        ) : (
+          <Fragment key={i}>{p}</Fragment>
+        ),
+      )}
+    </>
   );
 }
 
-function Table({ d }: { d: Extract<Diagram, { type: "table" }> }) {
-  const hasArabic = (t: string) => /[؀-ۿ]/.test(t);
-  return (
-    <div className="overflow-x-auto rounded-xl border" data-testid="diagram-table">
-      <table className="w-full text-sm">
-        <thead className="bg-primary/5">
-          <tr>
-            {d.columns.map((c, i) => (
-              <th key={i} className="text-left font-semibold text-primary px-3 py-2 whitespace-nowrap">
-                {c}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {d.rows.map((row, r) => (
-            <tr key={r} className="border-t">
-              {row.map((cell, c) => (
-                <td key={c} className={cn("px-3 py-2 align-top", c === 0 && "font-medium")}>
-                  {hasArabic(cell) && !/[a-zA-Z]/.test(cell) ? (
-                    <span dir="rtl" lang="ar" className="font-quran text-lg">
-                      {cell}
-                    </span>
-                  ) : (
-                    cell
-                  )}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
+// ---------------------------------------------------------------------------
+// Flowchart: a ladder of yes/no questions. "Yes" leads right (or below, on a
+// phone) to an outcome or a further question; "No" continues down the spine.
+// ---------------------------------------------------------------------------
 
-function Bars({ d }: { d: Extract<Diagram, { type: "bars" }> }) {
-  const max = Math.max(...d.items.flatMap((i) => (Array.isArray(i.value) ? i.value : [i.value])));
+function Outcome({ node }: { node: Extract<FlowNode, { out: string }> }) {
+  const color = toneColor(node.tone);
   return (
-    <div className="space-y-3" data-testid="diagram-bars">
-      {d.items.map((item) => {
-        const values = Array.isArray(item.value) ? item.value : [item.value];
-        const top = Math.max(...values);
-        const low = Math.min(...values);
-        const color = toneColor(item.tone);
-        return (
-          <div key={item.label} className="space-y-1">
-            <div className="flex items-baseline justify-between gap-3 text-sm">
-              <span className="font-medium">{item.label}</span>
-              <span className="text-xs font-semibold tabular-nums shrink-0" style={{ color }}>
-                {values.join(" / ")} {d.unit}
-              </span>
-            </div>
-            <div className="flex gap-1" aria-hidden>
-              {Array.from({ length: max }, (_, k) => {
-                const n = k + 1;
-                const solid = n <= low;
-                const option = !solid && n <= top;
-                return (
-                  <span
-                    key={k}
-                    className="h-3 flex-1 rounded-sm border"
-                    style={{
-                      background: solid ? color : option ? `color-mix(in srgb, ${color} 35%, transparent)` : "transparent",
-                      borderColor: solid || option ? color : "hsl(var(--border))",
-                    }}
-                  />
-                );
-              })}
-            </div>
-          </div>
-        );
-      })}
-      {d.unit === "counts" && (
-        <p className="text-[11px] text-muted-foreground">
-          One count (حركة) is about the time to open or close a finger. Lighter boxes are the allowed longer lengths.
+    <div className="rounded-xl border-2 bg-background px-3 py-2 space-y-0.5 min-w-0" style={{ borderColor: color }} data-testid="flow-outcome">
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="text-sm font-semibold inline-flex items-center gap-1.5" style={{ color }}>
+          <Flag className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          {node.out}
+        </p>
+        {node.arabic && (
+          <span dir="rtl" lang="ar" className="font-quran text-base shrink-0" style={{ color }}>
+            {node.arabic}
+          </span>
+        )}
+      </div>
+      {node.detail && (
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          <Mixed text={node.detail} />
         </p>
       )}
     </div>
   );
 }
 
-function Areas({ d }: { d: Extract<Diagram, { type: "areas" }> }) {
+function Decision({ q, qa }: { q: string; qa?: string }) {
   return (
-    <div className="grid gap-2.5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" data-testid="diagram-areas">
-      {d.items.map((a, i) => (
-        <div key={a.name} className="rounded-xl border bg-background p-3 space-y-1">
-          <div className="flex items-baseline justify-between gap-2">
-            <p className="text-sm font-semibold text-primary">
-              {i + 1}. {a.name}
-            </p>
-            <span dir="rtl" lang="ar" className="font-quran text-lg text-primary">
-              {a.arabic}
-            </span>
-          </div>
-          <p dir="rtl" lang="ar" className="font-quran text-xl leading-relaxed text-right">
-            {a.letters}
-          </p>
-          <p className="text-xs text-muted-foreground">{a.note}</p>
-        </div>
-      ))}
+    <div className="flow-decision bg-amber-100 text-amber-950 px-7 py-2.5 text-sm font-medium text-center" data-testid="flow-decision">
+      <span className="block">
+        <Mixed text={q} />
+      </span>
+      {qa && (
+        <span dir="rtl" lang="ar" className="block font-quran text-xl leading-snug mt-0.5">
+          {qa}
+        </span>
+      )}
     </div>
   );
 }
 
-function Paths({ d }: { d: Extract<Diagram, { type: "paths" }> }) {
-  return (
-    <div className="space-y-2.5" data-testid="diagram-paths">
-      <p className="text-xs text-muted-foreground">
-        {d.title} · <span aria-hidden>■</span> stop, <span aria-hidden>→</span> join
-      </p>
-      {d.items.map((p) => (
-        <div
-          key={p.label}
-          className={cn(
-            "rounded-xl border p-3 space-y-2",
-            p.ok ? "border-emerald-600/35 bg-emerald-600/5" : "border-rose-600/40 bg-rose-600/5",
-          )}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-medium inline-flex items-center gap-1.5">
-              {p.ok ? (
-                <Check className="h-4 w-4 text-emerald-700" aria-label="Allowed" />
-              ) : (
-                <X className="h-4 w-4 text-rose-700" aria-label="Not allowed" />
-              )}
-              {p.label}
-            </p>
-            <span dir="rtl" lang="ar" className="font-quran text-base text-muted-foreground">
-              {p.arabic}
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            {p.steps.map((s, k) =>
-              s === "■" || s === "→" ? (
-                <span key={k} className={cn("font-bold", s === "■" ? "text-rose-700" : "text-emerald-700")}>
-                  {s}
-                </span>
-              ) : (
-                <span key={k} className="rounded-md bg-card border px-2 py-1">
-                  {s}
-                </span>
-              ),
-            )}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
+const YesTag = () => <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 shrink-0">Yes</span>;
+const NoTag = () => <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700">No</span>;
 
-function Signs({ d }: { d: Extract<Diagram, { type: "signs" }> }) {
+function FlowStep({ node, nested = false }: { node: FlowNode; nested?: boolean }): ReactNode {
+  if ("out" in node) return <Outcome node={node} />;
+  // Top-level questions put "Yes" to the right on wide screens; questions inside a
+  // "Yes" branch (and everything on phones) put it below, so nothing gets squeezed.
+  const side = !nested;
   return (
-    <div className="grid gap-2.5 grid-cols-2 sm:grid-cols-3" data-testid="diagram-signs">
-      {d.items.map((s) => (
-        <div key={s.sign} className="rounded-xl border bg-background p-3 flex items-center gap-3">
-          <span
-            dir="rtl"
-            lang="ar"
-            className="font-quran text-2xl h-11 min-w-11 px-1 grid place-items-center rounded-lg border-2"
-            style={{ color: toneColor(s.tone), borderColor: toneColor(s.tone) }}
-          >
-            {s.sign}
+    <div>
+      <div
+        className={cn(
+          "grid grid-cols-1 gap-x-2 gap-y-1.5",
+          side && "sm:grid-cols-[minmax(0,15rem)_auto_minmax(0,1fr)] sm:items-center",
+        )}
+      >
+        <Decision q={node.q} qa={node.qa} />
+        {side && (
+          <div className="hidden sm:flex items-center gap-1 text-emerald-700" aria-hidden>
+            <YesTag />
+            <ArrowRight className="h-4 w-4" />
+          </div>
+        )}
+        <div className={cn("flex items-start gap-1.5 pl-4 min-w-0", side && "sm:pl-0")}>
+          <span className={cn("flex items-center gap-1 text-emerald-700 pt-2", side && "sm:hidden")} aria-hidden>
+            <CornerDownRight className="h-4 w-4" />
+            <YesTag />
           </span>
-          <span className="text-sm font-medium">{s.label}</span>
+          <span className="sr-only">If yes:</span>
+          <div className="flex-1 min-w-0">
+            <FlowStep node={node.yes} nested />
+          </div>
         </div>
-      ))}
+      </div>
+      {/* No: continue down the spine */}
+      <div className={cn("flex flex-col items-center py-1", side && "sm:w-[15rem]")} aria-hidden>
+        <span className="h-3 w-0.5 bg-rose-300" />
+        <span className="flex items-center gap-1">
+          <NoTag />
+          <ArrowDown className="h-4 w-4 text-rose-600" />
+        </span>
+      </div>
+      <span className="sr-only">If no:</span>
+      <FlowStep node={node.no} nested={nested} />
+    </div>
+  );
+}
+
+function Flow({ d }: { d: Extract<Diagram, { type: "flow" }> }) {
+  return (
+    <div className="space-y-1" data-testid="diagram-flow">
+      <div className="sm:w-[15rem] flex flex-col items-center">
+        <div className="rounded-full bg-primary text-primary-foreground px-4 py-2 text-sm font-medium text-center inline-flex items-center gap-2 max-w-full">
+          <Play className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden />
+          <span>
+            <span className="block">
+              <Mixed text={d.start} />
+            </span>
+            {d.startArabic && (
+              <span dir="rtl" lang="ar" className="block font-quran text-xl leading-snug">
+                {d.startArabic}
+              </span>
+            )}
+          </span>
+        </div>
+        <span className="h-3 w-0.5 bg-primary/40" aria-hidden />
+        <ArrowDown className="h-4 w-4 text-primary/60 -mt-1" aria-hidden />
+      </div>
+      <FlowStep node={d.node} />
+      {d.notes && d.notes.length > 0 && (
+        <ul className="pt-2 space-y-1">
+          {d.notes.map((n, i) => (
+            <li key={i} className="text-xs text-muted-foreground leading-relaxed">
+              <Mixed text={n} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Mind map: the topic in the middle, coloured branches around it (left and
+// right on wide screens, stacked under it on phones), joined by curves.
+// ---------------------------------------------------------------------------
+
+function BranchCard({ b, innerRef }: { b: MindBranch; innerRef: (el: HTMLDivElement | null) => void }) {
+  const color = toneColor(b.tone);
+  return (
+    <div ref={innerRef} className="relative z-[1] rounded-xl border-2 bg-background p-3 space-y-1.5" style={{ borderColor: color }} data-testid="mindmap-branch">
+      <div className="flex items-baseline justify-between gap-2">
+        <p className="text-sm font-semibold" style={{ color }}>
+          {b.label}
+        </p>
+        {b.arabic && (
+          <span dir="rtl" lang="ar" className="font-quran text-base shrink-0" style={{ color }}>
+            {b.arabic}
+          </span>
+        )}
+      </div>
+      <ul className="space-y-1">
+        {b.leaves.map((l, i) => (
+          <li key={i} className="flex items-baseline gap-2 text-xs leading-relaxed">
+            <span className="h-1.5 w-1.5 rounded-full shrink-0 -translate-y-0.5" style={{ background: color }} aria-hidden />
+            <span className="flex-1 min-w-0">
+              <Mixed text={l.t} />
+            </span>
+            {l.a && (
+              <span dir="rtl" lang="ar" className="font-quran text-lg leading-tight text-foreground shrink-0">
+                {l.a}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function MindMap({ d }: { d: Extract<Diagram, { type: "mindmap" }> }) {
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const centerRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const [wide, setWide] = useState(false);
+  const [paths, setPaths] = useState<Array<{ d: string; color: string }>>([]);
+
+  const half = Math.ceil(d.branches.length / 2);
+  const right = d.branches.slice(0, half).map((b, i) => ({ b, i }));
+  const left = d.branches.slice(half).map((b, i) => ({ b, i: i + half }));
+
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const measure = () => {
+      const isWide = box.clientWidth >= 640;
+      if (isWide !== wide) {
+        setWide(isWide); // re-render with the other layout, then measure again
+        return;
+      }
+      const c = centerRef.current;
+      if (!c) return;
+      const B = box.getBoundingClientRect();
+      const C = c.getBoundingClientRect();
+      const next: Array<{ d: string; color: string }> = [];
+      d.branches.forEach((b, i) => {
+        const el = cardRefs.current[i];
+        if (!el) return;
+        const R = el.getBoundingClientRect();
+        const ey = R.top + R.height / 2 - B.top;
+        if (isWide) {
+          const onRight = R.left > C.right - 1;
+          const sx = (onRight ? C.right : C.left) - B.left;
+          const sy = C.top + C.height / 2 - B.top;
+          const ex = (onRight ? R.left : R.right) - B.left;
+          const k = (ex - sx) * 0.5;
+          next.push({ d: `M ${sx} ${sy} C ${sx + k} ${sy}, ${ex - k} ${ey}, ${ex} ${ey}`, color: toneColor(b.tone) });
+        } else {
+          const sx = 14;
+          const sy = C.bottom - B.top;
+          const ex = R.left - B.left;
+          next.push({ d: `M ${sx} ${sy} L ${sx} ${ey - 10} Q ${sx} ${ey} ${sx + 10} ${ey} L ${ex} ${ey}`, color: toneColor(b.tone) });
+        }
+      });
+      setPaths(next);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [d, wide]);
+
+  const center = (
+    <div ref={centerRef} className="relative z-[1] rounded-2xl bg-primary text-primary-foreground px-4 py-3 text-center shadow-sm" data-testid="mindmap-center">
+      <p className="font-serif text-lg leading-tight">{d.center}</p>
+      {d.centerArabic && (
+        <p dir="rtl" lang="ar" className="font-quran text-xl text-accent leading-snug">
+          {d.centerArabic}
+        </p>
+      )}
+    </div>
+  );
+  const card = (b: MindBranch, i: number) => <BranchCard key={i} b={b} innerRef={(el) => (cardRefs.current[i] = el)} />;
+
+  return (
+    <div ref={boxRef} className="relative" data-testid="diagram-mindmap">
+      <svg className="absolute inset-0 h-full w-full pointer-events-none overflow-visible" aria-hidden>
+        {paths.map((p, i) => (
+          <path key={i} d={p.d} fill="none" stroke={p.color} strokeWidth={2.5} strokeLinecap="round" opacity={0.75} />
+        ))}
+      </svg>
+      {wide ? (
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(8rem,11rem)_minmax(0,1fr)] gap-x-10 items-center">
+          <div className="space-y-3">{left.map(({ b, i }) => card(b, i))}</div>
+          {center}
+          <div className="space-y-3">{right.map(({ b, i }) => card(b, i))}</div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <div className="w-fit max-w-full">{center}</div>
+          <div className="space-y-3 pl-8">{d.branches.map((b, i) => card(b, i))}</div>
+        </div>
+      )}
     </div>
   );
 }
 
 export function LessonDiagram({ diagram }: { diagram: Diagram }) {
-  switch (diagram.type) {
-    case "tree":
-      return <Tree d={diagram} />;
-    case "table":
-      return <Table d={diagram} />;
-    case "bars":
-      return <Bars d={diagram} />;
-    case "areas":
-      return <Areas d={diagram} />;
-    case "paths":
-      return <Paths d={diagram} />;
-    case "signs":
-      return <Signs d={diagram} />;
-  }
+  return diagram.type === "flow" ? <Flow d={diagram} /> : <MindMap d={diagram} />;
 }
