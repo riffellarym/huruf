@@ -5,6 +5,7 @@ import {
   Sparkles,
   Languages,
   FileText,
+  Moon,
   Menu,
   X,
   FlaskConical,
@@ -52,6 +53,13 @@ const NAV_ITEMS: NavItem[] = [
     icon: FileText,
     badge: "Exp",
     match: (loc) => loc === "/page",
+  },
+  {
+    href: "/khatm",
+    label: "Ramadan Plan",
+    description: "60 hizb · 604-page khatm",
+    icon: Moon,
+    match: (loc) => loc === "/khatm",
   },
 ];
 

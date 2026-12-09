@@ -10,6 +10,7 @@ import LettersPage from '@/pages/letters';
 import PageMode from '@/pages/page-mode';
 import DrillsPage from '@/pages/drills';
 import DrillPage from '@/pages/drill';
+import KhatmPage from '@/pages/khatm';
 import {
   Route,
   Switch,
@@ -31,6 +32,7 @@ function Router() {
           <Route path="/drills/:id" component={DrillPage} />
           <Route path="/letters" component={LettersPage} />
           <Route path="/page" component={PageMode} />
+          <Route path="/khatm" component={KhatmPage} />
           <Route component={NotFound} />
         </Switch>
       </RoutedErrorBoundary>
