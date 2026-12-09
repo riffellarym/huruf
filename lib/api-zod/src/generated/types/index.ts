@@ -18,6 +18,7 @@ export * from './recitationMistake';
 export * from './recitationMistakeType';
 export * from './reciter';
 export * from './recitersResponse';
+export * from './tajweedPart';
 export * from './verseDetail';
 export * from './verseRecitation';
 export * from './verseWord';

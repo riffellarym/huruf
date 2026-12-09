@@ -5,6 +5,7 @@
  * HURUF Quran recitation practice API
  * OpenAPI spec version: 0.1.0
  */
+import type { TajweedPart } from './tajweedPart';
 
 export interface VerseWord {
   id: number;
@@ -17,4 +18,6 @@ export interface VerseWord {
   translation: string | null;
   /** @nullable */
   transliteration: string | null;
+  /** Tajweed colour parts from Quran Foundation's text_uthmani_tajweed; present only when they spell the word exactly. */
+  tajweed?: TajweedPart[];
 }

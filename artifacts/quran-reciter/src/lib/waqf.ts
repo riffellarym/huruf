@@ -91,6 +91,7 @@ export interface PageWordItem {
   charType: string;
   textUthmani: string;
   lineNumber: number;
+  tajweed?: Array<{ text: string; rule: string | null }>;
 }
 
 export interface PageDetail {

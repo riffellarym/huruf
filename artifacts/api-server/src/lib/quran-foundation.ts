@@ -576,20 +576,26 @@ function isTargetTajweedClass(rule: DrillRule, cls: string | null): boolean {
   return false;
 }
 
+export interface TajweedPart {
+  text: string;
+  /** Quran Foundation tajweed class (e.g. "madda_necessary", "qalaqah"), or null for plain text. */
+  rule: string | null;
+}
+
 /**
  * Parse Quran Foundation's `text_uthmani_tajweed` HTML string into per-word
- * segments strictly preserving the API's `<tajweed class=...>` tags without
+ * parts, strictly preserving the API's `<tajweed class=...>` tags without
  * inferring any rules ourselves.
  */
-function parseTajweedWords(html: string, rule: DrillRule): TajweedSegment[][] {
+export function parseTajweedSegments(html: string): TajweedPart[][] {
   // Remove end-of-ayah <span class=end>...</span> markers before splitting into spoken words
   const cleaned = html.replace(/<span\s+class=["']?end["']?[^>]*>[\s\S]*?<\/span>/gi, "").trim();
 
-  const words: TajweedSegment[][] = [[]];
+  const words: TajweedPart[][] = [[]];
   const tokenRegex = /<tajweed\s+class=["']?([a-zA-Z0-9_-]+)["']?[^>]*>([\s\S]*?)<\/tajweed>|([^<]+)/gi;
   let match: RegExpExecArray | null;
 
-  const pushText = (text: string, tajweedClass: string | null) => {
+  const pushText = (text: string, rule: string | null) => {
     const parts = text.split(/(\s+)/);
     for (const part of parts) {
       if (!part) continue;
@@ -598,11 +604,7 @@ function parseTajweedWords(html: string, rule: DrillRule): TajweedSegment[][] {
           words.push([]);
         }
       } else {
-        words[words.length - 1].push({
-          text: part,
-          tajweedClass,
-          isTarget: isTargetTajweedClass(rule, tajweedClass),
-        });
+        words[words.length - 1].push({ text: part, rule });
       }
     }
   };
@@ -616,6 +618,104 @@ function parseTajweedWords(html: string, rule: DrillRule): TajweedSegment[][] {
   }
 
   return words.filter((w) => w.length > 0);
+}
+
+function parseTajweedWords(html: string, rule: DrillRule): TajweedSegment[][] {
+  return parseTajweedSegments(html).map((word) =>
+    word.map((p) => ({
+      text: p.text,
+      tajweedClass: p.rule,
+      isTarget: isTargetTajweedClass(rule, p.rule),
+    })),
+  );
+}
+
+const IS_LETTER = /\p{L}/u;
+
+/**
+ * Copy tajweed colours from Quran Foundation's tajweed text onto the word's
+ * own text. The two texts sometimes encode the same marks differently
+ * (e.g. tanween before iqlab, the small iqlab meem, tatweel), so letters are
+ * aligned (longest common subsequence) rather than compared exactly. The
+ * displayed letters always come from the word text; only colours move.
+ * Returns null when the two texts don't line up closely enough to be safe.
+ */
+export function alignTajweedToWord(wordText: string, parts: TajweedPart[]): TajweedPart[] | null {
+  const w = [...wordText];
+  const t: Array<{ ch: string; rule: string | null }> = [];
+  for (const p of parts) for (const ch of p.text) t.push({ ch, rule: p.rule });
+  if (w.length === 0 || t.length === 0 || !t.some((c) => c.rule)) return null;
+
+  // LCS table
+  const n = w.length;
+  const m = t.length;
+  const dp: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let a = n - 1; a >= 0; a--) {
+    for (let b = m - 1; b >= 0; b--) {
+      dp[a][b] = w[a] === t[b].ch ? dp[a + 1][b + 1] + 1 : Math.max(dp[a + 1][b], dp[a][b + 1]);
+    }
+  }
+  const pairs: Array<[number, number]> = [];
+  for (let a = 0, b = 0; a < n && b < m; ) {
+    if (w[a] === t[b].ch) {
+      pairs.push([a, b]);
+      a++;
+      b++;
+    } else if (dp[a + 1][b] >= dp[a][b + 1]) a++;
+    else b++;
+  }
+
+  // Safety: at most one unmatched letter on either side (marks may differ freely).
+  const matchedW = new Set(pairs.map(([a]) => a));
+  const matchedT = new Set(pairs.map(([, b]) => b));
+  const unmatchedLetters = (chars: string[], matched: Set<number>) =>
+    chars.filter((c, k) => !matched.has(k) && c !== "\u0640" && IS_LETTER.test(c)).length;
+  if (unmatchedLetters(w, matchedW) > 1 || unmatchedLetters(t.map((c) => c.ch), matchedT) > 1) {
+    return null;
+  }
+
+  // Assign a rule to every character of the word text.
+  const rules: Array<string | null> = new Array(n).fill(null);
+  const anchors: Array<[number, number]> = [[-1, -1], ...pairs, [n, m]];
+  for (let k = 0; k < anchors.length - 1; k++) {
+    const [a0, b0] = anchors[k];
+    const [a1, b1] = anchors[k + 1];
+    if (a1 < n) rules[a1] = t[b1].rule;
+    const gapW = a1 - a0 - 1;
+    const gapT = b1 - b0 - 1;
+    for (let g = 0; g < gapW; g++) {
+      const idx = a0 + 1 + g;
+      if (gapT > 0) rules[idx] = t[b0 + 1 + Math.min(g, gapT - 1)].rule;
+      else rules[idx] = idx > 0 ? rules[idx - 1] : null;
+    }
+  }
+
+  const out: TajweedPart[] = [];
+  w.forEach((ch, k) => {
+    const last = out[out.length - 1];
+    if (last && last.rule === rules[k]) last.text += ch;
+    else out.push({ text: ch, rule: rules[k] });
+  });
+  return out.some((p) => p.rule) ? out : null;
+}
+
+/**
+ * Pair each spoken word (char_type "word", in order) with its tajweed parts,
+ * re-spelled in the word's own letters (see alignTajweedToWord).
+ */
+export function tajweedPartsForWords(
+  html: string | undefined,
+  words: Array<{ charType: string; textUthmani: string }>,
+): Array<TajweedPart[] | null> {
+  if (!html) return words.map(() => null);
+  const parsed = parseTajweedSegments(html);
+  let spokenIdx = 0;
+  return words.map((w) => {
+    if (w.charType !== "word") return null;
+    const parts = parsed[spokenIdx];
+    spokenIdx += 1;
+    return parts ? alignTajweedToWord(w.textUthmani, parts) : null;
+  });
 }
 
 export interface HizbBoundary {
@@ -823,6 +923,7 @@ export interface PageWordItem {
   charType: string;
   textUthmani: string;
   lineNumber: number;
+  tajweed?: TajweedPart[];
 }
 
 export interface PageVerseItem {
@@ -852,7 +953,7 @@ export async function getPageVerses(pageNumber: number): Promise<PageDetail> {
     mushaf: "1",
     words: "true",
     word_fields: "text_uthmani,line_number,location,position,char_type_name",
-    fields: "text_uthmani",
+    fields: "text_uthmani,text_uthmani_tajweed",
     per_page: "50",
   });
 
@@ -882,10 +983,15 @@ export async function getPageVerses(pageNumber: number): Promise<PageDetail> {
         textUthmani: w.text_uthmani ?? w.text ?? "",
         lineNumber: typeof w.line_number === "number" ? w.line_number : 1,
       };
+      return item;
+    });
+    const pageTajweed = tajweedPartsForWords(v.text_uthmani_tajweed, words);
+    words.forEach((item, i) => {
+      const parts = pageTajweed[i];
+      if (parts) item.tajweed = parts;
       const existing = lineMap.get(item.lineNumber);
       if (existing) existing.push(item);
       else lineMap.set(item.lineNumber, [item]);
-      return item;
     });
 
     return {
@@ -938,7 +1044,7 @@ export async function getVerseDetail(verseKey: string, requestedReciterId?: numb
   const verseQuery = new URLSearchParams({
     language: "en",
     words: "true",
-    fields: "text_uthmani",
+    fields: "text_uthmani,text_uthmani_tajweed",
     word_fields: "text_uthmani,audio_url,location,position",
   });
   if (translationParamIds.length > 0) {
@@ -955,7 +1061,7 @@ export async function getVerseDetail(verseKey: string, requestedReciterId?: numb
     throw new QuranApiError(`Ayah ${verseKey} not found.`, 404, "NOT_FOUND");
   }
 
-  const words = (verse.words ?? []).map((w) => ({
+  const baseWords = (verse.words ?? []).map((w) => ({
     id: w.id,
     position: w.position,
     charType: w.char_type_name ?? "word",
@@ -964,6 +1070,11 @@ export async function getVerseDetail(verseKey: string, requestedReciterId?: numb
     translation: w.translation?.text ? stripHtml(w.translation.text) : null,
     transliteration: w.transliteration?.text ? stripHtml(w.transliteration.text) : null,
   }));
+  const verseTajweed = tajweedPartsForWords(verse.text_uthmani_tajweed, baseWords);
+  const words = baseWords.map((w, i) => {
+    const parts = verseTajweed[i];
+    return parts ? { ...w, tajweed: parts } : w;
+  });
 
   const rawTranslations = verse.translations ?? [];
   const engEntry =

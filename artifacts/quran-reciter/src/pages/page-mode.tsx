@@ -29,6 +29,8 @@ import {
 } from "@/lib/waqf";
 import { analyseFullPage, type PageAnalysisResult } from "@/lib/page-analysis";
 import { cn } from "@/lib/utils";
+import { TajweedLegend, TajweedText } from "@/components/tajweed-text";
+import { categoriesIn } from "@/lib/tajweed";
 
 const CONSENT_STORAGE_KEY = "huruf_mic_agreed_v2";
 const PAGE_MAX_DURATION_MS = 180_000; // 3 minutes
@@ -502,7 +504,7 @@ export default function PageMode() {
                                 : "",
                           )}
                         >
-                          <span>{w.textUthmani}</span>
+                          <TajweedText parts={w.tajweed} text={w.textUthmani} />
                           {stop && markerBg && (
                             <span
                               dir="ltr"
@@ -523,6 +525,12 @@ export default function PageMode() {
                 ))}
               </div>
             ) : null}
+            {page && (
+              <TajweedLegend
+                present={categoriesIn(page.lines.flatMap((l) => l.words))}
+                className="mt-4 text-primary-foreground/85"
+              />
+            )}
           </div>
         </section>
 

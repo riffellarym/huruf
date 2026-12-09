@@ -16,6 +16,8 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 import { ReciteSection } from "@/components/recite-section";
 import { HowToFixPanel } from "@/components/how-to-fix-panel";
 import { TrackBanner } from "@/components/track-banner";
+import { TajweedLegend, TajweedText } from "@/components/tajweed-text";
+import { categoriesIn } from "@/lib/tajweed";
 import {
   filterForLevel,
   isPass,
@@ -509,7 +511,7 @@ export default function Practice() {
                                 : "hover:bg-primary-foreground/8",
                         )}
                       >
-                        <span className="leading-[1.85]">{w.textUthmani}</span>
+                        <TajweedText className="leading-[1.85]" parts={w.tajweed} text={w.textUthmani} enabled={!isActive} />
                         {statusLabel && (
                           <span
                             dir="ltr"
@@ -531,6 +533,7 @@ export default function Practice() {
                     );
                   })}
                 </div>
+                <TajweedLegend present={categoriesIn(verse.words)} className="mt-4 text-primary-foreground/85" />
 
                 <div className="mt-4 min-h-[64px] rounded-2xl bg-primary-foreground/[0.06] px-4 py-3 transition-all space-y-3" data-testid="panel-word-detail">
                   {tappedWord ? (
