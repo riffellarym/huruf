@@ -144,12 +144,20 @@ def evaluate(surah: float, api_key: str, engine: str = "hisn") -> str:
     device = "cpu"
     overrides: dict[int, tuple] = {}
     if engine == "muaalem" and clips:
-        import muaalem_backend
+        import traceback
 
-        t0 = time.perf_counter()
-        raws, device = _muaalem_raw([c[2] for c in clips])
-        infer_ms = (time.perf_counter() - t0) * 1000
-        overrides = {a: muaalem_backend.decode(len(audio), *raw) for (a, _t, audio), raw in zip(clips, raws)}
+        try:
+            import muaalem_backend
+
+            t0 = time.perf_counter()
+            raws, device = _muaalem_raw([c[2] for c in clips])
+            infer_ms = (time.perf_counter() - t0) * 1000
+            overrides = {a: muaalem_backend.decode(len(audio), *raw) for (a, _t, audio), raw in zip(clips, raws)}
+        except Exception as exc:  # report the real cause instead of a hidden Gradio error
+            logger.exception("Muaalem failed")
+            tb = traceback.format_exc().strip().splitlines()
+            errors.append({"verse": str(s), "error": f"muaalem: {type(exc).__name__}: {exc} | {' / '.join(tb[-4:])}"[:600]})
+            clips = []
 
     for a, text, audio in clips:
         try:
@@ -175,6 +183,9 @@ def evaluate(surah: float, api_key: str, engine: str = "hisn") -> str:
                     "type": m["type"],
                     "rule": m.get("rule", m["type"]),
                     "confidence": m.get("confidence", 1.0),
+                    "remark": str(m.get("remark", ""))[:160],
+                    "expected": m.get("expectedLetter"),
+                    "heard": m.get("heardLetter"),
                 })
     return json.dumps(
         {
@@ -220,4 +231,4 @@ with gr.Blocks(title="HURUF analysis") as demo:
             evaluate, inputs=[eval_surah, api_key, eval_engine], outputs=output, api_name="evaluate"
         )
 
-demo.queue(default_concurrency_limit=2).launch()
+demo.queue(default_concurrency_limit=2).launch(show_error=True)

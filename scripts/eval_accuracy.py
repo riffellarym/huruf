@@ -103,6 +103,13 @@ def engine_section(engine: str, st: dict) -> list[str]:
     for (v, w), ts in sorted(per_word.items(), key=lambda kv: -len(kv[1]))[:15]:
         lines.append(f"| {v} | {w} | {', '.join(sorted(set(ts)))} |")
 
+    sifa = [m for m in st["now"] if group(m["type"]) == "tafkhim"]
+    if sifa:
+        lines += ["", "### Tafkhim / tarqiq remarks, most common (current thresholds)", "",
+                  "| Remark | Count |", "| --- | --- |"]
+        for remark, n in Counter(m.get("remark", "") for m in sifa).most_common(15):
+            lines.append(f"| {remark or '(no text)'} | {n} |")
+
     if st["errors"]:
         lines += ["", "### Failed", ""] + [f"- {e['verse']}: {e['error']}" for e in st["errors"][:20]]
     return lines + [""]
