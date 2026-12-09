@@ -1,3 +1,4 @@
+import { logAnalysis } from "@/lib/mistake-log";
 import type { AnalyzeRecitationResult, WordAnalysis } from "@workspace/api-client-react";
 import { encodeWav16kMono } from "@/lib/wav-recorder";
 import {
@@ -262,6 +263,7 @@ export async function analyseFullPage(params: {
         failedSegments += 1;
       } else {
         const data = (await res.json()) as AnalyzeRecitationResult;
+        logAnalysis(data, "page");
         // Merge per-word analysis back onto the page's word IDs
         for (let k = 0; k < segWords.length && k < data.words.length; k++) {
           wordResultsById[segWords[k].id] = data.words[k];

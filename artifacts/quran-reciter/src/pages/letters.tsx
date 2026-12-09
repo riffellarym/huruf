@@ -15,9 +15,15 @@ const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 export default function LettersPage() {
-  const [selected, setSelected] = useState<ArabicLetterInfo>(
-    ARABIC_LETTERS.find((l) => l.letter === "ح") ?? ARABIC_LETTERS[0],
-  );
+  // ?letter=ح opens that letter (links from "My weak spots")
+  const [selected, setSelected] = useState<ArabicLetterInfo>(() => {
+    const wanted = new URLSearchParams(window.location.search).get("letter");
+    return (
+      ARABIC_LETTERS.find((l) => l.letter === wanted) ??
+      ARABIC_LETTERS.find((l) => l.letter === "ح") ??
+      ARABIC_LETTERS[0]
+    );
+  });
   const [compareLetter, setCompareLetter] = useState<string | null>(null);
 
   const makhraj = getMakhrajById(selected.makhrajId) ?? MAKHARIJ[0];

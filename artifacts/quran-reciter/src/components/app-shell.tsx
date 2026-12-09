@@ -9,6 +9,7 @@ import {
   Menu,
   X,
   Award,
+  Target,
   FlaskConical,
   GraduationCap,
 } from "lucide-react";
@@ -69,6 +70,13 @@ const NAV_ITEMS: NavItem[] = [
     description: "Level 1 clear mistakes, level 2 tajweed",
     icon: Award,
     match: (loc) => loc === "/track",
+  },
+  {
+    href: "/insights",
+    label: "My weak spots",
+    description: "Your error patterns and exercises",
+    icon: Target,
+    match: (loc) => loc === "/insights",
   },
   {
     href: "/reviews",
