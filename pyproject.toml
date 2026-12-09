@@ -1,0 +1,24 @@
+[project]
+name = "repl-nix-workspace"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "riffellarym", email = "rif.fellarym@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.166.0",
+    "faster-whisper>=1.2.1",
+    "levenshtein>=0.27.6",
+    "numpy>=2.5.5",
+    "onnxruntime>=1.32.0",
+    "quran-transcript>=0.7.2",
+    "uvicorn>=0.56.0",
+]
+
+[project.scripts]
+repl-nix-workspace = "repl_nix_workspace:main"
+
+[build-system]
+requires = ["uv_build>=0.13.4,<0.14.0"]
+build-backend = "uv_build"

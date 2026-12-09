@@ -53,3 +53,9 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Python & model weights (downloaded on demand if absent)
+.pythonlibs/
+__pycache__/
+*.pyc
+analysis/onnx/
