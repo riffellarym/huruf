@@ -1,0 +1,157 @@
+[
+  {
+    "id": 1,
+    "region": "Al-Jawf (Oral & Throat Cavity)",
+    "name_ar": "الجوف",
+    "name_en": "Al-Jawf (oral and throat cavity)",
+    "letters": ["ا", "و", "ي"],
+    "note": "Madd (elongated vowel) letters only",
+    "tip_en": "Air flows smoothly out through the open throat and mouth with nothing blocking it.",
+    "confused_with": []
+  },
+  {
+    "id": 2,
+    "region": "Al-Halq (Throat)",
+    "name_ar": "أقصى الحلق",
+    "name_en": "Deepest throat",
+    "letters": ["ء", "ه"],
+    "tip_en": "Produced from the lowest part of the throat, near the chest. Keep the throat open and relaxed.",
+    "confused_with": ["ع", "ح", "خ"]
+  },
+  {
+    "id": 3,
+    "region": "Al-Halq (Throat)",
+    "name_ar": "وسط الحلق",
+    "name_en": "Middle of throat",
+    "letters": ["ع", "ح"],
+    "tip_en": "Gently squeeze the middle of the throat. For ح let smooth, clear breath pass; for ع add voice.",
+    "confused_with": ["ء", "ه"]
+  },
+  {
+    "id": 4,
+    "region": "Al-Halq (Throat)",
+    "name_ar": "أدنى الحلق",
+    "name_en": "Top of throat",
+    "letters": ["غ", "خ"],
+    "tip_en": "Closest part of the throat to the mouth, near the uvula. Keep it gentle without harsh scraping.",
+    "confused_with": ["ه", "ر"]
+  },
+  {
+    "id": 5,
+    "region": "Al-Lisan (Tongue)",
+    "name_ar": "أقصى اللسان مع الحنك اللحمي",
+    "name_en": "Back of tongue + soft palate",
+    "letters": ["ق"],
+    "tip_en": "Furthest back of the tongue letters: raise the very back of the tongue up to the soft palate.",
+    "confused_with": ["ك"]
+  },
+  {
+    "id": 6,
+    "region": "Al-Lisan (Tongue)",
+    "name_ar": "أقصى اللسان مع الحنك العظمي",
+    "name_en": "Back of tongue, a little forward",
+    "letters": ["ك"],
+    "tip_en": "Just in front of ق, where the back of the tongue meets the boundary of the hard and soft palate.",
+    "confused_with": ["ق"]
+  },
+  {
+    "id": 7,
+    "region": "Al-Lisan (Tongue)",
+    "name_ar": "وسط اللسان",
+    "name_en": "Middle of tongue + hard palate",
+    "letters": ["ج", "ش", "ي"],
+    "tip_en": "Raise the middle of the tongue up toward the hard roof of the mouth.",
+    "confused_with": []
+  },
+  {
+    "id": 8,
+    "region": "Al-Lisan (Tongue)",
+    "name_ar": "حافة اللسان مع الأضراس العليا",
+    "name_en": "Side of tongue + upper molars",
+    "letters": ["ض"],
+    "tip_en": "Press one or both sides of the tongue firmly against the inner edge of the upper back molars.",
+    "confused_with": ["د"]
+  },
+  {
+    "id": 9,
+    "region": "Al-Lisan (Tongue)",
+    "name_ar": "أدنى حافة اللسان مع اللثة",
+    "name_en": "Front sides of tongue + gums",
+    "letters": ["ل"],
+    "tip_en": "Bring the front edge of the tongue up to the upper gum ridge behind the front teeth.",
+    "confused_with": []
+  },
+  {
+    "id": 10,
+    "region": "Al-Lisan (Tongue)",
+    "name_ar": "طرف اللسان تحت مخرج اللام",
+    "name_en": "Tip of tongue, below ل",
+    "letters": ["ن"],
+    "tip_en": "Touch the tip of the tongue to the upper gum ridge just slightly under the ل point, with gentle nasal resonance.",
+    "confused_with": []
+  },
+  {
+    "id": 11,
+    "region": "Al-Lisan (Tongue)",
+    "name_ar": "طرف اللسان مع ظهره",
+    "name_en": "Tip, slightly toward its back",
+    "letters": ["ر"],
+    "tip_en": "Tap the tip of the tongue and a little of its upper surface lightly against the gum ridge—do not over-roll.",
+    "confused_with": ["غ"]
+  },
+  {
+    "id": 12,
+    "region": "Al-Lisan (Tongue)",
+    "name_ar": "طرف اللسان وأصول الثنايا العليا",
+    "name_en": "Tip + roots of upper front teeth",
+    "letters": ["ط", "د", "ت"],
+    "tip_en": "Tap the tongue tip right where the upper front teeth meet the gums. Keep ط heavy by lifting the back of the tongue.",
+    "confused_with": ["ض", "ت", "ط"]
+  },
+  {
+    "id": 13,
+    "region": "Al-Lisan (Tongue)",
+    "name_ar": "طرف اللسان مع الثنايا السفلى",
+    "name_en": "Tip near lower front teeth",
+    "letters": ["ص", "ز", "س"],
+    "tip_en": "Whistling letters: place the tip of the tongue near the inner lower front teeth and keep a small gap for air. Lift the back of the tongue for ص.",
+    "confused_with": ["س", "ص", "ث", "ذ"]
+  },
+  {
+    "id": 14,
+    "region": "Al-Lisan (Tongue)",
+    "name_ar": "طرف اللسان وأطراف الثنايا العليا",
+    "name_en": "Tip + edges of upper front teeth",
+    "letters": ["ظ", "ذ", "ث"],
+    "tip_en": "Place the tip of the tongue lightly out between the upper and lower front teeth. Lift the back of the tongue for ظ.",
+    "confused_with": ["ذ", "ظ", "س", "ز"]
+  },
+  {
+    "id": 15,
+    "region": "Ash-Shafatan (Lips)",
+    "name_ar": "بطن الشفة السفلى مع أطراف الثنايا العليا",
+    "name_en": "Inner lower lip + upper front teeth",
+    "letters": ["ف"],
+    "tip_en": "Rest the edges of the upper front teeth lightly on the inside of the lower lip and let air flow through.",
+    "confused_with": []
+  },
+  {
+    "id": 16,
+    "region": "Ash-Shafatan (Lips)",
+    "name_ar": "الشفتان",
+    "name_en": "Both lips",
+    "letters": ["ب", "م", "و"],
+    "tip_en": "Close both lips together for ب and م; round the lips forward without closing them for و.",
+    "confused_with": []
+  },
+  {
+    "id": 17,
+    "region": "Al-Khayshum (Nasal Passage)",
+    "name_ar": "الخيشوم",
+    "name_en": "Nasal passage",
+    "letters": ["ن", "م"],
+    "note": "Ghunnah (nasal hum) of ن and م",
+    "tip_en": "Let the warm nasal hum resonate through the nose for 2 counts during ghunnah on ن and م.",
+    "confused_with": []
+  }
+]
