@@ -390,6 +390,7 @@ interface QfWord {
   char_type_name?: string;
   text_uthmani?: string;
   text?: string;
+  line_number?: number;
   audio_url?: string | null;
   translation?: { text?: string | null } | null;
   transliteration?: { text?: string | null } | null;
@@ -402,6 +403,100 @@ interface QfVerse {
   text_uthmani?: string;
   words?: QfWord[];
   translations?: Array<{ resource_id: number; text: string }>;
+}
+
+export interface PageWordItem {
+  id: number;
+  verseKey: string;
+  verseNumber: number;
+  position: number;
+  charType: string;
+  textUthmani: string;
+  lineNumber: number;
+}
+
+export interface PageVerseItem {
+  verseKey: string;
+  chapterId: number;
+  verseNumber: number;
+  textUthmani: string;
+  words: PageWordItem[];
+}
+
+export interface PageDetail {
+  pageNumber: number;
+  mushafId: number;
+  verses: PageVerseItem[];
+  lines: Array<{
+    lineNumber: number;
+    words: PageWordItem[];
+  }>;
+}
+
+export async function getPageVerses(pageNumber: number): Promise<PageDetail> {
+  if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > 604) {
+    throw new QuranApiError("Page number must be between 1 and 604.", 400, "INVALID_PAGE");
+  }
+
+  const query = new URLSearchParams({
+    mushaf: "1",
+    words: "true",
+    word_fields: "text_uthmani,line_number,location,position,char_type_name",
+    fields: "text_uthmani",
+    per_page: "50",
+  });
+
+  const data = await qfGet<{ verses?: QfVerse[] }>(
+    `/verses/by_page/${pageNumber}?${query.toString()}`,
+  );
+
+  const rawVerses = data.verses ?? [];
+  if (rawVerses.length === 0) {
+    throw new QuranApiError(
+      `Mushaf page ${pageNumber} is not available in the connected pre-live dataset.`,
+      404,
+      "NOT_FOUND",
+    );
+  }
+
+  const lineMap = new Map<number, PageWordItem[]>();
+  const verses: PageVerseItem[] = rawVerses.map((v) => {
+    const chapterId = Number(v.verse_key.split(":")[0]);
+    const words: PageWordItem[] = (v.words ?? []).map((w) => {
+      const item: PageWordItem = {
+        id: w.id,
+        verseKey: v.verse_key,
+        verseNumber: v.verse_number,
+        position: w.position,
+        charType: w.char_type_name ?? "word",
+        textUthmani: w.text_uthmani ?? w.text ?? "",
+        lineNumber: typeof w.line_number === "number" ? w.line_number : 1,
+      };
+      const existing = lineMap.get(item.lineNumber);
+      if (existing) existing.push(item);
+      else lineMap.set(item.lineNumber, [item]);
+      return item;
+    });
+
+    return {
+      verseKey: v.verse_key,
+      chapterId,
+      verseNumber: v.verse_number,
+      textUthmani: v.text_uthmani ?? words.map((w) => w.textUthmani).join(" "),
+      words,
+    };
+  });
+
+  const lines = Array.from(lineMap.entries())
+    .sort((a, b) => a[0] - b[0])
+    .map(([lineNumber, words]) => ({ lineNumber, words }));
+
+  return {
+    pageNumber,
+    mushafId: 1,
+    verses,
+    lines,
+  };
 }
 
 export async function getVerseDetail(verseKey: string, requestedReciterId?: number) {

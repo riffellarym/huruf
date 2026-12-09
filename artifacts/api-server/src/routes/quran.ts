@@ -11,6 +11,7 @@ import {
   getOrderedChapters,
   getReciters,
   getVerseDetail,
+  getPageVerses,
   QuranApiError,
 } from "../lib/quran-foundation";
 import { analyzeRecitationViaPython } from "../lib/analysis-service";
@@ -76,6 +77,30 @@ router.get("/verses/by-key", async (req, res): Promise<void> => {
     }
     req.log.error({ verseKey, err }, "Unexpected error fetching verse detail");
     res.status(502).json({ error: "Failed to load ayah from Quran Foundation.", code: "UPSTREAM_ERROR" });
+  }
+});
+
+router.get("/verses/by-page/:page", async (req, res): Promise<void> => {
+  const pageNumber = Number(req.params.page);
+  if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > 604) {
+    res.status(400).json({
+      error: "Page number must be an integer between 1 and 604.",
+      code: "INVALID_PAGE",
+    });
+    return;
+  }
+
+  try {
+    const detail = await getPageVerses(pageNumber);
+    res.json(detail);
+  } catch (err) {
+    if (err instanceof QuranApiError) {
+      req.log.warn({ pageNumber, code: err.code, status: err.statusCode }, err.message);
+      res.status(err.statusCode).json({ error: err.message, code: err.code ?? null });
+      return;
+    }
+    req.log.error({ pageNumber, err }, "Unexpected error fetching page verses");
+    res.status(502).json({ error: "Failed to load Mushaf page from Quran Foundation.", code: "UPSTREAM_ERROR" });
   }
 });
 
