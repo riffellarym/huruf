@@ -1,5 +1,5 @@
 import { Link, useRoute } from "wouter";
-import { ArrowLeft, ArrowRight, BookMarked, ChevronRight, Info, Mic } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookMarked, ChevronRight, Info, Mic, ScanFace } from "lucide-react";
 import { useListChapters } from "@workspace/api-client-react";
 import { LessonDiagram } from "@/components/lesson-diagram";
 import { LESSONS, LESSONS_NOTE, exampleHref, lessonById } from "@/lib/lessons";
@@ -7,6 +7,36 @@ import { cn } from "@/lib/utils";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
+/** Entry to the Letters & Makharij explorer, part of the lessons. */
+function LettersExplorerCard({ compact = false }: { compact?: boolean }) {
+  return (
+    <Link
+      href="/lessons/letters"
+      data-testid="link-letters-explorer"
+      className={cn(
+        "rounded-2xl border-2 border-accent/50 bg-accent/10 px-4 py-3.5 flex items-center gap-3 hover:bg-accent/15 transition-colors",
+        FOCUS_RING,
+      )}
+    >
+      <span className="h-10 w-10 shrink-0 rounded-xl bg-primary text-primary-foreground grid place-items-center">
+        <ScanFace className="h-5 w-5" aria-hidden />
+      </span>
+      <span className="flex-1 min-w-0">
+        <span className="block font-medium text-foreground">Letters &amp; Makharij explorer</span>
+        <span className="block text-xs text-muted-foreground">
+          {compact
+            ? "Tap any letter to see where it comes from, hear it, and compare similar letters."
+            : "All the Arabic letters on a diagram of the mouth and throat: where each one comes from, how to say it, and which letters get confused."}
+        </span>
+      </span>
+      <span dir="rtl" lang="ar" className="hidden sm:block font-quran text-lg text-primary shrink-0">
+        الحروف والمخارج
+      </span>
+      <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
+    </Link>
+  );
+}
 
 function LessonsIndex() {
   return (
@@ -24,6 +54,14 @@ function LessonsIndex() {
         </p>
       </div>
 
+      <section className="space-y-2" aria-labelledby="explorer-heading">
+        <h2 id="explorer-heading" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          Letters &amp; Makharij
+        </h2>
+        <LettersExplorerCard />
+      </section>
+
+      <h2 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Lessons</h2>
       <ol className="space-y-2.5" data-testid="list-lessons">
         {LESSONS.map((l) => (
           <li key={l.id}>
@@ -104,6 +142,8 @@ function LessonPage({ id }: { id: string }) {
         </div>
         <p className="text-sm text-foreground/90 leading-relaxed">{lesson.summary}</p>
       </header>
+
+      {(lesson.id === "makharij" || lesson.id === "sifat") && <LettersExplorerCard compact />}
 
       {lesson.diagrams.map((dg, k) => (
         <section

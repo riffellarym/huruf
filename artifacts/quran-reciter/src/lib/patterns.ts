@@ -188,8 +188,8 @@ export function findPatterns(log: LogEntry[]): Patterns {
           `Re-recite the ayat where it happened.`,
         ],
         links: [
-          { label: `Makhraj of ${c.expected}`, href: `/letters?letter=${encodeURIComponent(c.expected)}` },
-          { label: `Makhraj of ${c.heard}`, href: `/letters?letter=${encodeURIComponent(c.heard)}` },
+          { label: `Makhraj of ${c.expected}`, href: `/lessons/letters?letter=${encodeURIComponent(c.expected)}` },
+          { label: `Makhraj of ${c.heard}`, href: `/lessons/letters?letter=${encodeURIComponent(c.heard)}` },
           ...c.verses.map(practiceLink),
         ],
       });
@@ -211,7 +211,7 @@ export function findPatterns(log: LogEntry[]): Patterns {
           `Practise the ayat in the Learning track, Level 1.`,
         ],
         links: [
-          { label: "Letters & makharij", href: `/letters?letter=${encodeURIComponent(topRegion.letters[0]!)}` },
+          { label: "Letters & makharij", href: `/lessons/letters?letter=${encodeURIComponent(topRegion.letters[0]!)}` },
           { label: "Learning track", href: "/track" },
         ],
       });

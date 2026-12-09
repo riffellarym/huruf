@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ArrowLeftRight } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight } from "lucide-react";
+import { Link } from "wouter";
 import { MakhrajDiagram } from "@/components/makhraj-diagram";
 import {
   ARABIC_LETTERS,
@@ -39,11 +40,17 @@ export default function LettersPage() {
   return (
     <main className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 pt-6 pb-16 space-y-5">
       <div className="rise space-y-1">
+        <Link href="/lessons" className={cn("inline-flex items-center gap-1.5 text-sm text-primary rounded mb-2", FOCUS_RING)} data-testid="link-letters-to-lessons">
+          <ArrowLeft className="h-4 w-4" aria-hidden /> Tajweed lessons
+        </Link>
+        <p className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Tajweed lessons · Explorer</p>
         <h1 className="font-serif text-2xl tracking-wide text-primary">
           Letters &amp; Makharij
         </h1>
         <p className="text-sm text-muted-foreground">
-          Explore all 17 articulation points and compare commonly confused letters.
+          Explore all 17 articulation points and compare commonly confused letters. Goes with{" "}
+          <Link href="/lessons/makharij" className="text-primary underline underline-offset-2">lesson 3: Makharij</Link>{" "}
+          and <Link href="/lessons/sifat" className="text-primary underline underline-offset-2">lesson 4: Sifat</Link>.
         </p>
       </div>
       <div className="flex items-start gap-3 lg:gap-5">

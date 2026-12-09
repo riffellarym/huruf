@@ -304,7 +304,7 @@ function Corrections({ review }: { review: PublicReview }) {
           {r.overall}
         </div>
       )}
-      <Link href="/letters" className="inline-flex text-xs font-medium text-primary underline underline-offset-2">
+      <Link href="/lessons/letters" className="inline-flex text-xs font-medium text-primary underline underline-offset-2">
         Review letters and their makharij
       </Link>
     </section>

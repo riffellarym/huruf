@@ -19,6 +19,7 @@ import KhatmPage from '@/pages/khatm';
 import ReviewPage from '@/pages/review';
 import ReviewsPage from '@/pages/reviews';
 import {
+  Redirect,
   Route,
   Switch,
   useLocation,
@@ -41,9 +42,11 @@ function Router() {
           <Route path="/drills" component={DrillsPage} />
           <Route path="/challenges" component={ChallengesPage} />
           <Route path="/lessons" component={LessonsPage} />
+          <Route path="/lessons/letters" component={LettersPage} />
           <Route path="/lessons/:id" component={LessonsPage} />
           <Route path="/drills/:id" component={DrillPage} />
-          <Route path="/letters" component={LettersPage} />
+          {/* Letters & Makharij moved into the lessons; old links keep their ?letter= */}
+          <Route path="/letters">{() => <Redirect to={`/lessons/letters${window.location.search}`} replace />}</Route>
           <Route path="/page" component={PageMode} />
           <Route path="/khatm" component={KhatmPage} />
           <Route path="/reviews" component={ReviewsPage} />

@@ -40,7 +40,7 @@ const NAV_ITEMS: NavItem[] = [
   {
     href: "/lessons",
     label: "Tajweed lessons",
-    description: "All the rules, with diagrams",
+    description: "Rules, diagrams, letters & makharij",
     icon: BookMarked,
     match: (loc) => loc === "/lessons" || loc.startsWith("/lessons/"),
   },
@@ -57,13 +57,6 @@ const NAV_ITEMS: NavItem[] = [
     description: "Hard words & verses to master",
     icon: Mountain,
     match: (loc) => loc === "/challenges",
-  },
-  {
-    href: "/letters",
-    label: "Letters & Makharij",
-    description: "17 articulation points",
-    icon: Languages,
-    match: (loc) => loc === "/letters",
   },
   {
     href: "/page",
