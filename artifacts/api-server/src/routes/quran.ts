@@ -14,10 +14,17 @@ import {
   getReciters,
   getVerseDetail,
   getPageVerses,
+  getMushafBoundaries,
   getDrillDetail,
   QuranApiError,
   type DrillConfig,
 } from "../lib/quran-foundation";
+import {
+  getVapidPublicKey,
+  upsertPushSubscription,
+  markPushTodayCompleted,
+  removePushSubscription,
+} from "../lib/push-service";
 import { analyzeRecitationViaPython } from "../lib/analysis-service";
 
 const router: IRouter = Router();
@@ -143,6 +150,81 @@ router.get("/drills/:id", async (req, res): Promise<void> => {
     req.log.error({ drillId: drill.id, err }, "Unexpected error fetching drill detail");
     res.status(502).json({ error: "Failed to load drill from Quran Foundation.", code: "UPSTREAM_ERROR" });
   }
+});
+
+router.get("/mushaf/boundaries", async (req, res): Promise<void> => {
+  try {
+    const boundaries = await getMushafBoundaries();
+    res.json(boundaries);
+  } catch (err) {
+    if (err instanceof QuranApiError) {
+      req.log.warn({ code: err.code, status: err.statusCode }, err.message);
+      res.status(err.statusCode).json({ error: err.message, code: err.code ?? null });
+      return;
+    }
+    req.log.error({ err }, "Unexpected error fetching Mushaf boundaries");
+    res.status(502).json({ error: "Failed to load Mushaf boundaries from Quran Foundation.", code: "UPSTREAM_ERROR" });
+  }
+});
+
+router.get("/push/vapid-public-key", (_req, res): void => {
+  const publicKey = getVapidPublicKey();
+  res.json({ configured: Boolean(publicKey), publicKey });
+});
+
+router.post("/push/subscribe", (req, res): void => {
+  const body = req.body as {
+    subscription?: { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
+    reminderTimes?: string[];
+    timezoneOffsetMin?: number;
+    eveningNudge?: boolean;
+    todayCompletedDate?: string | null;
+  };
+
+  if (
+    !body?.subscription?.endpoint ||
+    !body.subscription.keys?.p256dh ||
+    !body.subscription.keys?.auth
+  ) {
+    res.status(400).json({ error: "Invalid push subscription payload.", code: "INVALID_SUBSCRIPTION" });
+    return;
+  }
+
+  upsertPushSubscription({
+    subscription: {
+      endpoint: body.subscription.endpoint,
+      keys: {
+        p256dh: body.subscription.keys.p256dh,
+        auth: body.subscription.keys.auth,
+      },
+    },
+    reminderTimes: Array.isArray(body.reminderTimes) ? body.reminderTimes : ["07:00"],
+    timezoneOffsetMin: typeof body.timezoneOffsetMin === "number" ? body.timezoneOffsetMin : 0,
+    eveningNudge: body.eveningNudge !== false,
+    todayCompletedDate: body.todayCompletedDate,
+  });
+
+  res.json({ ok: true });
+});
+
+router.post("/push/status", (req, res): void => {
+  const body = req.body as { endpoint?: string; todayCompletedDate?: string | null };
+  if (!body?.endpoint) {
+    res.status(400).json({ error: "Missing subscription endpoint.", code: "INVALID_BODY" });
+    return;
+  }
+  markPushTodayCompleted(body.endpoint, body.todayCompletedDate ?? null);
+  res.json({ ok: true });
+});
+
+router.delete("/push/subscribe", (req, res): void => {
+  const body = req.body as { endpoint?: string };
+  if (!body?.endpoint) {
+    res.status(400).json({ error: "Missing subscription endpoint.", code: "INVALID_BODY" });
+    return;
+  }
+  removePushSubscription(body.endpoint);
+  res.json({ ok: true });
 });
 
 router.post("/analyze", async (req, res): Promise<void> => {

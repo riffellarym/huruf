@@ -618,6 +618,95 @@ function parseTajweedWords(html: string, rule: DrillRule): TajweedSegment[][] {
   return words.filter((w) => w.length > 0);
 }
 
+export interface HizbBoundary {
+  hizb: number;
+  juz: number;
+  startPage: number;
+  endPage: number;
+}
+
+export interface MushafBoundariesResult {
+  mushafId: number;
+  totalPages: number;
+  totalHizbs: number;
+  hizbs: HizbBoundary[];
+}
+
+let mushafBoundariesCache: CachedValue<MushafBoundariesResult> | null = null;
+
+interface QfHizbVerse {
+  hizb_number: number;
+  juz_number: number;
+  page_number: number;
+}
+
+/**
+ * Fetch authentic Madani Mushaf (mushaf=1) hizb and juz' page boundaries
+ * directly from the Quran Foundation API (cached in memory for 24h).
+ */
+export async function getMushafBoundaries(): Promise<MushafBoundariesResult> {
+  if (mushafBoundariesCache && Date.now() < mushafBoundariesCache.expiresAtMs) {
+    return mushafBoundariesCache.value;
+  }
+
+  const rawStarts: Array<{ hizb: number; juz: number; startPage: number }> = [];
+  const batchSize = 10;
+
+  for (let start = 1; start <= 60; start += batchSize) {
+    const nums = Array.from(
+      { length: Math.min(batchSize, 61 - start) },
+      (_, idx) => start + idx,
+    );
+    const batch = await Promise.all(
+      nums.map(async (h) => {
+        const res = await qfProdGet<{ verses?: QfHizbVerse[] }>(
+          `/verses/by_hizb/${h}?mushaf=1&per_page=1`,
+        );
+        const first = res.verses?.[0];
+        if (!first) {
+          throw new QuranApiError(
+            `Could not resolve Mushaf boundary for hizb ${h}.`,
+            502,
+            "UPSTREAM_ERROR",
+          );
+        }
+        return {
+          hizb: h,
+          juz: first.juz_number,
+          startPage: first.page_number,
+        };
+      }),
+    );
+    rawStarts.push(...batch);
+  }
+
+  rawStarts.sort((a, b) => a.hizb - b.hizb);
+
+  const hizbs: HizbBoundary[] = rawStarts.map((item, idx) => {
+    const next = rawStarts[idx + 1];
+    const endPage = next ? Math.max(item.startPage, next.startPage - 1) : 604;
+    return {
+      hizb: item.hizb,
+      juz: item.juz,
+      startPage: item.startPage,
+      endPage,
+    };
+  });
+
+  const result: MushafBoundariesResult = {
+    mushafId: 1,
+    totalPages: 604,
+    totalHizbs: 60,
+    hizbs,
+  };
+
+  mushafBoundariesCache = {
+    value: result,
+    expiresAtMs: Date.now() + 24 * 60 * 60 * 1000,
+  };
+  return result;
+}
+
 export async function getDrillDetail(drill: DrillConfig): Promise<DrillDetailResponse> {
   const recitersResult = await getReciters();
   const husary =
@@ -767,7 +856,7 @@ export async function getPageVerses(pageNumber: number): Promise<PageDetail> {
     per_page: "50",
   });
 
-  const data = await qfGet<{ verses?: QfVerse[] }>(
+  const data = await qfProdGet<{ verses?: QfVerse[] }>(
     `/verses/by_page/${pageNumber}?${query.toString()}`,
   );
 
