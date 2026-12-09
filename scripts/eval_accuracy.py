@@ -69,6 +69,8 @@ def stats(results: list[dict]) -> dict:
         "fa_group": {g: 100 * sum(1 for m in now if group(m["type"]) == g) / max(words, 1) for g in GROUP_NAMES},
         "inference_s": sum(r.get("inferenceMs", 0) for r in results) / 1000,
         "devices": sorted({r.get("device", "cpu") for r in results if r["words"]}),
+        "sifat_pct": 100 * sum(r.get("sifatAligned", 0) for r in results)
+        / max(1, sum(r.get("analysedAyat", 0) for r in results)),
     }
 
 
@@ -141,15 +143,15 @@ def main() -> None:
         "",
         "| Model | Phoneme error rate | False alarms /100 words | "
         + " | ".join(f"{n} /100" for n in GROUP_NAMES.values())
-        + " | Model time | Ran on |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+        + " | Ayat with tafkhim checked | Model time | Ran on |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for e, st in all_stats.items():
         per = f"{st['per']:.2f}%" if st["per"] is not None else "n/a"
         groups = " | ".join(f"{st['fa_group'][g]:.1f}" for g in GROUP_NAMES)
         lines.append(
             f"| {ENGINE_NAMES.get(e, e)} | {per} | {st['fa_now']:.1f} | {groups} | "
-            f"{st['inference_s']:.0f} s | {', '.join(st['devices']) or 'n/a'} |"
+            f"{st['sifat_pct']:.0f}% | {st['inference_s']:.0f} s | {', '.join(st['devices']) or 'n/a'} |"
         )
     lines.append("")
     for e, st in all_stats.items():

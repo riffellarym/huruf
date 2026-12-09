@@ -133,6 +133,7 @@ def evaluate(surah: float, api_key: str, engine: str = "hisn") -> str:
     n = Aya(s, 1).get().num_ayat_in_sura
     remarks, errors, words_total = [], [], 0
     ph_errors, ph_total, infer_ms = 0, 0, 0.0
+    sifat_aligned, analysed = 0, 0
 
     clips = []
     for a in range(1, n + 1):
@@ -171,6 +172,8 @@ def evaluate(surah: float, api_key: str, engine: str = "hisn") -> str:
         dbg = res.get("debug", {})
         ph_errors += Levenshtein.distance(dbg.get("heard", ""), dbg.get("expected", ""))
         ph_total += len(dbg.get("expected", ""))
+        analysed += 1
+        sifat_aligned += 1 if dbg.get("sifatAligned") else 0
         if engine != "muaalem":
             infer_ms += dbg.get("inferenceMs", 0)
         words_total += len(res["words"])
@@ -191,7 +194,7 @@ def evaluate(surah: float, api_key: str, engine: str = "hisn") -> str:
         {
             "surah": s, "ayat": n, "words": words_total, "remarks": remarks, "errors": errors,
             "engine": engine, "device": device, "phonemeErrors": ph_errors, "phonemes": ph_total,
-            "inferenceMs": round(infer_ms),
+            "inferenceMs": round(infer_ms), "sifatAligned": sifat_aligned, "analysedAyat": analysed,
         },
         ensure_ascii=False,
     )
