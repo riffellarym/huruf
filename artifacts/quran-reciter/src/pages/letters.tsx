@@ -37,7 +37,7 @@ export default function LettersPage() {
   };
 
   return (
-    <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-6 pb-16 space-y-5">
+    <main className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 pt-6 pb-16 space-y-5">
       <div className="rise space-y-1">
         <h1 className="font-serif text-2xl tracking-wide text-primary">
           Letters &amp; Makharij
@@ -46,6 +46,8 @@ export default function LettersPage() {
           Explore all 17 articulation points and compare commonly confused letters.
         </p>
       </div>
+      <div className="flex items-start gap-3 lg:gap-5">
+        <div className="flex-1 min-w-0 space-y-5">
         {/* Selected letter's makhraj card */}
         <section
           aria-labelledby="selected-letter-heading"
@@ -190,55 +192,6 @@ export default function LettersPage() {
           </div>
         </section>
 
-        {/* All Arabic letters grid */}
-        <section aria-labelledby="all-letters-heading" className="space-y-3">
-          <div className="flex items-baseline justify-between">
-            <h2 id="all-letters-heading" className="font-serif text-lg text-primary">
-              All Letters
-            </h2>
-            <span className="text-xs text-muted-foreground">
-              Tap any letter to inspect its makhraj
-            </span>
-          </div>
-
-          <div
-            dir="rtl"
-            className="grid grid-cols-5 sm:grid-cols-7 gap-2"
-            data-testid="grid-letters"
-          >
-            {ARABIC_LETTERS.map((info) => {
-              const isSelected = info.letter === selected.letter;
-              return (
-                <button
-                  key={info.letter}
-                  type="button"
-                  onClick={() => handleSelectLetter(info)}
-                  aria-pressed={isSelected}
-                  data-testid={`button-letter-${info.letter}`}
-                  className={cn(
-                    "min-h-[68px] rounded-2xl border flex flex-col items-center justify-between pt-1.5 pb-2 px-1 transition-all active:scale-95",
-                    isSelected
-                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                      : "bg-card/85 text-foreground border-border hover:bg-secondary/70",
-                    FOCUS_RING,
-                  )}
-                >
-                  <span className="font-quran text-[26px] leading-[1.45]">{info.letter}</span>
-                  <span
-                    dir="ltr"
-                    className={cn(
-                      "text-[10px] leading-tight truncate max-w-full",
-                      isSelected ? "text-primary-foreground/80" : "text-muted-foreground",
-                    )}
-                  >
-                    {info.nameEn.split(" ")[0]}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
-
         {/* 17 Articulation Points quick reference */}
         <section aria-labelledby="points-heading" className="space-y-2.5">
           <h2 id="points-heading" className="font-serif text-lg text-primary">
@@ -284,6 +237,57 @@ export default function LettersPage() {
             })}
           </div>
         </section>
+
+        </div>
+          {/* All Arabic letters: a column on the right that stays in view */}
+          <aside
+            aria-labelledby="all-letters-heading"
+            className="w-[76px] sm:w-[148px] lg:w-[260px] shrink-0 sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-3xl border bg-card/60 p-2 lg:p-3 space-y-2"
+          >
+            <div className="px-1">
+              <h2 id="all-letters-heading" className="font-serif text-base lg:text-lg text-primary">
+                Letters
+              </h2>
+              <p className="hidden lg:block text-xs text-muted-foreground">Tap a letter to see its makhraj</p>
+            </div>
+            <div
+              dir="rtl"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 lg:gap-2"
+              data-testid="grid-letters"
+            >
+            {ARABIC_LETTERS.map((info) => {
+              const isSelected = info.letter === selected.letter;
+              return (
+                <button
+                  key={info.letter}
+                  type="button"
+                  onClick={() => handleSelectLetter(info)}
+                  aria-pressed={isSelected}
+                  data-testid={`button-letter-${info.letter}`}
+                  className={cn(
+                    "min-h-[60px] rounded-2xl border flex flex-col items-center justify-between pt-1 pb-1.5 px-1 transition-all active:scale-95",
+                    isSelected
+                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                      : "bg-card/85 text-foreground border-border hover:bg-secondary/70",
+                    FOCUS_RING,
+                  )}
+                >
+                  <span className="font-quran text-[26px] leading-[1.45]">{info.letter}</span>
+                  <span
+                    dir="ltr"
+                    className={cn(
+                      "text-[10px] leading-tight truncate max-w-full",
+                      isSelected ? "text-primary-foreground/80" : "text-muted-foreground",
+                    )}
+                  >
+                    {info.nameEn.split(" ")[0]}
+                  </span>
+                </button>
+              );
+            })}
+            </div>
+          </aside>
+      </div>
 
         <footer className="pt-4 pb-2 text-center text-xs text-muted-foreground">
           Quran text and audio: Quran Foundation
