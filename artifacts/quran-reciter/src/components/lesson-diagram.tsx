@@ -47,8 +47,8 @@ function Outcome({ node }: { node: Extract<FlowNode, { out: string }> }) {
         )}
       </div>
       {node.detail && (
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          <Mixed text={node.detail} />
+        <p className="text-[13px] text-muted-foreground leading-relaxed">
+          <Mixed text={node.detail} arabicClass="text-[1.45em] text-foreground" />
         </p>
       )}
     </div>
@@ -142,8 +142,8 @@ function Flow({ d }: { d: Extract<Diagram, { type: "flow" }> }) {
       {d.notes && d.notes.length > 0 && (
         <ul className="pt-2 space-y-1">
           {d.notes.map((n, i) => (
-            <li key={i} className="text-xs text-muted-foreground leading-relaxed">
-              <Mixed text={n} />
+            <li key={i} className="text-[13px] text-muted-foreground leading-relaxed">
+              <Mixed text={n} arabicClass="text-[1.4em] text-foreground" />
             </li>
           ))}
         </ul>

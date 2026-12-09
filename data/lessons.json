@@ -174,26 +174,26 @@
      "type": "flow",
      "start": "Starting to recite",
      "node": {
-      "q": "Are you starting at the beginning of a surah?",
+      "q": "Is it the start of At-Tawbah (surah 9)?",
       "yes": {
-       "q": "Is it At-Tawbah (surah 9)?",
+       "out": "Isti'adha only",
+       "tone": "plain",
+       "arabic": "الاستعاذة",
+       "detail": "No basmala at the start of At-Tawbah"
+      },
+      "no": {
+       "q": "Are you starting at the beginning of another surah?",
        "yes": {
-        "out": "Isti'adha only",
-        "tone": "plain",
-        "arabic": "الاستعاذة",
-        "detail": "No basmala at the start of At-Tawbah"
-       },
-       "no": {
         "out": "Isti'adha, then basmala",
         "tone": "ok",
         "arabic": "الاستعاذة والبسملة"
+       },
+       "no": {
+        "out": "Isti'adha; basmala is optional",
+        "tone": "plain",
+        "arabic": "في أثناء السورة",
+        "detail": "In the middle of a surah"
        }
-      },
-      "no": {
-       "out": "Isti'adha; basmala is optional",
-       "tone": "plain",
-       "arabic": "في أثناء السورة",
-       "detail": "In the middle of a surah"
       }
      }
     },
@@ -894,27 +894,23 @@
      "type": "flow",
      "start": "A lam to read",
      "node": {
-      "q": "Is it the lam of ال (the)?",
+      "q": "Is it the lam of ال, before one of these letters?",
       "yes": {
-       "q": "Is the next letter one of these?",
+       "out": "Lam qamariyyah",
+       "tone": "plain",
+       "arabic": "قمرية",
+       "detail": "Pronounce the lam: ٱلْحَمْدُ"
+      },
+      "no": {
+       "q": "Is it the lam of ال, before any other letter?",
        "yes": {
-        "out": "Lam qamariyyah",
-        "tone": "plain",
-        "arabic": "قمرية",
-        "detail": "Pronounce the lam"
-       },
-       "no": {
         "out": "Lam shamsiyyah",
         "tone": "silent",
         "arabic": "شمسية",
-        "detail": "Lam is silent, the next letter is doubled"
+        "detail": "Lam is silent, the next letter is doubled: ٱلرَّحْمَـٰنِ"
        },
-       "qa": "ابغ حجك وخف عقيمه"
-      },
-      "no": {
-       "q": "Is it the lam of ٱللَّه?",
-       "yes": {
-        "q": "Is the vowel before it a kasra?",
+       "no": {
+        "q": "Is it the lam of ٱللَّه after a kasra?",
         "yes": {
          "out": "Light lam",
          "tone": "plain",
@@ -922,28 +918,32 @@
          "detail": "بِسْمِ ٱللَّهِ"
         },
         "no": {
-         "out": "Heavy lam",
-         "tone": "tafkhim",
-         "arabic": "تفخيم",
-         "detail": "After a fatha or damma, or when starting with it"
-        }
-       },
-       "no": {
-        "q": "Is it a lam with sukun before ل or ر?",
-        "yes": {
-         "out": "Merge",
-         "tone": "silent",
-         "arabic": "إدغام",
-         "detail": "قُل رَّبِّ"
-        },
-        "no": {
-         "out": "Pronounce it",
-         "tone": "plain",
-         "arabic": "إظهار",
-         "detail": "قُلْ هُوَ"
+         "q": "Is it the lam of ٱللَّه after a fatha or damma, or are you starting with it?",
+         "yes": {
+          "out": "Heavy lam",
+          "tone": "tafkhim",
+          "arabic": "تفخيم",
+          "detail": "وَٱللَّهُ"
+         },
+         "no": {
+          "q": "Is it a lam with sukun before ل or ر?",
+          "yes": {
+           "out": "Merge",
+           "tone": "silent",
+           "arabic": "إدغام",
+           "detail": "قُل رَّبِّ"
+          },
+          "no": {
+           "out": "Pronounce it",
+           "tone": "plain",
+           "arabic": "إظهار",
+           "detail": "قُلْ هُوَ"
+          }
+         }
         }
        }
-      }
+      },
+      "qa": "ابغ حجك وخف عقيمه"
      },
      "startArabic": "ل"
     }
@@ -1030,7 +1030,7 @@
          "out": "Light",
          "tone": "plain",
          "arabic": "ترقيق",
-         "detail": "قَدِيرٌ  ٱلْخَيْرُ when stopping"
+         "detail": "قَدِيرٌ  ٱلْخَيْرُ (when stopping)"
         },
         "no": {
          "q": "Is the letter before it (skipping one letter with sukun) a fatha or damma?",
@@ -1041,8 +1041,14 @@
           "detail": "مَرْيَمَ  قُرْءَانٌ"
          },
          "no": {
-          "q": "Is that kasra original and in the same word?",
+          "q": "Is the kasra before it not original, or in another word?",
           "yes": {
+           "out": "Heavy",
+           "tone": "tafkhim",
+           "arabic": "تفخيم",
+           "detail": "ٱرْجِعُوٓا"
+          },
+          "no": {
            "q": "Is a heavy letter right after the ra, in the same word?",
            "yes": {
             "out": "Heavy",
@@ -1057,12 +1063,6 @@
             "detail": "فِرْعَوْنَ  مِرْيَةٍ"
            },
            "qa": "خص ضغط قظ"
-          },
-          "no": {
-           "out": "Heavy",
-           "tone": "tafkhim",
-           "arabic": "تفخيم",
-           "detail": "ٱرْجِعُوٓا: the kasra is not original"
           }
          }
         }
@@ -1301,58 +1301,58 @@
      "type": "flow",
      "start": "A madd letter (ا و ي) or a lin letter (وْ يْ after a fatha)",
      "node": {
-      "q": "Is it و or ي with sukun after a fatha (lin)?",
+      "q": "Is it a lin letter, and are you stopping right after it?",
       "yes": {
-       "q": "Are you stopping right after it?",
-       "yes": {
-        "out": "Lin",
-        "tone": "madd246",
-        "arabic": "مد اللين",
-        "detail": "2, 4 or 6 counts: قُرَيْشٍ"
-       },
-       "no": {
-        "out": "No madd",
-        "tone": "plain",
-        "detail": "Read normally: خَوْفٍ in the middle of reading"
-       }
+       "out": "Lin",
+       "tone": "madd246",
+       "arabic": "مد اللين",
+       "detail": "2, 4 or 6 counts: قُرَيْشٍ"
       },
       "no": {
-       "q": "Is there a hamza after it in the same word?",
+       "q": "Is it a lin letter, and you are not stopping?",
        "yes": {
-        "out": "Connected",
-        "tone": "madd45",
-        "arabic": "واجب متصل",
-        "detail": "4 or 5 counts (6 if stopping on the hamza): جَآءَ"
+        "out": "No madd",
+        "tone": "plain",
+        "detail": "Read it normally: خَوْفٍ in the middle of reading"
        },
        "no": {
-        "q": "Is there a hamza at the start of the next word?",
+        "q": "Is there a hamza after it in the same word?",
         "yes": {
-         "out": "Separated",
+         "out": "Connected",
          "tone": "madd45",
-         "arabic": "جائز منفصل",
-         "detail": "4 or 5 counts: إِنَّآ أَعْطَيْنَـٰكَ"
+         "arabic": "واجب متصل",
+         "detail": "4 or 5 counts (6 if stopping on the hamza): جَآءَ"
         },
         "no": {
-         "q": "Is there a permanent sukun or shadda after it?",
+         "q": "Is there a hamza at the start of the next word?",
          "yes": {
-          "out": "Necessary",
-          "tone": "madd6",
-          "arabic": "لازم",
-          "detail": "6 counts: ٱلضَّآلِّينَ  الٓمٓ"
+          "out": "Separated",
+          "tone": "madd45",
+          "arabic": "جائز منفصل",
+          "detail": "4 or 5 counts: إِنَّآ أَعْطَيْنَـٰكَ"
          },
          "no": {
-          "q": "Are you stopping on the letter after it?",
+          "q": "Is there a permanent sukun or shadda after it?",
           "yes": {
-           "out": "'Arid lil-sukun",
-           "tone": "madd246",
-           "arabic": "عارض للسكون",
-           "detail": "2, 4 or 6 counts: نَسْتَعِينُ"
+           "out": "Necessary",
+           "tone": "madd6",
+           "arabic": "لازم",
+           "detail": "6 counts: ٱلضَّآلِّينَ  الٓمٓ"
           },
           "no": {
-           "out": "Natural",
-           "tone": "madd2",
-           "arabic": "طبيعي",
-           "detail": "2 counts: قَالَ"
+           "q": "Are you stopping on the letter after it?",
+           "yes": {
+            "out": "'Arid lil-sukun",
+            "tone": "madd246",
+            "arabic": "عارض للسكون",
+            "detail": "2, 4 or 6 counts: نَسْتَعِينُ"
+           },
+           "no": {
+            "out": "Natural",
+            "tone": "madd2",
+            "arabic": "طبيعي",
+            "detail": "2 counts: قَالَ"
+           }
           }
          }
         }
