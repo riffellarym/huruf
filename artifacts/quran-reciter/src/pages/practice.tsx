@@ -8,7 +8,11 @@ import {
 import type { VerseWord } from "@workspace/api-client-react";
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, RefreshCw } from "lucide-react";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ReciteSection } from "@/components/recite-section";
 import { cn } from "@/lib/utils";
+
+const FOCUS_RING =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 const toArabicDigits = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 
@@ -44,6 +48,7 @@ export default function Practice() {
   // --- Audio engine
   const refAudio = useRef<HTMLAudioElement | null>(null);
   const wordAudio = useRef<HTMLAudioElement | null>(null);
+  const refCompleteRef = useRef<(() => void) | null>(null);
   const rafRef = useRef<number>(0);
   const [playing, setPlaying] = useState(false);
   const [syncPos, setSyncPos] = useState<number | null>(null);
@@ -58,6 +63,7 @@ export default function Practice() {
   recRef.current = rec;
 
   const stopRef = useCallback((reset = true) => {
+    refCompleteRef.current = null;
     cancelAnimationFrame(rafRef.current);
     refAudio.current?.pause();
     setPlaying(false);
@@ -72,6 +78,10 @@ export default function Practice() {
     }
     setWordPlaying(null);
   }, []);
+  const stopAllAudio = useCallback(() => {
+    stopRef(false);
+    stopWord();
+  }, [stopRef, stopWord]);
 
   useEffect(() => {
     stopRef();
@@ -101,6 +111,9 @@ export default function Practice() {
       setPlaying(false);
       setSyncPos(null);
       setProgress(1);
+      const onComplete = refCompleteRef.current;
+      refCompleteRef.current = null;
+      onComplete?.();
       return;
     }
     const seg = r.segments.find((s) => ms >= s.startMs && ms < s.endMs);
@@ -109,10 +122,11 @@ export default function Practice() {
     rafRef.current = requestAnimationFrame(tick);
   }, []);
 
-  const play = useCallback(async (fromStart: boolean) => {
+  const play = useCallback(async (fromStart: boolean, onComplete?: () => void) => {
     const r = recRef.current;
     if (!r) return;
     stopWord();
+    refCompleteRef.current = onComplete ?? null;
     let a = refAudio.current;
     if (!a || a.dataset.src !== r.audioUrl) {
       a?.pause();
@@ -132,6 +146,7 @@ export default function Practice() {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = requestAnimationFrame(tick);
     } catch {
+      refCompleteRef.current = null;
       setPlaying(false);
     }
   }, [stopWord, tick]);
@@ -315,14 +330,27 @@ export default function Practice() {
           </div>
         </section>
 
+        {/* Recite (Feature F3) */}
+        {verse && !notInPrelive && (
+          <ReciteSection
+            verseKey={verse.verseKey}
+            textUthmani={verse.textUthmani}
+            hasReferenceAudio={Boolean(rec)}
+            referencePlaying={playing}
+            onStopAllAudio={stopAllAudio}
+            onPlayReference={(fromStart, onComplete) => play(fromStart, onComplete)}
+            onPauseReference={() => stopRef(false)}
+          />
+        )}
+
         {/* Translation and transliteration */}
         {verse && !notInPrelive && (
           <section className="rise space-y-3" style={{ animationDelay: ".24s" }}>
             <div className="flex gap-2">
               {([["Transliteration", showTranslit, setShowTranslit, "translit"], ["Translation", showTranslation, setShowTranslation, "translation"]] as const).map(([l, on, set, id]) => (
-                <button key={id} data-testid={`toggle-${id}`} onClick={() => set(!on)} aria-pressed={on}
-                  className={cn("h-9 px-4 rounded-full text-xs tracking-wide border transition-colors",
-                    on ? "bg-foreground text-background border-foreground" : "bg-transparent text-muted-foreground border-border")}>
+                <button key={id} type="button" data-testid={`toggle-${id}`} onClick={() => set(!on)} aria-pressed={on}
+                  className={cn("min-h-[44px] px-4 rounded-full text-xs tracking-wide border transition-colors",
+                    on ? "bg-foreground text-background border-foreground" : "bg-transparent text-muted-foreground border-border", FOCUS_RING)}>
                   {l}
                 </button>
               ))}
@@ -351,18 +379,18 @@ export default function Practice() {
             <div className="h-full w-full bg-accent origin-left" style={{ transform: `scaleX(${Math.min(progress, 1)})` }} />
           </div>
           <div className="flex items-center gap-2">
-            <button data-testid="button-play" onClick={togglePlay} disabled={!rec} aria-label={playing ? "Pause" : "Play ayah"}
-              className="h-12 w-12 shrink-0 grid place-items-center rounded-full bg-primary text-primary-foreground disabled:opacity-40 active:scale-95 transition-transform">
+            <button type="button" data-testid="button-play" onClick={togglePlay} disabled={!rec} aria-label={playing ? "Pause" : "Play ayah"}
+              className={cn("h-12 w-12 shrink-0 grid place-items-center rounded-full bg-primary text-primary-foreground disabled:opacity-40 active:scale-95 transition-transform", FOCUS_RING)}>
               {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 translate-x-px" />}
             </button>
-            <button data-testid="button-replay" onClick={() => play(true)} disabled={!rec} aria-label="Replay ayah"
-              className="h-10 w-10 shrink-0 grid place-items-center rounded-full bg-secondary disabled:opacity-40 active:scale-95 transition-transform">
+            <button type="button" data-testid="button-replay" onClick={() => play(true)} disabled={!rec} aria-label="Replay ayah"
+              className={cn("h-11 w-11 shrink-0 grid place-items-center rounded-full bg-secondary disabled:opacity-40 active:scale-95 transition-transform", FOCUS_RING)}>
               <RotateCcw className="h-4 w-4" />
             </button>
             <div className="flex-1 min-w-0">
               {reciters.length > 1 ? (
                 <Select value={reciterId !== undefined ? String(reciterId) : ""} onValueChange={(v) => setReciterId(Number(v))}>
-                  <SelectTrigger data-testid="select-reciter" className="h-10 rounded-xl border-0 bg-transparent px-2 text-sm">
+                  <SelectTrigger data-testid="select-reciter" className="h-11 rounded-xl border-0 bg-transparent px-2 text-sm">
                     <SelectValue placeholder="Reciter" />
                   </SelectTrigger>
                   <SelectContent>
@@ -375,10 +403,10 @@ export default function Practice() {
                 <p className="px-2 text-sm truncate" data-testid="text-reciter">{rec?.reciterName ?? reciters[0]?.name ?? "Loading reciter"}</p>
               )}
             </div>
-            <div className="flex shrink-0 rounded-full bg-muted p-1" role="group" aria-label="Playback speed">
+            <div className="flex shrink-0 rounded-full bg-muted p-0.5" role="group" aria-label="Playback speed">
               {([0.75, 1] as const).map((s) => (
-                <button key={s} data-testid={`button-speed-${s}`} onClick={() => setSpeed(s)}
-                  className={cn("h-8 px-2.5 rounded-full text-xs tabular-nums transition-colors", speed === s ? "bg-foreground text-background" : "text-muted-foreground")}>
+                <button key={s} type="button" data-testid={`button-speed-${s}`} onClick={() => setSpeed(s)}
+                  className={cn("min-h-[44px] px-3 rounded-full text-xs tabular-nums transition-colors", speed === s ? "bg-foreground text-background" : "text-muted-foreground", FOCUS_RING)}>
                   {s}x
                 </button>
               ))}
