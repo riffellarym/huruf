@@ -299,7 +299,7 @@ export default function PageMode() {
   }, [page]);
 
   return (
-    <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-6 pb-16 space-y-4">
+    <main className="flex-1 w-full max-w-6xl mx-auto px-4 pt-6 pb-16 space-y-4">
       <div className="rise space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="font-serif text-2xl tracking-wide text-primary">
@@ -317,6 +317,9 @@ export default function PageMode() {
           Recite a full Mushaf page and check waqf (stopping) and ibtida (restarting).
         </p>
       </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
+        <div className="min-w-0 space-y-4">
         {/* Mushaf page picker */}
         <section className="rise rounded-2xl border bg-card/85 p-3 space-y-2.5">
           <div className="flex items-center gap-2">
@@ -805,28 +808,42 @@ export default function PageMode() {
           </section>
         )}
 
-        {/* Plain-English Waqf Signs Guide */}
-        <section aria-labelledby="waqf-guide-heading" className="rounded-2xl border bg-card/80 p-5 space-y-3">
-          <h2 id="waqf-guide-heading" className="font-serif text-base text-primary">
-            Waqf Signs Guide
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <footer className="pt-2 pb-2 text-center text-xs text-muted-foreground">
+            Quran text and audio: Quran Foundation
+          </footer>
+        </div>
+
+        {/* Sticky Right Panel: Plain-English Waqf Signs Guide */}
+        <aside
+          aria-labelledby="waqf-guide-heading"
+          className="lg:sticky lg:top-6 rounded-2xl border bg-card/90 p-4 space-y-3 shadow-xs"
+          data-testid="panel-waqf-guide-right"
+        >
+          <div>
+            <h2 id="waqf-guide-heading" className="font-serif text-base text-primary">
+              Waqf Signs Guide
+            </h2>
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              Always-visible reference while reciting
+            </p>
+          </div>
+          <div className="space-y-2">
             {WAQF_LEGEND_ORDER.map((kind) => {
               const info = WAQF_SIGN_INFO[kind];
               return (
                 <div
                   key={kind}
-                  className="rounded-xl border border-border/70 bg-background/70 p-3 flex items-start gap-3"
+                  className="rounded-xl border border-border/70 bg-background/75 p-2.5 flex items-start gap-2.5"
                 >
                   <span
                     dir="rtl"
-                    className="h-9 w-9 shrink-0 rounded-lg bg-primary/10 text-primary font-quran text-xl grid place-items-center"
+                    className="h-8 w-8 shrink-0 rounded-lg bg-primary/10 text-primary font-quran text-lg grid place-items-center"
                   >
                     {info.displaySign}
                   </span>
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-foreground">{info.label}</p>
-                    <p className="text-xs text-muted-foreground leading-relaxed mt-0.5">
+                    <p className="text-xs font-semibold text-foreground leading-tight">{info.label}</p>
+                    <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
                       {info.plainEnglish}
                     </p>
                   </div>
@@ -834,11 +851,8 @@ export default function PageMode() {
               );
             })}
           </div>
-        </section>
-
-        <footer className="pt-2 pb-2 text-center text-xs text-muted-foreground">
-          Quran text and audio: Quran Foundation
-        </footer>
+        </aside>
+      </div>
     </main>
   );
 }
