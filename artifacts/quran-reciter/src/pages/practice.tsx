@@ -15,7 +15,19 @@ import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, RefreshCw }
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ReciteSection } from "@/components/recite-section";
 import { HowToFixPanel } from "@/components/how-to-fix-panel";
+import rawDrills from "@data/drills.json";
+import type { DrillConfig, DrillRule } from "@/pages/drill";
 import { cn } from "@/lib/utils";
+
+const DRILLS: DrillConfig[] = rawDrills as DrillConfig[];
+
+const DRILL_RULE_LABELS: Record<DrillRule, string> = {
+  qalqalah_end: "Qalqalah — end of word",
+  qalqalah_middle: "Qalqalah — middle of word",
+  ghunnah: "Ghunnah",
+  madd: "Madd",
+  tafkhim_tarqiq: "Tafkhim & Tarqiq",
+};
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -515,6 +527,72 @@ export default function Practice() {
                 {verse.translationName && <p className="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{verse.translationName}</p>}
               </div>
             )}
+          </section>
+        )}
+
+        {/* Practice a rule (curated drills listed by rule) */}
+        {DRILLS.length > 0 && (
+          <section
+            aria-labelledby="practice-rule-heading"
+            className="rise rounded-2xl border bg-card/85 p-5 space-y-4"
+            style={{ animationDelay: ".28s" }}
+            data-testid="section-practice-a-rule"
+          >
+            <div>
+              <h2 id="practice-rule-heading" className="font-serif text-lg tracking-wide text-primary">
+                Practice a rule
+              </h2>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Short curated drills focused on one tajweed rule at a time
+              </p>
+            </div>
+
+            <div className="space-y-3.5">
+              {Array.from(
+                DRILLS.reduce((map, d) => {
+                  const list = map.get(d.rule) ?? [];
+                  list.push(d);
+                  map.set(d.rule, list);
+                  return map;
+                }, new Map<DrillRule, DrillConfig[]>()),
+              ).map(([rule, ruleDrills]) => (
+                <div key={rule} className="space-y-2">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                    {DRILL_RULE_LABELS[rule]}
+                  </h3>
+                  <div className="space-y-2">
+                    {ruleDrills.map((d) => (
+                      <Link
+                        key={d.id}
+                        href={`/drills/${d.id}`}
+                        data-testid={`link-drill-${d.id}`}
+                        className={cn(
+                          "min-h-[44px] rounded-xl border border-border bg-background/75 px-4 py-3 flex items-center justify-between gap-3 hover:bg-secondary/70 transition-colors",
+                          FOCUS_RING,
+                        )}
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <p className="text-sm font-medium text-foreground leading-snug">
+                            {d.title_en}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                            <span>
+                              {d.surah_name_en} ({d.surah}:{d.ayah_start}–{d.ayah_end})
+                            </span>
+                            {!d.reviewed && (
+                              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-900">
+                                Not yet reviewed by a teacher
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
           </section>
         )}
 
