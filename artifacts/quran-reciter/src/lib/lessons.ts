@@ -32,12 +32,15 @@ export type Diagram =
   | { type: "flow"; title?: string; start: string; startArabic?: string; node: FlowNode; notes?: string[] }
   | { type: "mindmap"; title?: string; center: string; centerArabic?: string; branches: MindBranch[] };
 
-/** A memory trick (classical mnemonic). how: "first" = the first letter of each word spells
- * the letters; "all" = every letter of the phrase is one of them; "note" = a reminder line. */
+/** A memory trick. Classical (Arabic) — how: "first" = the first letter of each word spells
+ * the letters; "all" = every letter of the phrase is one of them; "note" = a reminder line.
+ * "english" = an English memory aid made for HURUF; `initials` maps capitalised word starts
+ * to the Arabic letter or rule they stand for. */
 export interface LessonTrick {
   phrase: string;
   letters: string;
-  how: "first" | "all" | "note";
+  how: "first" | "all" | "note" | "english";
+  initials?: Array<[string, string]>;
   meaning: string;
   source: string;
 }

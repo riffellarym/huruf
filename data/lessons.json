@@ -139,7 +139,15 @@
      "centerArabic": "التجويد"
     }
    ],
-   "tricks": []
+   "tricks": [
+    {
+     "phrase": "Jali is Jarring, Khafi is Kept quiet.",
+     "letters": "",
+     "how": "english",
+     "meaning": "A clear mistake (jali) jars the ear: a letter or vowel changes. A hidden mistake (khafi) is quieter: a rule like madd or ghunnah is missed.",
+     "source": "English memory aid made for HURUF"
+    }
+   ]
   },
   {
    "id": "istiadha",
@@ -259,7 +267,15 @@
      "title": "■ stop · → join"
     }
    ],
-   "tricks": []
+   "tricks": [
+    {
+     "phrase": "Stop-Stop, Go-Go, Stop-Go: yes. Go-Stop: no.",
+     "letters": "",
+     "how": "english",
+     "meaning": "Between two surahs (■ stop, → go): never join the end of a surah to the basmala and then stop. Never leave the basmala hanging.",
+     "source": "English memory aid made for HURUF"
+    }
+   ]
   },
   {
    "id": "makharij",
@@ -416,6 +432,35 @@
      "how": "note",
      "meaning": "\"The points of articulation are seventeen\": the line that opens the makharij section, to remember the count.",
      "source": "al-Muqaddimah al-Jazariyyah"
+    },
+    {
+     "phrase": "Some Tired Tigers Like Naps.",
+     "letters": "",
+     "how": "english",
+     "meaning": "The five areas, from inside out: Space (the jawf, madd letters), Throat, Tongue, Lips, Nose.",
+     "source": "English memory aid made for HURUF",
+     "initials": [
+      [
+       "S",
+       "Space · الجوف"
+      ],
+      [
+       "T",
+       "Throat · الحلق"
+      ],
+      [
+       "T",
+       "Tongue · اللسان"
+      ],
+      [
+       "L",
+       "Lips · الشفتان"
+      ],
+      [
+       "N",
+       "Nose · الخيشوم"
+      ]
+     ]
     }
    ]
   },
@@ -611,6 +656,20 @@
      "how": "all",
      "meaning": "Qalqalah: every letter of this phrase.",
      "source": "al-Muqaddimah al-Jazariyyah"
+    },
+    {
+     "phrase": "Hold your palm up: whisper letters blow on it.",
+     "letters": "",
+     "how": "english",
+     "meaning": "Hams letters (فحثه شخص سكت) let the breath run out with the sound. Try ف or ه and feel the air.",
+     "source": "English memory aid made for HURUF"
+    },
+    {
+     "phrase": "Heavy letters lift the back of your tongue.",
+     "letters": "",
+     "how": "english",
+     "meaning": "Isti'la letters (خص ضغط قظ) raise the back of the tongue, so the mouth sounds full, like the 'o' in 'oh'.",
+     "source": "English memory aid made for HURUF"
     }
    ]
   },
@@ -748,6 +807,87 @@
      "how": "first",
      "meaning": "Ikhfa: the first letter of each word gives the 15 ikhfa letters.",
      "source": "Tuhfat al-Atfal"
+    },
+    {
+     "phrase": "Can My Cat Hide?",
+     "letters": "",
+     "how": "english",
+     "meaning": "The four rules of noon sakinah and tanween in order: Clear (izhar), Merge (idgham), Change (iqlab), Hide (ikhfa).",
+     "source": "English memory aid made for HURUF",
+     "initials": [
+      [
+       "C",
+       "Clear · إظهار"
+      ],
+      [
+       "M",
+       "Merge · إدغام"
+      ],
+      [
+       "C",
+       "Change · إقلاب"
+      ],
+      [
+       "H",
+       "Hide · إخفاء"
+      ]
+     ]
+    },
+    {
+     "phrase": "Yes, No, Maybe, Why?",
+     "letters": "",
+     "how": "english",
+     "meaning": "Merge with a hum (idgham with ghunnah) into these four letters.",
+     "source": "English memory aid made for HURUF",
+     "initials": [
+      [
+       "Y",
+       "ي"
+      ],
+      [
+       "N",
+       "ن"
+      ],
+      [
+       "M",
+       "م"
+      ],
+      [
+       "W",
+       "و"
+      ]
+     ]
+    },
+    {
+     "phrase": "Lazy Rabbits don't hum.",
+     "letters": "",
+     "how": "english",
+     "meaning": "Merge into ل and ر without ghunnah.",
+     "source": "English memory aid made for HURUF",
+     "initials": [
+      [
+       "L",
+       "ل"
+      ],
+      [
+       "R",
+       "ر"
+      ]
+     ]
+    },
+    {
+     "phrase": "Before B, N turns to M.",
+     "letters": "",
+     "how": "english",
+     "meaning": "Iqlab: the noon becomes a hidden meem before ب, a bit like saying 'imput' for 'input'.",
+     "source": "English memory aid made for HURUF"
+    },
+    {
+     "phrase": "From the throat? Say the N out loud.",
+     "letters": "",
+     "how": "english",
+     "meaning": "Izhar: before the six throat letters the noon stays clear, with no hum added.",
+     "source": "English memory aid made for HURUF"
     }
    ]
   },
@@ -824,6 +964,30 @@
      "how": "note",
      "meaning": "\"Beware of hiding the meem before و and ف\": keep it clear (izhar shafawi) because they come from nearby points.",
      "source": "Tuhfat al-Atfal"
+    },
+    {
+     "phrase": "Hide by B, merge with M, show the rest.",
+     "letters": "",
+     "how": "english",
+     "meaning": "The three rules of meem sakinah: ikhfa shafawi before ب, idgham before م, izhar before every other letter.",
+     "source": "English memory aid made for HURUF"
+    },
+    {
+     "phrase": "Fish and Water keep the M clear.",
+     "letters": "",
+     "how": "english",
+     "meaning": "Take extra care before ف and و: they come from the lips too, so the meem is easy to hide by mistake.",
+     "source": "English memory aid made for HURUF",
+     "initials": [
+      [
+       "F",
+       "ف"
+      ],
+      [
+       "W",
+       "و"
+      ]
+     ]
     }
    ]
   },
@@ -933,7 +1097,15 @@
      "centerArabic": "الغنة"
     }
    ],
-   "tricks": []
+   "tricks": [
+    {
+     "phrase": "Shadda on N or M? Hum for two.",
+     "letters": "",
+     "how": "english",
+     "meaning": "Every نّ and مّ carries a ghunnah of 2 counts.",
+     "source": "English memory aid made for HURUF"
+    }
+   ]
   },
   {
    "id": "lam",
@@ -1057,6 +1229,20 @@
      "how": "first",
      "meaning": "Lam shamsiyyah: the first letter of each word gives the 14 letters the lam merges into.",
      "source": "Tuhfat al-Atfal"
+    },
+    {
+     "phrase": "The Sun hides the L; under the Moon you see it.",
+     "letters": "",
+     "how": "english",
+     "meaning": "Sun letters (shamsiyyah) swallow the lam of ال: ٱلشَّمْس. Moon letters (qamariyyah) let it be heard: ٱلْقَمَر.",
+     "source": "English memory aid made for HURUF"
+    },
+    {
+     "phrase": "After i, Allah's L is thin; after a or u, it's full.",
+     "letters": "",
+     "how": "english",
+     "meaning": "The lam of ٱللَّه is light after a kasra (بِسْمِ ٱللَّهِ) and heavy after a fatha or damma (وَٱللَّهُ).",
+     "source": "English memory aid made for HURUF"
     }
    ]
   },
@@ -1246,6 +1432,20 @@
      "how": "all",
      "meaning": "The seven letters that are always heavy.",
      "source": "al-Muqaddimah al-Jazariyyah"
+    },
+    {
+     "phrase": "Ri smiles, Ra and Ru open wide.",
+     "letters": "",
+     "how": "english",
+     "meaning": "A ra with kasra is light (the lips stretch like a smile); with fatha or damma it is heavy (the mouth opens or rounds).",
+     "source": "English memory aid made for HURUF"
+    },
+    {
+     "phrase": "Alif copies its neighbour.",
+     "letters": "",
+     "how": "english",
+     "meaning": "Alif is heavy after a heavy letter (قَالَ) and light after a light one (كَانَ).",
+     "source": "English memory aid made for HURUF"
     }
    ]
   },
@@ -1340,6 +1540,35 @@
      "how": "all",
      "meaning": "The five qalqalah letters.",
      "source": "al-Muqaddimah al-Jazariyyah"
+    },
+    {
+     "phrase": "Quick Tigers Bounce, Jump, Dash.",
+     "letters": "",
+     "how": "english",
+     "meaning": "The five qalqalah letters. Bounce is the echo they make with a sukun.",
+     "source": "English memory aid made for HURUF",
+     "initials": [
+      [
+       "Q",
+       "ق"
+      ],
+      [
+       "T",
+       "ط"
+      ],
+      [
+       "B",
+       "ب"
+      ],
+      [
+       "J",
+       "ج"
+      ],
+      [
+       "D",
+       "د"
+      ]
+     ]
     }
    ]
   },
@@ -1523,6 +1752,27 @@
      "how": "all",
      "meaning": "All 14 letters that open surahs (alif has no madd).",
      "source": "Tuhfat al-Atfal"
+    },
+    {
+     "phrase": "Madd letters stretch away.",
+     "letters": "ا و ي",
+     "how": "english",
+     "meaning": "The a, w and y in 'away' are the three madd letters: ا و ي.",
+     "source": "English memory aid made for HURUF"
+    },
+    {
+     "phrase": "2 alone, 4–5 near a hamza, 6 when the sukun lasts.",
+     "letters": "",
+     "how": "english",
+     "meaning": "Natural madd is 2 counts; a hamza after it makes 4 or 5; a permanent sukun (lazim: think 'lasting') makes 6.",
+     "source": "English memory aid made for HURUF"
+    },
+    {
+     "phrase": "'Arid Arrives when you stop.",
+     "letters": "",
+     "how": "english",
+     "meaning": "Madd 'arid lil-sukun only happens when you stop on the word: 2, 4 or 6 counts.",
+     "source": "English memory aid made for HURUF"
     }
    ]
   },
@@ -1623,7 +1873,29 @@
      ]
     }
    ],
-   "tricks": []
+   "tricks": [
+    {
+     "phrase": "Twins, Siblings, Neighbours.",
+     "letters": "",
+     "how": "english",
+     "meaning": "Twins (the same letter) always merge; Siblings (same point, ت د ط · ث ذ ظ · ب م) merge; Neighbours (close points, ل ر · ق ك) merge too.",
+     "source": "English memory aid made for HURUF",
+     "initials": [
+      [
+       "T",
+       "Mithlayn · مثلان"
+      ],
+      [
+       "S",
+       "Mutajanisayn · متجانسان"
+      ],
+      [
+       "N",
+       "Mutaqaribayn · متقاربان"
+      ]
+     ]
+    }
+   ]
   },
   {
    "id": "waqf",
@@ -1779,7 +2051,36 @@
      "title": "Starting again (ibtida)"
     }
    ],
-   "tricks": []
+   "tricks": [
+    {
+     "phrase": "Mim Must, La Leave it, Jim Just choose.",
+     "letters": "",
+     "how": "english",
+     "meaning": "م: you must stop. لا: don't stop, leave the reading going. ج: just choose, either is fine.",
+     "source": "English memory aid made for HURUF",
+     "initials": [
+      [
+       "M",
+       "م"
+      ],
+      [
+       "L",
+       "لا"
+      ],
+      [
+       "J",
+       "ج"
+      ]
+     ]
+    },
+    {
+     "phrase": "'Al' starts with a, a u-word with u, the rest with i.",
+     "letters": "",
+     "how": "english",
+     "meaning": "Starting on hamzat al-wasl: fatha for ال, damma when the third letter has a damma (ٱدْعُونِىٓ), otherwise kasra (ٱهْدِنَا).",
+     "source": "English memory aid made for HURUF"
+    }
+   ]
   },
   {
    "id": "special",
@@ -1893,7 +2194,15 @@
      "centerArabic": "رواية حفص"
     }
    ],
-   "tricks": []
+   "tricks": [
+    {
+     "phrase": "Crooked bed? Who? Nay!",
+     "letters": "",
+     "how": "english",
+     "meaning": "The four places of sakt, by their meanings: عِوَجًا (crookedness, 18:1), مَرْقَدِنَا (our bed, 36:52), مَنْ رَاقٍ (who will cure?, 75:27), بَلْ رَانَ (nay, it has covered, 83:14).",
+     "source": "English memory aid made for HURUF"
+    }
+   ]
   }
  ]
 }

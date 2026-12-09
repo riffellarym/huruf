@@ -40,8 +40,57 @@ function LettersExplorerCard({ compact = false }: { compact?: boolean }) {
 
 const FIRST_LETTER = /^(.[\u064B-\u065F\u0670\u06D6-\u06ED]*)([\s\S]*)$/u;
 
+/** English memory aid: capitalised word starts that stand for a letter are coloured. */
+function EnglishTrickCard({ t }: { t: LessonTrick }) {
+  const keys = [...(t.initials ?? [])];
+  let k = 0;
+  const parts = t.phrase.split(/(\s+)/);
+  return (
+    <li className="rounded-xl border border-dashed bg-background p-3 space-y-2" data-testid="lesson-trick-english">
+      <p className="font-serif text-xl leading-snug text-primary">
+        {parts.map((w, i) => {
+          const key = keys[k];
+          if (key && w.startsWith(key[0]) && /^[A-Z]/.test(w)) {
+            k += 1;
+            return (
+              <span key={i}>
+                <span className="text-[hsl(30_75%_36%)] font-bold" data-testid="trick-initial">{w[0]}</span>
+                {w.slice(1)}
+              </span>
+            );
+          }
+          return <span key={i}>{w}</span>;
+        })}
+      </p>
+      {t.initials && t.initials.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {t.initials.map(([letter, meaning], i) => (
+            <span key={i} className="inline-flex items-center gap-1.5 rounded-lg bg-accent/15 px-2 py-1 text-xs">
+              <span className="font-bold text-[hsl(30_75%_30%)]">{letter}</span>
+              <span aria-hidden>=</span>
+              <bdi dir="auto" className={/^[\u0600-\u06FF]/.test(meaning) ? "font-quran text-base" : ""}>{meaning}</bdi>
+            </span>
+          ))}
+        </div>
+      )}
+      {t.letters && (
+        <div className="flex flex-wrap items-center gap-1.5" dir="rtl" aria-label="Letters">
+          {t.letters.split(" ").map((l, i) => (
+            <span key={i} lang="ar" className="font-quran text-lg h-8 min-w-8 px-1.5 grid place-items-center rounded-lg bg-accent/15 text-[hsl(30_75%_30%)]">
+              {l}
+            </span>
+          ))}
+        </div>
+      )}
+      <p className="text-xs text-foreground/85">{t.meaning}</p>
+      <p className="text-[11px] text-muted-foreground">{t.source}</p>
+    </li>
+  );
+}
+
 /** A memory verse; in first-letter tricks the first letter of each word is coloured. */
 function TrickCard({ t }: { t: LessonTrick }) {
+  if (t.how === "english") return <EnglishTrickCard t={t} />;
   const words = t.phrase.split(/\s+/);
   return (
     <li className="rounded-xl border bg-background p-3 space-y-2" data-testid="lesson-trick">
@@ -219,11 +268,21 @@ function LessonPage({ id }: { id: string }) {
           <h2 id="tricks-heading" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground inline-flex items-center gap-1.5">
             <Lightbulb className="h-3.5 w-3.5 text-accent" aria-hidden /> Memory tricks
           </h2>
-          <ul className="grid gap-2.5">
-            {lesson.tricks.map((t, i) => (
-              <TrickCard key={i} t={t} />
+          {[
+            { label: "Classical verses", items: lesson.tricks.filter((t) => t.how !== "english") },
+            { label: "In English", items: lesson.tricks.filter((t) => t.how === "english") },
+          ]
+            .filter((g) => g.items.length > 0)
+            .map((g) => (
+              <div key={g.label} className="space-y-2">
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/80">{g.label}</h3>
+                <ul className="grid gap-2.5">
+                  {g.items.map((t, i) => (
+                    <TrickCard key={i} t={t} />
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
         </section>
       )}
 
