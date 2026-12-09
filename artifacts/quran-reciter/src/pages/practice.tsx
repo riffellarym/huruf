@@ -10,24 +10,11 @@ import type {
   AnalyzeRecitationResult,
   WordAnalysis,
 } from "@workspace/api-client-react";
-import { Link } from "wouter";
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, RefreshCw } from "lucide-react";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ReciteSection } from "@/components/recite-section";
 import { HowToFixPanel } from "@/components/how-to-fix-panel";
-import rawDrills from "@data/drills.json";
-import type { DrillConfig, DrillRule } from "@/pages/drill";
 import { cn } from "@/lib/utils";
-
-const DRILLS: DrillConfig[] = rawDrills as DrillConfig[];
-
-const DRILL_RULE_LABELS: Record<DrillRule, string> = {
-  qalqalah_end: "Qalqalah — end of word",
-  qalqalah_middle: "Qalqalah — middle of word",
-  ghunnah: "Ghunnah",
-  madd: "Madd",
-  tafkhim_tarqiq: "Tafkhim & Tarqiq",
-};
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -228,42 +215,8 @@ export default function Practice() {
   const activePos = wordPlaying ?? syncPos;
 
   return (
-    <div className="paper-grain min-h-[100dvh] flex flex-col">
-      {/* Header */}
-      <header className="px-5 pt-6 pb-4 max-w-2xl w-full mx-auto flex items-center justify-between gap-3 rise">
-        <div>
-          <h1 className="font-serif text-[28px] leading-none tracking-[0.18em] text-primary" data-testid="text-app-name">HURUF</h1>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground mt-1.5">Recitation practice studio</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link
-            href="/page"
-            data-testid="link-page-mode"
-            className={cn(
-              "min-h-[44px] px-3 rounded-xl border border-border bg-card/85 text-xs sm:text-sm font-medium text-foreground inline-flex items-center gap-1.5 hover:bg-secondary transition-colors",
-              FOCUS_RING,
-            )}
-          >
-            Page
-            <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-accent/20 text-foreground">
-              Exp
-            </span>
-          </Link>
-          <Link
-            href="/letters"
-            data-testid="link-letters"
-            className={cn(
-              "min-h-[44px] px-3.5 rounded-xl border border-border bg-card/85 text-xs sm:text-sm font-medium text-foreground inline-flex items-center gap-1.5 hover:bg-secondary transition-colors",
-              FOCUS_RING,
-            )}
-          >
-            Letters
-          </Link>
-          <span className="font-quran text-3xl text-accent leading-none hidden sm:inline" aria-hidden>حروف</span>
-        </div>
-      </header>
-
-      <main className="flex-1 w-full max-w-2xl mx-auto px-4 pb-40 space-y-4">
+    <div className="flex-1 flex flex-col">
+      <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-5 pb-40 space-y-4">
         {/* Picker */}
         <section className="rise rounded-2xl border bg-card/80 p-3 flex gap-2 items-center" style={{ animationDelay: ".08s" }}>
           <button data-testid="button-prev-ayah" onClick={prev} disabled={!hasPrev} aria-label="Previous ayah"
@@ -530,79 +483,13 @@ export default function Practice() {
           </section>
         )}
 
-        {/* Practice a rule (curated drills listed by rule) */}
-        {DRILLS.length > 0 && (
-          <section
-            aria-labelledby="practice-rule-heading"
-            className="rise rounded-2xl border bg-card/85 p-5 space-y-4"
-            style={{ animationDelay: ".28s" }}
-            data-testid="section-practice-a-rule"
-          >
-            <div>
-              <h2 id="practice-rule-heading" className="font-serif text-lg tracking-wide text-primary">
-                Practice a rule
-              </h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Short curated drills focused on one tajweed rule at a time
-              </p>
-            </div>
-
-            <div className="space-y-3.5">
-              {Array.from(
-                DRILLS.reduce((map, d) => {
-                  const list = map.get(d.rule) ?? [];
-                  list.push(d);
-                  map.set(d.rule, list);
-                  return map;
-                }, new Map<DrillRule, DrillConfig[]>()),
-              ).map(([rule, ruleDrills]) => (
-                <div key={rule} className="space-y-2">
-                  <h3 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                    {DRILL_RULE_LABELS[rule]}
-                  </h3>
-                  <div className="space-y-2">
-                    {ruleDrills.map((d) => (
-                      <Link
-                        key={d.id}
-                        href={`/drills/${d.id}`}
-                        data-testid={`link-drill-${d.id}`}
-                        className={cn(
-                          "min-h-[44px] rounded-xl border border-border bg-background/75 px-4 py-3 flex items-center justify-between gap-3 hover:bg-secondary/70 transition-colors",
-                          FOCUS_RING,
-                        )}
-                      >
-                        <div className="min-w-0 space-y-1">
-                          <p className="text-sm font-medium text-foreground leading-snug">
-                            {d.title_en}
-                          </p>
-                          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                            <span>
-                              {d.surah_name_en} ({d.surah}:{d.ayah_start}–{d.ayah_end})
-                            </span>
-                            {!d.reviewed && (
-                              <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-900">
-                                Not yet reviewed by a teacher
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
         <footer className="pt-2 pb-2 text-center text-xs text-muted-foreground" data-testid="text-attribution">
           Quran text and audio: Quran Foundation
         </footer>
       </main>
 
       {/* Player dock */}
-      <div className="fixed bottom-0 inset-x-0 z-40 px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+      <div className="fixed bottom-0 inset-x-0 lg:left-64 z-40 px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
         <div className="max-w-2xl mx-auto rounded-3xl border bg-card/95 backdrop-blur shadow-[0_-10px_40px_-20px_hsl(164_40%_20%/0.45)] p-3">
           <div className="h-1 rounded-full bg-muted overflow-hidden mb-3" data-testid="bar-progress">
             <div className="h-full w-full bg-accent origin-left" style={{ transform: `scaleX(${Math.min(progress, 1)})` }} />

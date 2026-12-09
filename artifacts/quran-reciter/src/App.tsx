@@ -1,12 +1,14 @@
 import { type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ErrorBoundary } from '@/components/error-boundary';
+import { AppShell } from '@/components/app-shell';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import NotFound from '@/pages/not-found';
 import Practice from '@/pages/practice';
 import LettersPage from '@/pages/letters';
 import PageMode from '@/pages/page-mode';
+import DrillsPage from '@/pages/drills';
 import DrillPage from '@/pages/drill';
 import {
   Route,
@@ -21,15 +23,18 @@ function Router() {
   return (
     // Keep a shared shell (sidebar, navbar) outside the boundary so it
     // survives a page crash.
-    <RoutedErrorBoundary>
-      <Switch>
-        <Route path="/" component={Practice} />
-        <Route path="/letters" component={LettersPage} />
-        <Route path="/page" component={PageMode} />
-        <Route path="/drills/:id" component={DrillPage} />
-        <Route component={NotFound} />
-      </Switch>
-    </RoutedErrorBoundary>
+    <AppShell>
+      <RoutedErrorBoundary>
+        <Switch>
+          <Route path="/" component={Practice} />
+          <Route path="/drills" component={DrillsPage} />
+          <Route path="/drills/:id" component={DrillPage} />
+          <Route path="/letters" component={LettersPage} />
+          <Route path="/page" component={PageMode} />
+          <Route component={NotFound} />
+        </Switch>
+      </RoutedErrorBoundary>
+    </AppShell>
   );
 }
 

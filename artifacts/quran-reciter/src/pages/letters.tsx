@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Link } from "wouter";
-import { ArrowLeft, ArrowLeftRight } from "lucide-react";
+import { ArrowLeftRight } from "lucide-react";
 import { MakhrajDiagram } from "@/components/makhraj-diagram";
 import {
   ARABIC_LETTERS,
@@ -32,46 +31,15 @@ export default function LettersPage() {
   };
 
   return (
-    <div className="paper-grain min-h-[100dvh] flex flex-col">
-      {/* Header */}
-      <header className="px-5 pt-6 pb-4 max-w-2xl w-full mx-auto flex items-center justify-between gap-3 rise">
-        <div>
-          <h1 className="font-serif text-[28px] leading-none tracking-[0.18em] text-primary">
-            HURUF
-          </h1>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-muted-foreground mt-1.5">
-            Arabic Letters &amp; Makharij
-          </p>
-        </div>
-        <nav aria-label="Main navigation" className="flex items-center gap-2">
-          <Link
-            href="/"
-            data-testid="link-practice"
-            className={cn(
-              "min-h-[44px] px-3.5 rounded-xl border border-border bg-card/85 text-sm font-medium text-foreground inline-flex items-center gap-1.5 hover:bg-secondary transition-colors",
-              FOCUS_RING,
-            )}
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden />
-            Ayah
-          </Link>
-          <Link
-            href="/page"
-            data-testid="link-page-mode"
-            className={cn(
-              "min-h-[44px] px-3 rounded-xl border border-border bg-card/85 text-sm font-medium text-foreground inline-flex items-center gap-1.5 hover:bg-secondary transition-colors",
-              FOCUS_RING,
-            )}
-          >
-            Page
-            <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-accent/20 text-foreground">
-              Exp
-            </span>
-          </Link>
-        </nav>
-      </header>
-
-      <main className="flex-1 w-full max-w-2xl mx-auto px-4 pb-16 space-y-5">
+    <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-6 pb-16 space-y-5">
+      <div className="rise space-y-1">
+        <h1 className="font-serif text-2xl tracking-wide text-primary">
+          Letters &amp; Makharij
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Explore all 17 articulation points and compare commonly confused letters.
+        </p>
+      </div>
         {/* Selected letter's makhraj card */}
         <section
           aria-labelledby="selected-letter-heading"
@@ -314,7 +282,6 @@ export default function LettersPage() {
         <footer className="pt-4 pb-2 text-center text-xs text-muted-foreground">
           Quran text and audio: Quran Foundation
         </footer>
-      </main>
-    </div>
+    </main>
   );
 }

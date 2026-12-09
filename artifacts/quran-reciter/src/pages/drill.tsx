@@ -471,31 +471,21 @@ export default function DrillPage() {
   }, [flatWords]);
 
   return (
-    <div className="paper-grain min-h-[100dvh] flex flex-col">
-      {/* Header */}
-      <header className="px-5 pt-6 pb-4 max-w-2xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 rise">
-        <div>
-          <h1 className="font-serif text-[26px] leading-none tracking-[0.16em] text-primary">
-            HURUF
-          </h1>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground mt-1.5">
-            Practice a Rule
-          </p>
+    <div className="flex-1 flex flex-col">
+      <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-5 pb-16 space-y-4">
+        <div className="rise">
+          <Link
+            href="/drills"
+            data-testid="link-back-drills"
+            className={cn(
+              "min-h-[44px] px-3.5 rounded-xl border border-border bg-card/85 text-sm font-medium text-foreground inline-flex items-center gap-2 hover:bg-secondary transition-colors",
+              FOCUS_RING,
+            )}
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+            All drills
+          </Link>
         </div>
-        <Link
-          href="/"
-          data-testid="link-back-home"
-          className={cn(
-            "min-h-[44px] px-4 rounded-xl border border-border bg-card/85 text-sm font-medium text-foreground inline-flex items-center gap-2 hover:bg-secondary transition-colors",
-            FOCUS_RING,
-          )}
-        >
-          <ArrowLeft className="h-4 w-4" aria-hidden />
-          Back to Ayah
-        </Link>
-      </header>
-
-      <main className="flex-1 w-full max-w-2xl mx-auto px-4 pb-16 space-y-4">
         {drillQ.isLoading ? (
           <div className="rounded-3xl border bg-card/85 p-6 space-y-4 animate-pulse">
             <div className="h-6 w-2/3 rounded bg-muted" />

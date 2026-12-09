@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "wouter";
 import {
-  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   Mic,
@@ -301,52 +299,24 @@ export default function PageMode() {
   }, [page]);
 
   return (
-    <div className="paper-grain min-h-[100dvh] flex flex-col">
-      {/* Header */}
-      <header className="px-5 pt-6 pb-4 max-w-2xl w-full mx-auto flex flex-wrap items-center justify-between gap-3 rise">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="font-serif text-[26px] leading-none tracking-[0.16em] text-primary">
-              HURUF
-            </h1>
-            <span
-              className="inline-flex items-center gap-1 rounded-full border border-accent/60 bg-accent/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground"
-              data-testid="badge-experimental"
-            >
-              <FlaskConical className="h-3 w-3 text-accent" aria-hidden />
-              Experimental
-            </span>
-          </div>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-muted-foreground mt-1.5">
-            Page Mode · Waqf &amp; Ibtida
-          </p>
+    <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-6 pb-16 space-y-4">
+      <div className="rise space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="font-serif text-2xl tracking-wide text-primary">
+            Page Mode
+          </h1>
+          <span
+            className="inline-flex items-center gap-1 rounded-full border border-accent/60 bg-accent/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground"
+            data-testid="badge-experimental"
+          >
+            <FlaskConical className="h-3 w-3 text-accent" aria-hidden />
+            Experimental
+          </span>
         </div>
-        <nav aria-label="Main navigation" className="flex items-center gap-2">
-          <Link
-            href="/"
-            data-testid="link-ayah-mode"
-            className={cn(
-              "min-h-[44px] px-3.5 rounded-xl border border-border bg-card/85 text-sm font-medium text-foreground inline-flex items-center gap-1.5 hover:bg-secondary transition-colors",
-              FOCUS_RING,
-            )}
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden />
-            Ayah
-          </Link>
-          <Link
-            href="/letters"
-            data-testid="link-letters"
-            className={cn(
-              "min-h-[44px] px-3.5 rounded-xl border border-border bg-card/85 text-sm font-medium text-foreground inline-flex items-center hover:bg-secondary transition-colors",
-              FOCUS_RING,
-            )}
-          >
-            Letters
-          </Link>
-        </nav>
-      </header>
-
-      <main className="flex-1 w-full max-w-2xl mx-auto px-4 pb-16 space-y-4">
+        <p className="text-sm text-muted-foreground">
+          Recite a full Mushaf page and check waqf (stopping) and ibtida (restarting).
+        </p>
+      </div>
         {/* Mushaf page picker */}
         <section className="rise rounded-2xl border bg-card/85 p-3 space-y-2.5">
           <div className="flex items-center gap-2">
@@ -869,7 +839,6 @@ export default function PageMode() {
         <footer className="pt-2 pb-2 text-center text-xs text-muted-foreground">
           Quran text and audio: Quran Foundation
         </footer>
-      </main>
-    </div>
+    </main>
   );
 }
