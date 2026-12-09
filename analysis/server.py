@@ -208,145 +208,47 @@ def hear(
     return "".join(out), probs, times, frames, taf_probs
 
 
-def sifat_group_spans(ref: imam.Ref) -> list[tuple[int, int]]:
-    """Map each ref.sifat group to its [start, end) range in ref.phonemes.
+def heard_sifat_groups(heard: str, taf_probs: np.ndarray, min_prob: float) -> list[list[Any]] | None:
+    """Heard tafkhim/tarqiq, one label per heard sound group, in imam.listen's heard_sifat format.
 
-    The sifat groups don't concatenate to exactly ref.phonemes (lengthened vowels such
-    as 'رََ' appear once in the group), so counting characters drifts and lands on the
-    wrong letter and word. Align the two strings instead.
-    """
-    groups = [s.phonemes for s in ref.sifat]
-    joined = "".join(groups)
-    owner: list[int] = []  # group index for each char of `joined`
-    for g_idx, g in enumerate(groups):
-        owner.extend([g_idx] * len(g))
+    The tafkhim head is a CTC level like the phonemes (the model was trained, from Muaalem, to emit
+    one label per sound group), so it is decoded the same way: argmax, collapse repeats, drop blanks.
+    Labels are paired with the heard groups by position, as Muaalem does. If the counts differ the
+    pairing would be a guess, so no sifat are returned (better say nothing than correct a reciter
+    who was right). A label below min_prob is left empty. The last item of each row is the label's
+    confidence, read by imam._sifat_notes."""
+    from quran_transcript import chunck_phonemes
 
-    lo = [None] * len(groups)
-    hi = [None] * len(groups)
-
-    def mark(g_idx: int, start: int, end: int) -> None:
-        lo[g_idx] = start if lo[g_idx] is None else min(lo[g_idx], start)
-        hi[g_idx] = end if hi[g_idx] is None else max(hi[g_idx], end)
-
-    for tag, i1, i2, j1, j2 in Levenshtein.opcodes(joined, ref.phonemes):
-        if tag in ("equal", "replace"):
-            n = min(i2 - i1, j2 - j1)
-            for k in range(n):
-                mark(owner[i1 + k], j1 + k, j1 + k + 1)
-            if tag == "replace" and j2 - j1 > n and i2 > i1:
-                mark(owner[i2 - 1], j1 + n, j2)
-        elif tag == "insert" and i1 > 0:
-            # extra chars in ref.phonemes (e.g. a doubled vowel) belong to the group before
-            mark(owner[i1 - 1], j1, j2)
-
-    spans: list[tuple[int, int]] = []
-    prev_end = 0
-    for g_idx in range(len(groups)):
-        if lo[g_idx] is None:
-            spans.append((prev_end, prev_end))
-        else:
-            spans.append((lo[g_idx], hi[g_idx]))
-            prev_end = hi[g_idx]
-    return spans
+    if not heard or taf_probs.shape[0] == 0:
+        return None
+    groups = chunck_phonemes(heard)
+    vocab = modeling.SIFAT["tafkheem_or_taqeeq"]
+    ids = taf_probs.argmax(-1)
+    labels: list[tuple[str, float]] = []
+    t, n = 0, len(ids)
+    while t < n:
+        idx, start = int(ids[t]), t
+        while t + 1 < n and int(ids[t + 1]) == idx:
+            t += 1
+        if idx != 0 and idx - 1 < len(vocab):
+            labels.append((vocab[idx - 1], float(taf_probs[start : t + 1, idx].mean())))
+        t += 1
+    if len(labels) != len(groups):
+        return None
+    slot = 1 + imam.SIFAT.index("tafkheem_or_taqeeq")
+    rows: list[list[Any]] = []
+    for g, (label, prob) in zip(groups, labels):
+        row: list[Any] = [g] + [None] * len(imam.SIFAT)
+        if prob >= min_prob:
+            row[slot] = label
+        row.append(prob)
+        rows.append(row)
+    return rows
 
 
-def extract_tafkhim_notes(
-    ref: imam.Ref,
-    heard: str,
-    ph_frames: list[int],
-    taf_probs: np.ndarray,
-    sifa_min_prob: float | None = None,
-) -> dict[int, list[dict[str, Any]]]:
-    """Compare heard tafkhim/tarqiq against expected ref.sifat for every matched letter."""
-    per_word: dict[int, list[dict[str, Any]]] = {}
-    if not heard or not ph_frames or taf_probs.shape[0] == 0:
-        return per_word
-
-    # Map each ref phoneme index -> aligned heard phoneme index (only on exact letter match)
-    ref_to_heard: dict[int, int] = {}
-    for tag, i1, i2, j1, j2 in Levenshtein.opcodes(ref.phonemes, heard):
-        if tag == "equal":
-            for offset in range(i2 - i1):
-                ref_to_heard[i1 + offset] = j1 + offset
-
-    taf_vocab = modeling.SIFAT["tafkheem_or_taqeeq"]  # ['mofakham', 'moraqaq', 'low_mofakham']
-    n_frames = taf_probs.shape[0]
-
-    for s, (a, z) in zip(ref.sifat, sifat_group_spans(ref)):
-        group_ph = s.phonemes
-        if z <= a:
-            continue
-
-        want = getattr(s, "tafkheem_or_taqeeq", None)
-        if not want or want not in (HEAVY_LABELS | LIGHT_LABELS):
-            continue
-
-        # Identify the primary Arabic letter of this sound group
-        base_letters = [ch for ch in group_ph if ch not in VOWEL_OR_AUX]
-        if not base_letters:
-            continue
-        letter = base_letters[0]
-
-        # Collect matched heard frames for this sound group
-        matched_frames = [
-            ph_frames[ref_to_heard[r_idx]]
-            for r_idx in range(a, z)
-            if r_idx in ref_to_heard and ref_to_heard[r_idx] < len(ph_frames)
-        ]
-        if not matched_frames:
-            continue
-
-        f_start = max(0, min(matched_frames) - 1)
-        f_end = min(n_frames, max(matched_frames) + 2)
-        window = taf_probs[f_start:f_end, 1:]  # exclude CTC blank index 0
-        if window.size == 0:
-            continue
-
-        # Pick the highest-confidence non-blank tafkhim/tarqiq prediction in the frame window
-        peak_per_class = window.max(axis=0)
-        best_cls = int(peak_per_class.argmax())
-        best_prob = float(peak_per_class[best_cls])
-        if best_prob < (SIFA_MIN_PROB if sifa_min_prob is None else sifa_min_prob):
-            continue
-
-        have = taf_vocab[best_cls]
-        want_heavy = want in HEAVY_LABELS
-        have_heavy = have in HEAVY_LABELS
-
-        if want_heavy == have_heavy:
-            continue  # Same tafkhim/tarqiq family (treats mofakham & low_mofakham as heavy)
-
-        word_idx = next((k for k, (wa, wz) in enumerate(ref.spans) if wa <= a < wz), None)
-        if word_idx is None:
-            continue
-
-        orig_word_idx = ref.index[word_idx] if word_idx < len(ref.index) else word_idx
-
-        if want_heavy and not have_heavy:
-            per_word.setdefault(orig_word_idx, []).append(
-                {
-                    "type": "tafkhim",
-                    "expectedLetter": letter,
-                    "heardLetter": letter,
-                    "remark": f"{letter}: said light (tarqiq), should be heavy (tafkhim).",
-                    "confidence": round(best_prob, 3),
-                }
-            )
-        else:
-            per_word.setdefault(orig_word_idx, []).append(
-                {
-                    "type": "tarqiq",
-                    "expectedLetter": letter,
-                    "heardLetter": letter,
-                    "remark": f"{letter}: said heavy (tafkhim), should be light (tarqiq).",
-                    "confidence": round(best_prob, 3),
-                }
-            )
-
-    return per_word
-
-
-def map_mistake_type(rule: str) -> str:
+def map_mistake_type(rule: str, expected: Any = None) -> str:
+    if rule == "tafkheem_or_taqeeq":
+        return "tafkhim" if expected in HEAVY_LABELS else "tarqiq"
     if rule == "letter":
         return "wrong letter"
     if rule == "vowel":
@@ -437,9 +339,11 @@ def analyze_audio(
     inf_ms = (time.perf_counter() - t_inf0) * 1000
 
     ref = imam.recited(spoken_words, heard, riwaya="hafs")
+    heard_sifat = heard_sifat_groups(heard, taf_probs, SIFA_MIN_PROB if sifa_min_prob is None else sifa_min_prob)
     imam_words = imam.listen(
         ref,
         heard,
+        heard_sifat=heard_sifat,
         heard_probs=probs,
         heard_times=times,
         min_prob=MIN_PROB if min_prob is None else min_prob,
@@ -452,8 +356,6 @@ def analyze_audio(
         w_idx = entry.get("index", 0)
         if 0 <= w_idx < len(spoken_words):
             notes_by_idx[w_idx].extend(entry.get("notes", []))
-
-    tafkhim_by_idx = extract_tafkhim_notes(ref, heard, ph_frames, taf_probs, sifa_min_prob)
 
     words_out: list[dict[str, Any]] = []
     for i, (orig_pos, word_text) in enumerate(spoken_pairs):
@@ -468,7 +370,7 @@ def analyze_audio(
         for n in raw_notes:
             rule = str(n.get("rule", ""))
             sev = str(n.get("severity", "khafi"))
-            m_type = map_mistake_type(rule)
+            m_type = map_mistake_type(rule, n.get("expected"))
             remark = str((n.get("msg") or {}).get("en", "")).strip()
             if not remark:
                 continue
@@ -494,16 +396,6 @@ def analyze_audio(
                     "rule": rule,
                 }
             )
-
-        # Append per-letter tafkhim/tarqiq mismatches (tajweed -> minor/amber) unless word was skipped
-        if not has_missed:
-            for tm in tafkhim_by_idx.get(i, []):
-                dedup_key = (tm["type"], tm["remark"])
-                if dedup_key in seen_remarks:
-                    continue
-                seen_remarks.add(dedup_key)
-                has_minor = True
-                mistakes.append(tm)
 
         if has_missed:
             word_status = "missed"
@@ -540,7 +432,10 @@ def analyze_audio(
         "words": words_out,
     }
     if debug:
-        result["debug"] = {"engine": engine, "heard": heard, "expected": ref.phonemes, "inferenceMs": round(inf_ms)}
+        result["debug"] = {
+            "engine": engine, "heard": heard, "expected": ref.phonemes, "inferenceMs": round(inf_ms),
+            "sifatAligned": heard_sifat is not None,
+        }
     return result
 
 

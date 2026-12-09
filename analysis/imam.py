@@ -486,7 +486,8 @@ def _sifat_notes(ref, heard_sifat, notes, langs):
                 letter = strip_len(p)[:1] or p[:1]
                 if letter not in SIFA_LETTERS: continue
                 if {want, have} == {'mofakham', 'low_mofakham'}: continue  # degrees of the same tafkhim
-                notes[w].append({'rule': attr, 'severity': 'khafi', 'expected': want, 'heard': have, 'pos': a,
+                conf = g[1 + len(SIFAT)] if len(g) > 1 + len(SIFAT) else 1.0  # HURUF: label confidence
+                notes[w].append({'rule': attr, 'severity': 'khafi', 'expected': want, 'heard': have, 'pos': a, 'conf': conf,
                                  'msg': {l: _msg('sifa', l, letter=letter, want=names[want][0], heard=names[have][0],
                                                  want_en=names[want][1], heard_en=names[have][1],
                                                  want_fr=names[want][2], heard_fr=names[have][2]) for l in langs}})
