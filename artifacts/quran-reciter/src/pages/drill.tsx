@@ -45,7 +45,12 @@ export type DrillRule =
   | "qalqalah_middle"
   | "ghunnah"
   | "madd"
-  | "tafkhim_tarqiq";
+  | "tafkhim_tarqiq"
+  | "noon_sakinah"
+  | "meem_sakinah"
+  | "lam_shamsiyyah"
+  | "makharij"
+  | "heavy_light";
 
 export interface DrillConfig {
   id: string;
@@ -58,6 +63,12 @@ export interface DrillConfig {
   ayah_end: number;
   source: string;
   reviewed: boolean;
+  /** Lesson this drill practises (id in data/lessons.json). */
+  lesson?: string;
+  target_classes?: string[];
+  target_letters?: string;
+  /** Mistake types that count against the target letters. */
+  score?: string[];
 }
 
 interface TajweedSegment {
@@ -97,10 +108,16 @@ const RULE_DISPLAY_NAME: Record<DrillRule, string> = {
   qalqalah_middle: "Qalqalah",
   ghunnah: "Ghunnah",
   madd: "Madd",
-  tafkhim_tarqiq: "Tafkhim & Tarqiq",
+  tafkhim_tarqiq: "Heavy & light ra",
+  noon_sakinah: "Noon sakinah & tanween",
+  meem_sakinah: "Meem sakinah",
+  lam_shamsiyyah: "Lam shamsiyyah",
+  makharij: "Makharij",
+  heavy_light: "Heavy & light letters",
 };
 
-function isTargetMistakeForRule(rule: DrillRule, mistakeType: string): boolean {
+function isTargetMistakeForRule(rule: DrillRule, mistakeType: string, score?: string[]): boolean {
+  if (score) return score.includes(mistakeType);
   if (rule === "qalqalah_end" || rule === "qalqalah_middle") return mistakeType === "qalqalah";
   if (rule === "ghunnah") return mistakeType === "ghunnah";
   if (rule === "madd") return mistakeType === "madd";
@@ -414,8 +431,8 @@ export default function DrillPage() {
       const wa = analysisByGlobalPos.get(fw.globalPos);
       if (!wa) continue;
 
-      const targetMistakes = wa.mistakes.filter((m) => isTargetMistakeForRule(drill.rule, m.type));
-      const nonTargetMistakes = wa.mistakes.filter((m) => !isTargetMistakeForRule(drill.rule, m.type));
+      const targetMistakes = wa.mistakes.filter((m) => isTargetMistakeForRule(drill.rule, m.type, drill.score));
+      const nonTargetMistakes = wa.mistakes.filter((m) => !isTargetMistakeForRule(drill.rule, m.type, drill.score));
 
       if (fw.word.targetMarkCount > 0) {
         if (wa.status === "missed") {
@@ -588,7 +605,7 @@ export default function DrillPage() {
                         const hasTargetMissed =
                           wa &&
                           (wa.status === "missed" ||
-                            wa.mistakes.some((m) => isTargetMistakeForRule(drill.rule, m.type)));
+                            wa.mistakes.some((m) => isTargetMistakeForRule(drill.rule, m.type, drill.score)));
                         const hasAnyIssue = wa && wa.status !== "correct";
                         const canOpenFix = Boolean(hasAnyIssue && meta);
 

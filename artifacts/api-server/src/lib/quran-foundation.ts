@@ -499,7 +499,12 @@ export type DrillRule =
   | "qalqalah_middle"
   | "ghunnah"
   | "madd"
-  | "tafkhim_tarqiq";
+  | "tafkhim_tarqiq"
+  | "noon_sakinah"
+  | "meem_sakinah"
+  | "lam_shamsiyyah"
+  | "makharij"
+  | "heavy_light";
 
 export interface DrillConfig {
   id: string;
@@ -512,6 +517,14 @@ export interface DrillConfig {
   ayah_end: number;
   source: string;
   reviewed: boolean;
+  /** Lesson this drill practises (id in data/lessons.json). */
+  lesson?: string;
+  /** Quran Foundation tajweed classes to mark as targets (overrides the rule's default). */
+  target_classes?: string[];
+  /** Letters to mark as targets (space separated), for rules the tajweed markup doesn't tag. */
+  target_letters?: string;
+  /** Mistake types that count against the targets. */
+  score?: string[];
 }
 
 export interface TajweedSegment {
@@ -553,8 +566,11 @@ export interface DrillDetailResponse {
   } | null;
 }
 
-function isTargetTajweedClass(rule: DrillRule, cls: string | null): boolean {
+function isTargetTajweedClass(drill: DrillConfig, cls: string | null): boolean {
   if (!cls) return false;
+  if (drill.target_classes) return drill.target_classes.includes(cls);
+  if (drill.target_letters) return false;
+  const rule = drill.rule;
   if (rule === "qalqalah_end" || rule === "qalqalah_middle") {
     return cls === "qalaqah";
   }
@@ -620,14 +636,46 @@ export function parseTajweedSegments(html: string): TajweedPart[][] {
   return words.filter((w) => w.length > 0);
 }
 
-function parseTajweedWords(html: string, rule: DrillRule): TajweedSegment[][] {
+function parseTajweedWords(html: string, drill: DrillConfig): TajweedSegment[][] {
   return parseTajweedSegments(html).map((word) =>
-    word.map((p) => ({
-      text: p.text,
-      tajweedClass: p.rule,
-      isTarget: isTargetTajweedClass(rule, p.rule),
-    })),
+    markTargetLetters(
+      word.map((p) => ({
+        text: p.text,
+        tajweedClass: p.rule,
+        isTarget: isTargetTajweedClass(drill, p.rule),
+      })),
+      drill.target_letters,
+    ),
   );
+}
+
+const COMBINING = /[\u064B-\u065F\u0670\u06D6-\u06ED]/;
+
+/** Split segments so each target letter (with its vowel marks) is its own target segment. */
+export function markTargetLetters(segments: TajweedSegment[], letters: string | undefined): TajweedSegment[] {
+  if (!letters) return segments;
+  const set = new Set(letters.split(/\s+/).filter(Boolean));
+  const out: TajweedSegment[] = [];
+  for (const seg of segments) {
+    let buf = "";
+    let bufTarget = false;
+    const flush = () => {
+      if (buf) out.push({ text: buf, tajweedClass: seg.tajweedClass, isTarget: seg.isTarget || bufTarget });
+      buf = "";
+    };
+    for (const ch of seg.text) {
+      if (COMBINING.test(ch)) {
+        buf += ch; // marks stay with their letter
+        continue;
+      }
+      const isTarget = set.has(ch);
+      if (isTarget || bufTarget) flush();
+      buf += ch;
+      bufTarget = isTarget;
+    }
+    flush();
+  }
+  return out;
 }
 
 const IS_LETTER = /\p{L}/u;
@@ -821,8 +869,15 @@ export async function getDrillDetail(drill: DrillConfig): Promise<DrillDetailRes
     per_page: "50",
   });
 
+  const firstPage = Math.floor((drill.ayah_start - 1) / 50) + 1;
+  const lastPage = Math.floor((drill.ayah_end - 1) / 50) + 1;
+  const pages = Array.from({ length: lastPage - firstPage + 1 }, (_, i) => firstPage + i);
   const [versesRes, audioRes] = await Promise.all([
-    qfProdGet<{ verses?: QfVerse[] }>(`/verses/by_chapter/${drill.surah}?${query.toString()}`),
+    Promise.all(
+      pages.map((page) =>
+        qfProdGet<{ verses?: QfVerse[] }>(`/verses/by_chapter/${drill.surah}?${query.toString()}&page=${page}`),
+      ),
+    ).then((rs) => ({ verses: rs.flatMap((r) => r.verses ?? []) })),
     qfProdGet<{ audio_file?: ChapterAudioFile }>(
       `/chapter_recitations/${husary.id}/${drill.surah}?segments=true`,
     ).catch(() => ({ audio_file: undefined })),
@@ -844,7 +899,7 @@ export async function getDrillDetail(drill: DrillConfig): Promise<DrillDetailRes
 
   const verses: DrillVerseItem[] = filtered.map((v) => {
     const tajweedWordSegs = v.text_uthmani_tajweed
-      ? parseTajweedWords(v.text_uthmani_tajweed, drill.rule)
+      ? parseTajweedWords(v.text_uthmani_tajweed, drill)
       : [];
 
     let spokenIdx = 0;
@@ -856,9 +911,12 @@ export async function getDrillDetail(drill: DrillConfig): Promise<DrillDetailRes
       let targetMarkCount = 0;
 
       if (charType === "word") {
-        segments = tajweedWordSegs[spokenIdx] ?? [
-          { text: w.text_uthmani ?? w.text ?? "", tajweedClass: null, isTarget: false },
-        ];
+        segments =
+          tajweedWordSegs[spokenIdx] ??
+          markTargetLetters(
+            [{ text: w.text_uthmani ?? w.text ?? "", tajweedClass: null, isTarget: false }],
+            drill.target_letters,
+          );
         spokenIdx += 1;
         targetMarkCount = segments.filter((s) => s.isTarget).length;
         verseTargetMarks += targetMarkCount;

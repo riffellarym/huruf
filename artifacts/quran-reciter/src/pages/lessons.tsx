@@ -2,6 +2,8 @@ import { Link, useRoute } from "wouter";
 import { ArrowLeft, ArrowRight, BookMarked, ChevronRight, Info, Lightbulb, ScanFace } from "lucide-react";
 import { LessonDiagram } from "@/components/lesson-diagram";
 import { LessonVerseExample } from "@/components/lesson-verse";
+import rawDrills from "@data/drills.json";
+import type { DrillConfig } from "@/pages/drill";
 import { LESSONS, LESSONS_NOTE, lessonById, type LessonTrick } from "@/lib/lessons";
 import { cn } from "@/lib/utils";
 
@@ -295,6 +297,38 @@ function LessonPage({ id }: { id: string }) {
           ))}
         </ul>
       </section>
+
+      {(() => {
+        const drills = (rawDrills as DrillConfig[]).filter((d) => d.lesson === lesson.id);
+        if (drills.length === 0) return null;
+        return (
+          <section className="rise rounded-2xl border bg-card/90 p-4 sm:p-5 space-y-3" aria-labelledby="drills-heading">
+            <h2 id="drills-heading" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              Practise this rule
+            </h2>
+            <ul className="space-y-2">
+              {drills.map((d) => (
+                <li key={d.id}>
+                  <Link
+                    href={`/drills/${d.id}`}
+                    data-testid={`link-lesson-drill-${d.id}`}
+                    className={cn("min-h-[52px] rounded-xl border bg-background px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-secondary/70", FOCUS_RING)}
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium">{d.title_en}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {d.surah_name_en} {d.surah}:{d.ayah_start}
+                        {d.ayah_end !== d.ayah_start ? `–${d.ayah_end}` : ""}
+                      </span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })()}
 
       {lesson.links.length > 0 && (
         <div className="flex flex-wrap gap-2">

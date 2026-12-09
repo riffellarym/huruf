@@ -1,31 +1,22 @@
 import { Link } from "wouter";
 import { ChevronRight, Info, Sparkles } from "lucide-react";
 import rawDrills from "@data/drills.json";
-import type { DrillConfig, DrillRule } from "@/pages/drill";
+import type { DrillConfig } from "@/pages/drill";
 import { cn } from "@/lib/utils";
+import { LESSONS } from "@/lib/lessons";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 const DRILLS: DrillConfig[] = rawDrills as DrillConfig[];
 
-const DRILL_RULE_LABELS: Record<DrillRule, string> = {
-  qalqalah_end: "Qalqalah — end of word",
-  qalqalah_middle: "Qalqalah — middle of word",
-  ghunnah: "Ghunnah",
-  madd: "Madd",
-  tafkhim_tarqiq: "Tafkhim & Tarqiq",
-};
 
 export default function DrillsPage() {
-  const grouped = Array.from(
-    DRILLS.reduce((map, d) => {
-      const list = map.get(d.rule) ?? [];
-      list.push(d);
-      map.set(d.rule, list);
-      return map;
-    }, new Map<DrillRule, DrillConfig[]>()),
-  );
+  // Grouped by the lesson each drill practises, in lesson order
+  const grouped = LESSONS.map((lesson) => ({
+    lesson,
+    drills: DRILLS.filter((d) => (d.lesson ?? "qalqalah") === lesson.id),
+  })).filter((g) => g.drills.length > 0);
 
   return (
     <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-6 pb-16 space-y-5">
@@ -37,18 +28,24 @@ export default function DrillsPage() {
           </h1>
         </div>
         <p className="text-sm text-muted-foreground">
-          Short curated drills focused on one tajweed rule at a time, using Quran Foundation tajweed markup.
+          Short passages to practise one rule at a time, grouped by lesson. The letters to watch are
+          highlighted; record yourself and HURUF checks just that rule.
         </p>
       </div>
 
       <div className="space-y-5" data-testid="list-rule-drills">
-        {grouped.map(([rule, ruleDrills]) => (
-          <section key={rule} className="rise rounded-2xl border bg-card/85 p-5 space-y-3">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-              {DRILL_RULE_LABELS[rule]}
-            </h2>
+        {grouped.map(({ lesson, drills }) => (
+          <section key={lesson.id} className="rise rounded-2xl border bg-card/85 p-5 space-y-3" data-testid={`group-drills-${lesson.id}`}>
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                Lesson {lesson.number} · {lesson.title}
+              </h2>
+              <Link href={`/lessons/${lesson.id}`} className={cn("text-xs font-medium text-primary underline underline-offset-2 shrink-0 rounded", FOCUS_RING)}>
+                Read the lesson
+              </Link>
+            </div>
             <div className="space-y-2.5">
-              {ruleDrills.map((d) => (
+              {drills.map((d) => (
                 <Link
                   key={d.id}
                   href={`/drills/${d.id}`}

@@ -9,7 +9,8 @@
     "ayah_start": 1,
     "ayah_end": 4,
     "source": "Quran Foundation Uthmani Tajweed markup (Surah 112:1-4)",
-    "reviewed": false
+    "reviewed": false,
+    "lesson": "qalqalah"
   },
   {
     "id": "qalqalah-end-falaq",
@@ -21,7 +22,8 @@
     "ayah_start": 1,
     "ayah_end": 5,
     "source": "Quran Foundation Uthmani Tajweed markup (Surah 113:1-5)",
-    "reviewed": false
+    "reviewed": false,
+    "lesson": "qalqalah"
   },
   {
     "id": "qalqalah-middle-adiyat",
@@ -33,6 +35,326 @@
     "ayah_start": 1,
     "ayah_end": 5,
     "source": "Quran Foundation Uthmani Tajweed markup (Surah 100:1-5)",
-    "reviewed": false
+    "reviewed": false,
+    "lesson": "qalqalah"
+  },
+  {
+    "id": "throat-letters-asr",
+    "rule": "makharij",
+    "lesson": "makharij",
+    "title_en": "The throat letters ء ه ع ح غ خ",
+    "explanation_en": "Each throat letter has its own depth: ء ه from the deepest part, ع ح from the middle, غ خ nearest the mouth. Surah Al-'Asr uses almost all of them in three short ayat; keep each one distinct.",
+    "surah": 103,
+    "surah_name_en": "Al-'Asr",
+    "ayah_start": 1,
+    "ayah_end": 3,
+    "source": "Uthmani text (target letters marked by HURUF) (Surah 103:1-3)",
+    "reviewed": false,
+    "target_letters": "ء أ إ ؤ ئ ه ع ح غ خ",
+    "score": [
+      "wrong letter",
+      "dropped",
+      "added"
+    ]
+  },
+  {
+    "id": "ha-vs-haa-fatiha",
+    "rule": "makharij",
+    "lesson": "makharij",
+    "title_en": "ح and ه: two different letters",
+    "explanation_en": "ح is a smooth, breathy squeeze from the middle of the throat; ه is a light breath from the deepest part. Mixing them changes the word. Al-Fatihah has both in its first ayat.",
+    "surah": 1,
+    "surah_name_en": "Al-Fatihah",
+    "ayah_start": 1,
+    "ayah_end": 4,
+    "source": "Uthmani text (target letters marked by HURUF) (Surah 1:1-4)",
+    "reviewed": false,
+    "target_letters": "ح ه",
+    "score": [
+      "wrong letter",
+      "dropped",
+      "added"
+    ]
+  },
+  {
+    "id": "heavy-light-tariq",
+    "rule": "heavy_light",
+    "lesson": "sifat",
+    "title_en": "Heavy letters and their light twins",
+    "explanation_en": "ص ط ظ ق are heavy (the back of the tongue rises); س ت ذ ك are their light twins. A light ص becomes س and changes the meaning. At-Tariq puts them side by side.",
+    "surah": 86,
+    "surah_name_en": "At-Tariq",
+    "ayah_start": 1,
+    "ayah_end": 4,
+    "source": "Uthmani text (target letters marked by HURUF) (Surah 86:1-4)",
+    "reviewed": false,
+    "target_letters": "ص س ط ت ظ ذ ق ك",
+    "score": [
+      "wrong letter",
+      "dropped",
+      "added"
+    ]
+  },
+  {
+    "id": "noon-idgham-zalzalah",
+    "rule": "noon_sakinah",
+    "lesson": "noon",
+    "title_en": "Idgham: merging the noon",
+    "explanation_en": "A noon sakinah or tanween before ي ن م و merges with a 2-count ghunnah; before ل ر it merges with no ghunnah. Az-Zalzalah is full of tanween meeting these letters.",
+    "surah": 99,
+    "surah_name_en": "Az-Zalzalah",
+    "ayah_start": 1,
+    "ayah_end": 8,
+    "source": "Quran Foundation Uthmani Tajweed markup (Surah 99:1-8)",
+    "reviewed": false,
+    "target_classes": [
+      "idgham_ghunnah",
+      "idgham_wo_ghunnah"
+    ],
+    "score": [
+      "ghunnah",
+      "dropped",
+      "added"
+    ]
+  },
+  {
+    "id": "noon-ikhfa-tariq",
+    "rule": "noon_sakinah",
+    "lesson": "noon",
+    "title_en": "Ikhfa: hiding the noon",
+    "explanation_en": "Before the 15 ikhfa letters, hide the noon: the tongue doesn't touch, the sound moves to the nose for 2 counts, ready for the next letter. At-Tariq has many.",
+    "surah": 86,
+    "surah_name_en": "At-Tariq",
+    "ayah_start": 1,
+    "ayah_end": 10,
+    "source": "Quran Foundation Uthmani Tajweed markup (Surah 86:1-10)",
+    "reviewed": false,
+    "target_classes": [
+      "ikhafa"
+    ],
+    "score": [
+      "ghunnah"
+    ]
+  },
+  {
+    "id": "noon-iqlab-baqarah",
+    "rule": "noon_sakinah",
+    "lesson": "noon",
+    "title_en": "Iqlab: noon becomes a hidden meem",
+    "explanation_en": "Before ب, the noon turns into a meem hidden on the lips, with a 2-count ghunnah. Ayat al-Kursi's neighbour, 2:256, has it twice.",
+    "surah": 2,
+    "surah_name_en": "Al-Baqarah",
+    "ayah_start": 256,
+    "ayah_end": 256,
+    "source": "Quran Foundation Uthmani Tajweed markup (Surah 2:256-256)",
+    "reviewed": false,
+    "target_classes": [
+      "iqlab"
+    ],
+    "score": [
+      "ghunnah",
+      "wrong letter"
+    ]
+  },
+  {
+    "id": "noon-review-humazah",
+    "rule": "noon_sakinah",
+    "lesson": "noon",
+    "title_en": "Noon sakinah and tanween: all rules",
+    "explanation_en": "A review of idgham with and without ghunnah, iqlab and ikhfa in one short surah.",
+    "surah": 104,
+    "surah_name_en": "Al-Humazah",
+    "ayah_start": 1,
+    "ayah_end": 9,
+    "source": "Quran Foundation Uthmani Tajweed markup (Surah 104:1-9)",
+    "reviewed": false,
+    "target_classes": [
+      "ikhafa",
+      "iqlab",
+      "idgham_ghunnah",
+      "idgham_wo_ghunnah"
+    ],
+    "score": [
+      "ghunnah",
+      "dropped",
+      "added"
+    ]
+  },
+  {
+    "id": "meem-fil",
+    "rule": "meem_sakinah",
+    "lesson": "meem",
+    "title_en": "Ikhfa shafawi: meem before ب",
+    "explanation_en": "A meem sakinah before ب is hidden on the lips with a 2-count ghunnah: تَرْمِيهِم بِحِجَارَةٍ. Elsewhere keep the meem clear.",
+    "surah": 105,
+    "surah_name_en": "Al-Fil",
+    "ayah_start": 1,
+    "ayah_end": 5,
+    "source": "Quran Foundation Uthmani Tajweed markup (Surah 105:1-5)",
+    "reviewed": false,
+    "target_classes": [
+      "ikhafa_shafawi",
+      "idgham_shafawi"
+    ],
+    "score": [
+      "ghunnah"
+    ]
+  },
+  {
+    "id": "meem-quraysh",
+    "rule": "meem_sakinah",
+    "lesson": "meem",
+    "title_en": "Idgham shafawi: meem into meem",
+    "explanation_en": "A meem sakinah before another meem merges into it with a 2-count ghunnah. Quraysh repeats it four times.",
+    "surah": 106,
+    "surah_name_en": "Quraysh",
+    "ayah_start": 1,
+    "ayah_end": 4,
+    "source": "Quran Foundation Uthmani Tajweed markup (Surah 106:1-4)",
+    "reviewed": false,
+    "target_classes": [
+      "idgham_shafawi",
+      "ikhafa_shafawi"
+    ],
+    "score": [
+      "ghunnah"
+    ]
+  },
+  {
+    "id": "ghunnah-nas",
+    "rule": "ghunnah",
+    "lesson": "ghunnah",
+    "title_en": "Ghunnah on نّ and مّ",
+    "explanation_en": "Every noon and meem with a shadda carries a full 2-count ghunnah. In An-Nas, ٱلنَّاسِ comes back again and again.",
+    "surah": 114,
+    "surah_name_en": "An-Nas",
+    "ayah_start": 1,
+    "ayah_end": 6,
+    "source": "Quran Foundation Uthmani Tajweed markup (Surah 114:1-6)",
+    "reviewed": false,
+    "target_classes": [
+      "ghunnah"
+    ],
+    "score": [
+      "ghunnah"
+    ]
+  },
+  {
+    "id": "lam-fatiha",
+    "rule": "lam_shamsiyyah",
+    "lesson": "lam",
+    "title_en": "Lam shamsiyyah: the silent lam",
+    "explanation_en": "Before a sun letter, the lam of ال is silent and the next letter is doubled: ٱلرَّحْمَـٰنِ, ٱلصِّرَٰطَ. Don't pronounce the lam.",
+    "surah": 1,
+    "surah_name_en": "Al-Fatihah",
+    "ayah_start": 1,
+    "ayah_end": 7,
+    "source": "Quran Foundation Uthmani Tajweed markup (Surah 1:1-7)",
+    "reviewed": false,
+    "target_classes": [
+      "laam_shamsiyah"
+    ],
+    "score": [
+      "added",
+      "wrong letter",
+      "dropped"
+    ]
+  },
+  {
+    "id": "ra-qadr",
+    "rule": "tafkhim_tarqiq",
+    "lesson": "tafkhim",
+    "title_en": "Heavy and light ra",
+    "explanation_en": "Decide each ra: heavy with fatha or damma, or with sukun after them; light with kasra. Surah Al-Qadr has ra in many positions.",
+    "surah": 97,
+    "surah_name_en": "Al-Qadr",
+    "ayah_start": 1,
+    "ayah_end": 5,
+    "source": "Uthmani text (target letters marked by HURUF) (Surah 97:1-5)",
+    "reviewed": false,
+    "target_letters": "ر",
+    "score": [
+      "tafkhim",
+      "tarqiq"
+    ]
+  },
+  {
+    "id": "qalqalah-masad",
+    "rule": "qalqalah_end",
+    "lesson": "qalqalah",
+    "title_en": "Qalqalah everywhere, even on a shadda",
+    "explanation_en": "Al-Masad has small and big qalqalah, and the strongest one: stopping on ب with a shadda in وَتَبَّ.",
+    "surah": 111,
+    "surah_name_en": "Al-Masad",
+    "ayah_start": 1,
+    "ayah_end": 5,
+    "source": "Quran Foundation Uthmani Tajweed markup (Surah 111:1-5)",
+    "reviewed": false,
+    "target_classes": [
+      "qalaqah"
+    ],
+    "score": [
+      "qalqalah"
+    ]
+  },
+  {
+    "id": "madd-fatiha",
+    "rule": "madd",
+    "lesson": "madd",
+    "title_en": "Madd lengths in Al-Fatihah",
+    "explanation_en": "Natural madd for 2 counts, madd when stopping for 2, 4 or 6, and the necessary 6-count madd in ٱلضَّآلِّينَ. Keep each kind the same length every time.",
+    "surah": 1,
+    "surah_name_en": "Al-Fatihah",
+    "ayah_start": 1,
+    "ayah_end": 7,
+    "source": "Quran Foundation Uthmani Tajweed markup (Surah 1:1-7)",
+    "reviewed": false,
+    "target_classes": [
+      "madda_normal",
+      "madda_permissible",
+      "madda_necessary",
+      "madda_obligatory"
+    ],
+    "score": [
+      "madd"
+    ]
+  },
+  {
+    "id": "madd-kafirun",
+    "rule": "madd",
+    "lesson": "madd",
+    "title_en": "Madd of 4 or 5 counts",
+    "explanation_en": "A hamza after the madd letter lengthens it to 4 or 5 counts, in the same word or the next. Al-Kafirun has it in almost every ayah.",
+    "surah": 109,
+    "surah_name_en": "Al-Kafirun",
+    "ayah_start": 1,
+    "ayah_end": 6,
+    "source": "Quran Foundation Uthmani Tajweed markup (Surah 109:1-6)",
+    "reviewed": false,
+    "target_classes": [
+      "madda_obligatory"
+    ],
+    "score": [
+      "madd"
+    ]
+  },
+  {
+    "id": "madd-quraysh",
+    "rule": "madd",
+    "lesson": "madd",
+    "title_en": "Stopping: 'arid and lin",
+    "explanation_en": "When you stop on قُرَيْشٍ, ٱلصَّيْفِ, ٱلْبَيْتِ, خَوْفٍ the letter before the stop is lengthened 2, 4 or 6 counts. Choose one length and keep it.",
+    "surah": 106,
+    "surah_name_en": "Quraysh",
+    "ayah_start": 1,
+    "ayah_end": 4,
+    "source": "Quran Foundation Uthmani Tajweed markup (Surah 106:1-4)",
+    "reviewed": false,
+    "target_classes": [
+      "madda_permissible"
+    ],
+    "score": [
+      "madd"
+    ]
   }
 ]
