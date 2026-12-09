@@ -138,7 +138,8 @@
      ],
      "centerArabic": "التجويد"
     }
-   ]
+   ],
+   "tricks": []
   },
   {
    "id": "istiadha",
@@ -257,7 +258,8 @@
      "centerArabic": "بين السورتين",
      "title": "■ stop · → join"
     }
-   ]
+   ],
+   "tricks": []
   },
   {
    "id": "makharij",
@@ -405,6 +407,15 @@
       }
      ],
      "centerArabic": "مخارج الحروف"
+    }
+   ],
+   "tricks": [
+    {
+     "phrase": "مَخَارِجُ الْحُرُوفِ سَبْعَةَ عَشَرْ",
+     "letters": "",
+     "how": "note",
+     "meaning": "\"The points of articulation are seventeen\": the line that opens the makharij section, to remember the count.",
+     "source": "al-Muqaddimah al-Jazariyyah"
     }
    ]
   },
@@ -557,6 +568,50 @@
      ],
      "centerArabic": "صفات الحروف"
     }
+   ],
+   "tricks": [
+    {
+     "phrase": "فَحَثَّهُ شَخْصٌ سَكَتْ",
+     "letters": "ف ح ث ه ش خ ص س ك ت",
+     "how": "all",
+     "meaning": "Hams (breath flows): every letter of this phrase.",
+     "source": "al-Muqaddimah al-Jazariyyah"
+    },
+    {
+     "phrase": "أَجِدْ قَطٍ بَكَتْ",
+     "letters": "ء ج د ق ط ب ك ت",
+     "how": "all",
+     "meaning": "Shidda (sound stops): every letter of this phrase.",
+     "source": "al-Muqaddimah al-Jazariyyah"
+    },
+    {
+     "phrase": "لِنْ عُمَرْ",
+     "letters": "ل ن ع م ر",
+     "how": "all",
+     "meaning": "Tawassut (in between): every letter of this phrase.",
+     "source": "al-Muqaddimah al-Jazariyyah"
+    },
+    {
+     "phrase": "خُصَّ ضَغْطٍ قِظْ",
+     "letters": "خ ص ض غ ط ق ظ",
+     "how": "all",
+     "meaning": "Isti'la (heavy letters): every letter of this phrase.",
+     "source": "al-Muqaddimah al-Jazariyyah"
+    },
+    {
+     "phrase": "فِرَّ مِنْ لُبٍّ",
+     "letters": "ف ر م ن ل ب",
+     "how": "all",
+     "meaning": "Idhlaq (light on the tongue): every letter of this phrase.",
+     "source": "al-Muqaddimah al-Jazariyyah"
+    },
+    {
+     "phrase": "قُطْبُ جَدٍّ",
+     "letters": "ق ط ب ج د",
+     "how": "all",
+     "meaning": "Qalqalah: every letter of this phrase.",
+     "source": "al-Muqaddimah al-Jazariyyah"
+    }
    ]
   },
   {
@@ -664,6 +719,36 @@
      },
      "startArabic": "نْ  ـًـٍـٌ"
     }
+   ],
+   "tricks": [
+    {
+     "phrase": "أَخِي هَاكَ عِلْمًا حَازَهُ غَيْرُ خَاسِرِ",
+     "letters": "ء ه ع ح غ خ",
+     "how": "first",
+     "meaning": "Izhar: the first letter of each word gives the six throat letters.",
+     "source": "Tuhfat al-Atfal"
+    },
+    {
+     "phrase": "يَرْمَلُونَ",
+     "letters": "ي ر م ل و ن",
+     "how": "all",
+     "meaning": "Idgham: the six letters a noon or tanween merges into.",
+     "source": "Tuhfat al-Atfal"
+    },
+    {
+     "phrase": "يَنْمُو",
+     "letters": "ي ن م و",
+     "how": "all",
+     "meaning": "Idgham with ghunnah: these four. The other two, ل ر, merge without ghunnah.",
+     "source": "Tuhfat al-Atfal"
+    },
+    {
+     "phrase": "صِفْ ذَا ثَنَا كَمْ جَادَ شَخْصٌ قَدْ سَمَا ... دُمْ طَيِّبًا زِدْ فِي تُقًى ضَعْ ظَالِمَا",
+     "letters": "ص ذ ث ك ج ش ق س د ط ز ف ت ض ظ",
+     "how": "first",
+     "meaning": "Ikhfa: the first letter of each word gives the 15 ikhfa letters.",
+     "source": "Tuhfat al-Atfal"
+    }
    ]
   },
   {
@@ -730,6 +815,15 @@
       }
      },
      "startArabic": "مْ"
+    }
+   ],
+   "tricks": [
+    {
+     "phrase": "وَاحْذَرْ لَدَى وَاوٍ وَفَا أَنْ تَخْتَفِي",
+     "letters": "و ف",
+     "how": "note",
+     "meaning": "\"Beware of hiding the meem before و and ف\": keep it clear (izhar shafawi) because they come from nearby points.",
+     "source": "Tuhfat al-Atfal"
     }
    ]
   },
@@ -838,7 +932,8 @@
      ],
      "centerArabic": "الغنة"
     }
-   ]
+   ],
+   "tricks": []
   },
   {
    "id": "lam",
@@ -946,6 +1041,22 @@
       "qa": "ابغ حجك وخف عقيمه"
      },
      "startArabic": "ل"
+    }
+   ],
+   "tricks": [
+    {
+     "phrase": "ابْغِ حَجَّكَ وَخَفْ عَقِيمَهُ",
+     "letters": "ا ب غ ح ج ك و خ ف ع ق ي م ه",
+     "how": "all",
+     "meaning": "Lam qamariyyah: before these 14 letters the lam of ال is pronounced.",
+     "source": "Tuhfat al-Atfal"
+    },
+    {
+     "phrase": "طِبْ ثُمَّ صِلْ رُحْمًا تَفُزْ ضِفْ ذَا نِعَمْ ... دَعْ سُوءَ ظَنٍّ زُرْ شَرِيفًا لِلْكَرَمْ",
+     "letters": "ط ث ص ر ت ض ذ ن د س ظ ز ش ل",
+     "how": "first",
+     "meaning": "Lam shamsiyyah: the first letter of each word gives the 14 letters the lam merges into.",
+     "source": "Tuhfat al-Atfal"
     }
    ]
   },
@@ -1127,6 +1238,15 @@
      ],
      "centerArabic": "التفخيم والترقيق"
     }
+   ],
+   "tricks": [
+    {
+     "phrase": "خُصَّ ضَغْطٍ قِظْ",
+     "letters": "خ ص ض غ ط ق ظ",
+     "how": "all",
+     "meaning": "The seven letters that are always heavy.",
+     "source": "al-Muqaddimah al-Jazariyyah"
+    }
    ]
   },
   {
@@ -1211,6 +1331,15 @@
      "notes": [
       "Only these five letters (قُطْبُ جَدٍّ) have qalqalah. The echo leans toward the vowel before it but must never become a full vowel."
      ]
+    }
+   ],
+   "tricks": [
+    {
+     "phrase": "قُطْبُ جَدٍّ",
+     "letters": "ق ط ب ج د",
+     "how": "all",
+     "meaning": "The five qalqalah letters.",
+     "source": "al-Muqaddimah al-Jazariyyah"
     }
    ]
   },
@@ -1365,6 +1494,36 @@
       "Opening letters: نقص عسلكم 6 counts (ع 4 or 6), حي طهر 2 counts, alif none."
      ]
     }
+   ],
+   "tricks": [
+    {
+     "phrase": "نُوحِيهَا",
+     "letters": "ا و ي",
+     "how": "note",
+     "meaning": "The three madd letters ا و ي all appear in this one word, each as a madd.",
+     "source": "Common teaching mnemonic"
+    },
+    {
+     "phrase": "كَمْ عَسَلْ نَقَصْ",
+     "letters": "ك م ع س ل ن ق ص",
+     "how": "all",
+     "meaning": "Opening letters read with 6 counts (ع: 4 or 6). Also taught as نَقَصَ عَسَلُكُمْ.",
+     "source": "Tuhfat al-Atfal"
+    },
+    {
+     "phrase": "حَيٌّ طَهُرَ",
+     "letters": "ح ي ط ه ر",
+     "how": "all",
+     "meaning": "Opening letters read with 2 counts.",
+     "source": "Common teaching mnemonic"
+    },
+    {
+     "phrase": "صِلْهُ سُحَيْرًا مَنْ قَطَعَكْ",
+     "letters": "ص ل ه س ح ي ر ا م ن ق ط ع ك",
+     "how": "all",
+     "meaning": "All 14 letters that open surahs (alif has no madd).",
+     "source": "Tuhfat al-Atfal"
+    }
    ]
   },
   {
@@ -1463,7 +1622,8 @@
       "Noon and meem with sukun have their own rules (lessons 5 and 6)."
      ]
     }
-   ]
+   ],
+   "tricks": []
   },
   {
    "id": "waqf",
@@ -1618,7 +1778,8 @@
      },
      "title": "Starting again (ibtida)"
     }
-   ]
+   ],
+   "tricks": []
   },
   {
    "id": "special",
@@ -1731,7 +1892,8 @@
      ],
      "centerArabic": "رواية حفص"
     }
-   ]
+   ],
+   "tricks": []
   }
  ]
 }

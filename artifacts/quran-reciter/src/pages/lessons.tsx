@@ -1,8 +1,8 @@
 import { Link, useRoute } from "wouter";
-import { ArrowLeft, ArrowRight, BookMarked, ChevronRight, Info, Mic, ScanFace } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookMarked, ChevronRight, Info, Lightbulb, Mic, ScanFace } from "lucide-react";
 import { useListChapters } from "@workspace/api-client-react";
 import { LessonDiagram } from "@/components/lesson-diagram";
-import { LESSONS, LESSONS_NOTE, exampleHref, lessonById } from "@/lib/lessons";
+import { LESSONS, LESSONS_NOTE, exampleHref, lessonById, type LessonTrick } from "@/lib/lessons";
 import { cn } from "@/lib/utils";
 
 const FOCUS_RING =
@@ -35,6 +35,47 @@ function LettersExplorerCard({ compact = false }: { compact?: boolean }) {
       </span>
       <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
     </Link>
+  );
+}
+
+const FIRST_LETTER = /^(.[\u064B-\u065F\u0670\u06D6-\u06ED]*)([\s\S]*)$/u;
+
+/** A memory verse; in first-letter tricks the first letter of each word is coloured. */
+function TrickCard({ t }: { t: LessonTrick }) {
+  const words = t.phrase.split(/\s+/);
+  return (
+    <li className="rounded-xl border bg-background p-3 space-y-2" data-testid="lesson-trick">
+      <p dir="rtl" lang="ar" className="mushaf-page font-quran text-[26px] leading-[2] text-right px-3 py-1.5">
+        {words.map((w, i) => {
+          if (w === "...") return <span key={i} className="mx-3 text-muted-foreground" aria-hidden>✦</span>;
+          const m = t.how === "first" ? FIRST_LETTER.exec(w) : null;
+          return (
+            <span key={i}>
+              {m ? (
+                <>
+                  <span className="text-[hsl(30_75%_36%)] font-bold" data-testid="trick-first-letter">{m[1]}</span>
+                  {m[2]}
+                </>
+              ) : (
+                w
+              )}
+              {i < words.length - 1 ? " " : ""}
+            </span>
+          );
+        })}
+      </p>
+      {t.letters && (
+        <div className="flex flex-wrap items-center gap-1.5" dir="rtl" aria-label="Letters">
+          {t.letters.split(" ").map((l, i) => (
+            <span key={i} lang="ar" className="font-quran text-lg h-8 min-w-8 px-1.5 grid place-items-center rounded-lg bg-accent/15 text-[hsl(30_75%_30%)]">
+              {l}
+            </span>
+          ))}
+        </div>
+      )}
+      <p className="text-xs text-foreground/85">{t.meaning}</p>
+      <p className="text-[11px] text-muted-foreground">{t.source}</p>
+    </li>
   );
 }
 
@@ -172,6 +213,19 @@ function LessonPage({ id }: { id: string }) {
           ))}
         </ul>
       </section>
+
+      {lesson.tricks.length > 0 && (
+        <section className="rise rounded-2xl border bg-card/90 p-4 sm:p-5 space-y-3" aria-labelledby="tricks-heading">
+          <h2 id="tricks-heading" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground inline-flex items-center gap-1.5">
+            <Lightbulb className="h-3.5 w-3.5 text-accent" aria-hidden /> Memory tricks
+          </h2>
+          <ul className="grid gap-2.5">
+            {lesson.tricks.map((t, i) => (
+              <TrickCard key={i} t={t} />
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="rise rounded-2xl border bg-card/90 p-4 sm:p-5 space-y-3" aria-labelledby="examples-heading">
         <h2 id="examples-heading" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">

@@ -32,6 +32,16 @@ export type Diagram =
   | { type: "flow"; title?: string; start: string; startArabic?: string; node: FlowNode; notes?: string[] }
   | { type: "mindmap"; title?: string; center: string; centerArabic?: string; branches: MindBranch[] };
 
+/** A memory trick (classical mnemonic). how: "first" = the first letter of each word spells
+ * the letters; "all" = every letter of the phrase is one of them; "note" = a reminder line. */
+export interface LessonTrick {
+  phrase: string;
+  letters: string;
+  how: "first" | "all" | "note";
+  meaning: string;
+  source: string;
+}
+
 export interface LessonExample {
   ref: string;
   text: string;
@@ -48,6 +58,7 @@ export interface Lesson {
   points: string[];
   diagrams: Diagram[];
   examples: LessonExample[];
+  tricks: LessonTrick[];
   links: Array<{ href: string; label: string }>;
   sources: string[];
 }
