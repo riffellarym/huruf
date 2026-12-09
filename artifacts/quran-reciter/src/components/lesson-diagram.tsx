@@ -57,7 +57,7 @@ function Outcome({ node }: { node: Extract<FlowNode, { out: string }> }) {
 
 function Decision({ q, qa }: { q: string; qa?: string }) {
   return (
-    <div className="flow-decision bg-amber-100 text-amber-950 px-7 py-2.5 text-sm font-medium text-center" data-testid="flow-decision">
+    <div className="flow-decision bg-primary/10 text-primary px-7 py-2.5 text-sm font-medium text-center" data-testid="flow-decision">
       <span className="block">
         <Mixed text={q} />
       </span>
