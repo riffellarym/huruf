@@ -1,8 +1,8 @@
 import { Link, useRoute } from "wouter";
-import { ArrowLeft, ArrowRight, BookMarked, ChevronRight, Info, Lightbulb, Mic, ScanFace } from "lucide-react";
-import { useListChapters } from "@workspace/api-client-react";
+import { ArrowLeft, ArrowRight, BookMarked, ChevronRight, Info, Lightbulb, ScanFace } from "lucide-react";
 import { LessonDiagram } from "@/components/lesson-diagram";
-import { LESSONS, LESSONS_NOTE, exampleHref, lessonById, type LessonTrick } from "@/lib/lessons";
+import { LessonVerseExample } from "@/components/lesson-verse";
+import { LESSONS, LESSONS_NOTE, lessonById, type LessonTrick } from "@/lib/lessons";
 import { cn } from "@/lib/utils";
 
 const FOCUS_RING =
@@ -189,11 +189,6 @@ function LessonsIndex() {
 
 function LessonPage({ id }: { id: string }) {
   const lesson = lessonById(id);
-  const chaptersQ = useListChapters();
-  const surahName = (ref: string) => {
-    const s = Number(ref.split(":")[0]);
-    return chaptersQ.data?.chapters.find((c) => c.id === s)?.nameSimple ?? "Surah";
-  };
 
   if (!lesson) {
     return (
@@ -290,24 +285,13 @@ function LessonPage({ id }: { id: string }) {
         <h2 id="examples-heading" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
           Examples from the Quran
         </h2>
-        <ul className="grid gap-2.5 sm:grid-cols-2">
+        <p className="text-xs text-muted-foreground">
+          The example is highlighted in each ayah; the letters the rule acts on are coloured. Listen to the ayah
+          (the word being recited is followed) or just the example word, then recite it yourself.
+        </p>
+        <ul className="grid gap-3">
           {lesson.examples.map((ex, i) => (
-            <li key={i} className="rounded-xl border bg-background p-3 space-y-2" data-testid={`example-${lesson.id}-${i}`}>
-              <p dir="rtl" lang="ar" className="mushaf-page font-quran text-[26px] leading-[1.8] text-right px-3 py-1.5">
-                {ex.text}
-              </p>
-              <p className="text-xs text-foreground/85">{ex.note}</p>
-              <Link
-                href={exampleHref(lesson, ex)}
-                data-testid={`link-example-${lesson.id}-${i}`}
-                className={cn(
-                  "min-h-[40px] inline-flex items-center gap-1.5 rounded-lg border px-3 text-xs font-medium bg-card hover:bg-secondary",
-                  FOCUS_RING,
-                )}
-              >
-                <Mic className="h-3.5 w-3.5" aria-hidden /> Listen &amp; recite · {surahName(ex.ref)} {ex.ref}
-              </Link>
-            </li>
+            <LessonVerseExample key={i} lesson={lesson} ex={ex} index={i} />
           ))}
         </ul>
       </section>
