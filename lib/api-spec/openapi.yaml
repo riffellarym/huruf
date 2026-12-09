@@ -232,6 +232,11 @@ components:
           type: ["string", "null"]
         transliteration:
           type: ["string", "null"]
+        tajweed:
+          type: array
+          description: Tajweed colour parts from Quran Foundation's text_uthmani_tajweed; present only when they spell the word exactly.
+          items:
+            $ref: "#/components/schemas/TajweedPart"
       required:
         - id
         - position
@@ -240,6 +245,16 @@ components:
         - audioUrl
         - translation
         - transliteration
+    TajweedPart:
+      type: object
+      properties:
+        text:
+          type: string
+        rule:
+          type: ["string", "null"]
+      required:
+        - text
+        - rule
     WordSegment:
       type: object
       properties:

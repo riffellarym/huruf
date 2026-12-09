@@ -382,3 +382,31 @@
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 @keyframes rise { from { opacity:0; transform: translateY(10px);} to {opacity:1; transform:none;} }
 .rise { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+
+/* Tajweed colour coding (colour-coded mushaf style), tuned for the dark green
+   Quran card. Rules come from Quran Foundation's text_uthmani_tajweed tags. */
+:root {
+  --tj-madd6: #ff7c7c;   /* dark red in print: madd lazim, 6 counts */
+  --tj-madd45: #ffa6a0;  /* red: madd wajib, 4–5 counts */
+  --tj-madd246: #ffb55c; /* orange: madd ja'iz, 2/4/6 counts */
+  --tj-madd2: #e2c29a;   /* cumin brown: natural madd, 2 counts */
+  --tj-ghunnah: #9ef07a; /* green: ghunnah, ikhfa, idgham, iqlab */
+  --tj-qalqalah: #7fd8ff;/* light blue */
+  --tj-tafkhim: #a8b8ff; /* dark blue in print: heavy ra */
+  --tj-silent: #9fb6ae;  /* grey: written, not pronounced */
+}
+.tj-madd6 { color: var(--tj-madd6); }
+.tj-madd45 { color: var(--tj-madd45); }
+.tj-madd246 { color: var(--tj-madd246); }
+.tj-madd2 { color: var(--tj-madd2); }
+.tj-ghunnah { color: var(--tj-ghunnah); }
+.tj-qalqalah { color: var(--tj-qalqalah); }
+.tj-tafkhim { color: var(--tj-tafkhim); }
+.tj-silent { color: var(--tj-silent); }
+.tj-swatch {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 9999px;
+  background: currentColor;
+}

@@ -44,6 +44,12 @@ export interface RecitersResponse {
   reciters: Reciter[];
 }
 
+export interface TajweedPart {
+  text: string;
+  /** @nullable */
+  rule: string | null;
+}
+
 export interface VerseWord {
   id: number;
   position: number;
@@ -55,6 +61,8 @@ export interface VerseWord {
   translation: string | null;
   /** @nullable */
   transliteration: string | null;
+  /** Tajweed colour parts from Quran Foundation's text_uthmani_tajweed; present only when they spell the word exactly. */
+  tajweed?: TajweedPart[];
 }
 
 export interface WordSegment {

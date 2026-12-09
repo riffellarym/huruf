@@ -28,6 +28,8 @@ import {
   type RecordingResult,
 } from "@/lib/wav-recorder";
 import { cn } from "@/lib/utils";
+import { TajweedLegend, tajweedClass } from "@/components/tajweed-text";
+import { categoriesIn, useTajweedColors } from "@/lib/tajweed";
 import { logAnalysis } from "@/lib/mistake-log";
 
 const CONSENT_STORAGE_KEY = "huruf_mic_agreed_v2";
@@ -170,6 +172,7 @@ export default function DrillPage() {
   const refAudioRef = useRef<HTMLAudioElement | null>(null);
   const rafRef = useRef<number>(0);
   const [speed, setSpeed] = useState<0.75 | 1>(1);
+  const [colorsOn] = useTajweedColors();
   const [playingRef, setPlayingRef] = useState(false);
 
   // Consent & recording
@@ -615,6 +618,7 @@ export default function DrillPage() {
                               <span
                                 key={idx}
                                 className={cn(
+                                  !seg.isTarget && colorsOn && tajweedClass(seg.tajweedClass),
                                   seg.isTarget &&
                                     (hasTargetMissed
                                       ? "text-rose-200 underline decoration-rose-300 decoration-2 underline-offset-8"
@@ -632,6 +636,10 @@ export default function DrillPage() {
                     </div>
                   ))}
                 </div>
+                <TajweedLegend
+                  present={categoriesIn(data.verses.flatMap((v) => v.words))}
+                  className="pt-1 text-primary-foreground/85"
+                />
               </div>
             </section>
 

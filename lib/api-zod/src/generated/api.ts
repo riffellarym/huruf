@@ -75,7 +75,11 @@ export const GetVerseResponse = zod.object({
   "textUthmani": zod.string(),
   "audioUrl": zod.string().nullable(),
   "translation": zod.string().nullable(),
-  "transliteration": zod.string().nullable()
+  "transliteration": zod.string().nullable(),
+  "tajweed": zod.array(zod.object({
+  "text": zod.string(),
+  "rule": zod.string().nullable()
+})).optional().describe('Tajweed colour parts from Quran Foundation\'s text_uthmani_tajweed; present only when they spell the word exactly.')
 })),
   "recitation": zod.union([zod.object({
   "reciterId": zod.int(),
