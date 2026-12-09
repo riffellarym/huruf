@@ -59,18 +59,37 @@ HUSARY_URLS = [
 ]
 
 
-def _husary_audio(surah: int, ayah: int):
+def _decode_mp3(data: bytes):
+    """MP3 bytes -> 16 kHz mono float32, using PyAV directly (newer PyAV dropped an
+    option that faster_whisper's decode_audio passes)."""
     import io
-    import urllib.request
 
-    from faster_whisper.audio import decode_audio
+    import av
+    import numpy as np
+
+    chunks = []
+    with av.open(io.BytesIO(data)) as container:
+        stream = container.streams.audio[0]
+        resampler = av.AudioResampler(format="s16", layout="mono", rate=server.TARGET_SR)
+        for frame in container.decode(stream):
+            for out in resampler.resample(frame):
+                chunks.append(out.to_ndarray().reshape(-1))
+        for out in resampler.resample(None):  # flush
+            chunks.append(out.to_ndarray().reshape(-1))
+    if not chunks:
+        raise RuntimeError("no audio frames")
+    return np.concatenate(chunks).astype(np.float32) / 32768.0
+
+
+def _husary_audio(surah: int, ayah: int):
+    import urllib.request
 
     last_err = None
     for url in HUSARY_URLS:
         try:
             req = urllib.request.Request(url.format(s=surah, a=ayah), headers={"User-Agent": "HURUF-eval/1.0"})
             with urllib.request.urlopen(req, timeout=30) as resp:
-                return decode_audio(io.BytesIO(resp.read()), sampling_rate=server.TARGET_SR)
+                return _decode_mp3(resp.read())
         except Exception as exc:  # try the next source
             last_err = exc
     raise RuntimeError(f"audio unavailable: {last_err}")

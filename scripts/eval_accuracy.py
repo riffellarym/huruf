@@ -151,6 +151,8 @@ def main() -> None:
     with open("eval-summary.md", "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines))
+    if any(st["words"] == 0 for st in all_stats.values()):
+        sys.exit("No words were analysed for at least one model: see the Failed list above.")
 
 
 if __name__ == "__main__":
