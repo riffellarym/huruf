@@ -522,200 +522,6 @@ export default function PageMode() {
           </div>
         </section>
 
-        {/* Full-page recording & analysis controls */}
-        {page && !notInPrelive && (
-          <section
-            aria-labelledby="page-recite-heading"
-            className="rise rounded-2xl border bg-card/90 p-5 space-y-4"
-            data-testid="section-page-recite"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h2 id="page-recite-heading" className="font-serif text-lg text-primary">
-                  Recite full page
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  Up to 3 minutes · splits at pauses (&ge; 400 ms) to check waqf and ibtida
-                </p>
-              </div>
-              {lastRecording && !recording && (
-                <span className="text-xs font-mono tabular-nums text-muted-foreground">
-                  {formatTimer(lastRecording.durationMs)}
-                </span>
-              )}
-            </div>
-
-            {/* Same privacy consent notice */}
-            {showConsent && !hasAgreed && !recording && (
-              <div
-                role="region"
-                aria-label="Recording privacy notice"
-                className="rounded-xl border border-accent/40 bg-secondary/60 p-4 space-y-3"
-              >
-                <div className="flex items-start gap-3">
-                  <ShieldCheck className="h-5 w-5 text-primary shrink-0 mt-0.5" aria-hidden />
-                  <p className="text-sm leading-relaxed text-foreground">
-                    Your recording stays on this device and is uploaded only for pronunciation analysis.
-                    It is not stored on the server.
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={handleAgreeAndRecord}
-                    data-testid="button-page-agree"
-                    className={cn(
-                      "min-h-[44px] px-5 rounded-xl bg-primary text-primary-foreground text-sm font-medium inline-flex items-center gap-2",
-                      FOCUS_RING,
-                    )}
-                  >
-                    <Mic className="h-4 w-4" aria-hidden />
-                    Agree
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowConsent(false)}
-                    className={cn(
-                      "min-h-[44px] px-4 rounded-xl border border-border bg-background/70 text-sm text-muted-foreground",
-                      FOCUS_RING,
-                    )}
-                  >
-                    Not now
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {micError && !recording && (
-              <div role="alert" className="rounded-xl border border-destructive/35 bg-destructive/5 p-3.5 text-sm text-destructive flex items-start gap-2.5">
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden />
-                <span>{micError.message}</span>
-              </div>
-            )}
-
-            {recording ? (
-              <div className="rounded-xl border border-accent/50 bg-primary/5 p-4 space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-destructive animate-pulse" aria-hidden />
-                    <span className="text-sm font-medium">Recording page</span>
-                  </div>
-                  <span className="font-mono text-sm tabular-nums" data-testid="text-page-timer">
-                    {formatTimer(elapsedMs)} <span className="text-muted-foreground">/ 3:00</span>
-                  </span>
-                </div>
-
-                <div className="h-11 rounded-xl bg-background/80 border border-border/70 px-3 flex items-center justify-between gap-1.5">
-                  {Array.from({ length: METER_BARS }, (_, i) => {
-                    const barHeight = Math.max(14, Math.min(100, Math.round((0.14 + level * 0.9) * 100)));
-                    const lit = level > i / (METER_BARS * 1.4);
-                    return (
-                      <div
-                        key={i}
-                        className={cn(
-                          "flex-1 rounded-full transition-[height,background-color] duration-75",
-                          lit ? "bg-accent" : "bg-primary/25",
-                        )}
-                        style={{ height: `${barHeight}%` }}
-                      />
-                    );
-                  })}
-                </div>
-
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs text-muted-foreground">
-                    Pause naturally where you stop. Tap Stop when finished.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => recorderRef.current?.stop()}
-                    data-testid="button-page-stop"
-                    className={cn(
-                      "min-h-[44px] px-5 rounded-xl bg-destructive text-destructive-foreground text-sm font-medium inline-flex items-center gap-2",
-                      FOCUS_RING,
-                    )}
-                  >
-                    <Square className="h-4 w-4 fill-current" aria-hidden />
-                    Stop
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {analysing && (
-                  <div
-                    role="status"
-                    className="rounded-xl border border-primary/25 bg-primary/5 px-4 py-3 flex items-center gap-3 text-sm text-primary"
-                    data-testid="status-page-analysing"
-                  >
-                    <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden />
-                    <span>
-                      {progress && progress.total > 1
-                        ? `Analysing segment ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…`
-                        : "Analysing page recitation…"}
-                    </span>
-                  </div>
-                )}
-
-                {analysisError && !analysing && (
-                  <div role="alert" className="rounded-xl border border-destructive/35 bg-destructive/5 p-3.5 space-y-2.5">
-                    <p className="text-sm text-destructive">{analysisError}</p>
-                    {lastRecording && (
-                      <button
-                        type="button"
-                        onClick={() => void runPageAnalysis(lastRecording)}
-                        className={cn(
-                          "min-h-[44px] px-4 rounded-xl border border-border bg-background text-xs font-medium inline-flex items-center gap-2",
-                          FOCUS_RING,
-                        )}
-                      >
-                        <RotateCcw className="h-3.5 w-3.5" aria-hidden />
-                        Retry
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                <div className="flex flex-wrap gap-2.5">
-                  <button
-                    type="button"
-                    onClick={handleRecordTap}
-                    disabled={analysing}
-                    data-testid="button-page-record"
-                    className={cn(
-                      "min-h-[44px] flex-1 px-5 rounded-xl bg-primary text-primary-foreground text-sm font-medium inline-flex items-center justify-center gap-2 disabled:opacity-50",
-                      FOCUS_RING,
-                    )}
-                  >
-                    <Mic className="h-4 w-4" aria-hidden />
-                    {lastRecording ? "Record page again" : "Record page"}
-                  </button>
-
-                  {lastRecording && (
-                    <button
-                      type="button"
-                      onClick={togglePlayback}
-                      data-testid="button-page-play-mine"
-                      className={cn(
-                        "min-h-[44px] px-4 rounded-xl border border-border bg-secondary text-secondary-foreground text-sm font-medium inline-flex items-center gap-2",
-                        FOCUS_RING,
-                      )}
-                    >
-                      {playingMine ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                      {playingMine ? "Pause" : "Play recording"}
-                    </button>
-                  )}
-                </div>
-
-                <p className="text-xs text-muted-foreground">
-                  Your recording stays on this device and is uploaded only for pronunciation analysis.
-                  It is not stored on the server.
-                </p>
-              </div>
-            )}
-          </section>
-        )}
-
         {/* Results view: Stops & Ibtida list */}
         {result && (
           <section
@@ -813,44 +619,238 @@ export default function PageMode() {
           </footer>
         </div>
 
-        {/* Sticky Right Panel: Plain-English Waqf Signs Guide */}
+        {/* Sticky Right Panel: Recite Full Page + Waqf Signs Guide */}
         <aside
-          aria-labelledby="waqf-guide-heading"
-          className="lg:sticky lg:top-6 rounded-2xl border bg-card/90 p-4 space-y-3 shadow-xs"
+          className="lg:sticky lg:top-6 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto space-y-4"
           data-testid="panel-waqf-guide-right"
         >
-          <div>
-            <h2 id="waqf-guide-heading" className="font-serif text-base text-primary">
-              Waqf Signs Guide
-            </h2>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
-              Always-visible reference while reciting
-            </p>
-          </div>
-          <div className="space-y-2">
-            {WAQF_LEGEND_ORDER.map((kind) => {
-              const info = WAQF_SIGN_INFO[kind];
-              return (
-                <div
-                  key={kind}
-                  className="rounded-xl border border-border/70 bg-background/75 p-2.5 flex items-start gap-2.5"
-                >
-                  <span
-                    dir="rtl"
-                    className="h-8 w-8 shrink-0 rounded-lg bg-primary/10 text-primary font-quran text-lg grid place-items-center"
-                  >
-                    {info.displaySign}
+          {/* Full-page recording & analysis controls */}
+          {page && !notInPrelive && (
+            <section
+              aria-labelledby="page-recite-heading"
+              className="rise rounded-2xl border bg-card/90 p-4 space-y-3 shadow-xs"
+              data-testid="section-page-recite"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <h2 id="page-recite-heading" className="font-serif text-base text-primary">
+                    Recite full page
+                  </h2>
+                  <p className="text-[11px] text-muted-foreground">
+                    Up to 3 min · splits at pauses (&ge; 400 ms)
+                  </p>
+                </div>
+                {lastRecording && !recording && (
+                  <span className="text-xs font-mono tabular-nums text-muted-foreground">
+                    {formatTimer(lastRecording.durationMs)}
                   </span>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-foreground leading-tight">{info.label}</p>
-                    <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
-                      {info.plainEnglish}
+                )}
+              </div>
+
+              {/* Same privacy consent notice */}
+              {showConsent && !hasAgreed && !recording && (
+                <div
+                  role="region"
+                  aria-label="Recording privacy notice"
+                  className="rounded-xl border border-accent/40 bg-secondary/60 p-3 space-y-2.5"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <ShieldCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" aria-hidden />
+                    <p className="text-xs leading-relaxed text-foreground">
+                      Your recording stays on this device and is uploaded only for pronunciation analysis.
+                      It is not stored on the server.
                     </p>
                   </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={handleAgreeAndRecord}
+                      data-testid="button-page-agree"
+                      className={cn(
+                        "min-h-[44px] flex-1 px-4 rounded-xl bg-primary text-primary-foreground text-sm font-medium inline-flex items-center justify-center gap-2",
+                        FOCUS_RING,
+                      )}
+                    >
+                      <Mic className="h-4 w-4" aria-hidden />
+                      Agree
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowConsent(false)}
+                      className={cn(
+                        "min-h-[44px] px-3 rounded-xl border border-border bg-background/70 text-xs text-muted-foreground",
+                        FOCUS_RING,
+                      )}
+                    >
+                      Not now
+                    </button>
+                  </div>
                 </div>
-              );
-            })}
-          </div>
+              )}
+
+              {micError && !recording && (
+                <div role="alert" className="rounded-xl border border-destructive/35 bg-destructive/5 p-3 text-xs text-destructive flex items-start gap-2">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden />
+                  <span>{micError.message}</span>
+                </div>
+              )}
+
+              {recording ? (
+                <div className="rounded-xl border border-accent/50 bg-primary/5 p-3.5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-full bg-destructive animate-pulse" aria-hidden />
+                      <span className="text-xs font-medium">Recording page</span>
+                    </div>
+                    <span className="font-mono text-xs tabular-nums" data-testid="text-page-timer">
+                      {formatTimer(elapsedMs)} <span className="text-muted-foreground">/ 3:00</span>
+                    </span>
+                  </div>
+
+                  <div className="h-9 rounded-xl bg-background/80 border border-border/70 px-2.5 flex items-center justify-between gap-1">
+                    {Array.from({ length: METER_BARS }, (_, i) => {
+                      const barHeight = Math.max(14, Math.min(100, Math.round((0.14 + level * 0.9) * 100)));
+                      const lit = level > i / (METER_BARS * 1.4);
+                      return (
+                        <div
+                          key={i}
+                          className={cn(
+                            "flex-1 rounded-full transition-[height,background-color] duration-75",
+                            lit ? "bg-accent" : "bg-primary/25",
+                          )}
+                          style={{ height: `${barHeight}%` }}
+                        />
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => recorderRef.current?.stop()}
+                    data-testid="button-page-stop"
+                    className={cn(
+                      "min-h-[44px] w-full px-4 rounded-xl bg-destructive text-destructive-foreground text-sm font-medium inline-flex items-center justify-center gap-2",
+                      FOCUS_RING,
+                    )}
+                  >
+                    <Square className="h-4 w-4 fill-current" aria-hidden />
+                    Stop
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {analysing && (
+                    <div
+                      role="status"
+                      className="rounded-xl border border-primary/25 bg-primary/5 px-3 py-2.5 flex items-center gap-2.5 text-xs text-primary"
+                      data-testid="status-page-analysing"
+                    >
+                      <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden />
+                      <span>
+                        {progress && progress.total > 1
+                          ? `Analysing segment ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…`
+                          : "Analysing page recitation…"}
+                      </span>
+                    </div>
+                  )}
+
+                  {analysisError && !analysing && (
+                    <div role="alert" className="rounded-xl border border-destructive/35 bg-destructive/5 p-3 space-y-2">
+                      <p className="text-xs text-destructive">{analysisError}</p>
+                      {lastRecording && (
+                        <button
+                          type="button"
+                          onClick={() => void runPageAnalysis(lastRecording)}
+                          className={cn(
+                            "min-h-[44px] w-full px-3 rounded-xl border border-border bg-background text-xs font-medium inline-flex items-center justify-center gap-2",
+                            FOCUS_RING,
+                          )}
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+                          Retry
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      onClick={handleRecordTap}
+                      disabled={analysing}
+                      data-testid="button-page-record"
+                      className={cn(
+                        "min-h-[44px] w-full px-4 rounded-xl bg-primary text-primary-foreground text-sm font-medium inline-flex items-center justify-center gap-2 disabled:opacity-50",
+                        FOCUS_RING,
+                      )}
+                    >
+                      <Mic className="h-4 w-4" aria-hidden />
+                      {lastRecording ? "Record page again" : "Record page"}
+                    </button>
+
+                    {lastRecording && (
+                      <button
+                        type="button"
+                        onClick={togglePlayback}
+                        data-testid="button-page-play-mine"
+                        className={cn(
+                          "min-h-[44px] w-full px-4 rounded-xl border border-border bg-secondary text-secondary-foreground text-sm font-medium inline-flex items-center justify-center gap-2",
+                          FOCUS_RING,
+                        )}
+                      >
+                        {playingMine ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                        {playingMine ? "Pause" : "Play recording"}
+                      </button>
+                    )}
+                  </div>
+
+                  <p className="text-[11px] text-muted-foreground leading-snug">
+                    Your recording stays on this device and is uploaded only for pronunciation analysis.
+                    It is not stored on the server.
+                  </p>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Plain-English Waqf Signs Guide */}
+          <section
+            aria-labelledby="waqf-guide-heading"
+            className="rounded-2xl border bg-card/90 p-4 space-y-2.5 shadow-xs"
+          >
+            <div>
+              <h2 id="waqf-guide-heading" className="font-serif text-base text-primary">
+                Waqf Signs Guide
+              </h2>
+              <p className="text-[11px] text-muted-foreground mt-0.5">
+                Always-visible reference while reciting
+              </p>
+            </div>
+            <div className="space-y-2">
+              {WAQF_LEGEND_ORDER.map((kind) => {
+                const info = WAQF_SIGN_INFO[kind];
+                return (
+                  <div
+                    key={kind}
+                    className="rounded-xl border border-border/70 bg-background/75 p-2.5 flex items-start gap-2.5"
+                  >
+                    <span
+                      dir="rtl"
+                      className="h-8 w-8 shrink-0 rounded-lg bg-primary/10 text-primary font-quran text-lg grid place-items-center"
+                    >
+                      {info.displaySign}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-foreground leading-tight">{info.label}</p>
+                      <p className="text-[11px] text-muted-foreground leading-snug mt-0.5">
+                        {info.plainEnglish}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         </aside>
       </div>
     </main>
