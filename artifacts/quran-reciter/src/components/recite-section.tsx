@@ -27,6 +27,7 @@ import {
 import { cn } from "@/lib/utils";
 import { logAnalysis } from "@/lib/mistake-log";
 import { TeacherReviewPanel } from "@/components/teacher-review-panel";
+import { toMushaf } from "@/lib/mushaf";
 
 const CONSENT_STORAGE_KEY = "huruf_mic_agreed_v2";
 const METER_BARS = 14;
@@ -667,7 +668,7 @@ export function ReciteSection({
                           FOCUS_RING,
                         )}
                       >
-                        <span className="font-quran text-xl leading-none">{w.word}</span>
+                        <span className="font-quran text-xl leading-none">{toMushaf(w.word)}</span>
                         <span dir="ltr" className="text-[11px] font-medium">
                           {w.status === "minor"
                             ? "Tajweed"

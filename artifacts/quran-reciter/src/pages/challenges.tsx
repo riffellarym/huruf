@@ -1,14 +1,19 @@
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
+import { useQueries } from "@tanstack/react-query";
 import { CheckCircle2, ChevronRight, Mountain } from "lucide-react";
-import { useListChapters } from "@workspace/api-client-react";
+import { getGetVerseQueryKey, getVerse, useListChapters } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
+import { mushafOf, toMushaf } from "@/lib/mushaf";
+import { useNearScreen } from "@/lib/use-near-screen";
 import {
   CATEGORIES,
   CHALLENGES,
   RA_GROUPS,
   loadChallengeProgress,
+  phraseInAyat,
   practiceHref,
+  type AyahWords,
   type ChallengeCategory,
   type ChallengeItem,
   type ChallengeProgress,
@@ -32,8 +37,31 @@ function ChallengeCard({
   surahName: (id: number) => string;
 }) {
   const p = progress[item.id];
+  const [boxRef, near] = useNearScreen<HTMLLIElement>();
+  const verseQs = useQueries({
+    queries: item.refs.map((ref) => ({
+      queryKey: getGetVerseQueryKey({ verseKey: ref }),
+      queryFn: ({ signal }: { signal: AbortSignal }) => getVerse({ verseKey: ref }, { signal }),
+      enabled: near,
+      staleTime: Infinity,
+      retry: 1,
+    })),
+  });
+  const loading = verseQs.some((q) => q.isPending);
+  const ayat: AyahWords[] | null = verseQs.every((q) => q.data)
+    ? verseQs.map((q, i) => {
+        const spoken = q.data!.words.filter((w) => w.charType === "word");
+        return { ref: item.refs[i]!, match: spoken.map((w) => w.textUthmani), shown: spoken.map(mushafOf) };
+      })
+    : null;
+  // The words as printed in the mushaf, from the listed ayat. The list's own spelling is
+  // only a fallback if the ayah can't be loaded.
+  const shown = (phrase: string) => (ayat && phraseInAyat(phrase, ayat)) || toMushaf(phrase);
+  const opening = ayat?.[0]?.shown.slice(0, 6).join(" ");
+
   return (
     <li
+      ref={boxRef}
       className={cn(
         "rounded-xl border bg-background/80 p-4 space-y-2.5",
         p?.mastered ? "border-emerald-600/40" : "border-border",
@@ -42,17 +70,31 @@ function ChallengeCard({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0 space-y-1">
-          {item.targets.length > 0 ? (
-            <p dir="rtl" lang="ar" className="font-quran text-[28px] leading-[1.7] text-primary text-right">
-              {item.targets.join("  /  ")}
-            </p>
+          {loading ? (
+            <div className="space-y-2 py-1" aria-label="Loading the mushaf text">
+              <div className="ml-auto h-8 w-2/5 rounded-lg bg-secondary animate-pulse" />
+              {item.context && <div className="ml-auto h-5 w-3/5 rounded bg-secondary/70 animate-pulse" />}
+            </div>
+          ) : item.targets.length > 0 ? (
+            <>
+              <p dir="rtl" lang="ar" className="font-quran text-[28px] leading-[1.8] text-primary text-right" data-testid={`challenge-text-${item.id}`}>
+                {item.targets.map(shown).join("  /  ")}
+              </p>
+              {item.context && (
+                <p dir="rtl" lang="ar" className="font-quran text-lg leading-[1.9] text-muted-foreground text-right">
+                  {shown(item.context)}
+                </p>
+              )}
+            </>
           ) : (
-            <p className="font-serif text-lg text-primary">The whole ayah</p>
-          )}
-          {item.context && (
-            <p dir="rtl" lang="ar" className="font-quran text-lg leading-relaxed text-muted-foreground text-right">
-              {item.context}
-            </p>
+            <>
+              <p className="font-serif text-lg text-primary">The whole ayah</p>
+              {opening && (
+                <p dir="rtl" lang="ar" className="font-quran text-lg leading-[1.9] text-muted-foreground text-right">
+                  {opening} …
+                </p>
+              )}
+            </>
           )}
         </div>
         {p?.mastered ? (

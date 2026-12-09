@@ -90,6 +90,8 @@ export interface PageWordItem {
   position: number;
   charType: string;
   textUthmani: string;
+  /** Mushaf (KFGQPC) spelling for display. */
+  textMushaf?: string;
   lineNumber: number;
   tajweed?: Array<{ text: string; rule: string | null }>;
 }

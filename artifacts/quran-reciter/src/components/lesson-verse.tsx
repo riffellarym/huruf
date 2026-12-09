@@ -6,6 +6,8 @@ import { findTargetIndexes } from "@/lib/challenges";
 import { exampleHref, type Lesson, type LessonExample } from "@/lib/lessons";
 import { tajweedCategory, type TajweedCategory } from "@/lib/tajweed";
 import { cn } from "@/lib/utils";
+import { mushafOf } from "@/lib/mushaf";
+import { useNearScreen } from "@/lib/use-near-screen";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -30,21 +32,6 @@ function claimAudio(stop: () => void) {
 }
 
 /** Load a card's verse only when it scrolls near the screen. */
-function useNearScreen<T extends Element>() {
-  const ref = useRef<T | null>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || near) return;
-    if (typeof IntersectionObserver === "undefined") return setNear(true);
-    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setNear(true), {
-      rootMargin: "300px",
-    });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [near]);
-  return [ref, near] as const;
-}
 
 type Parts = Array<{ text: string; rule: string | null }> | undefined;
 
@@ -204,9 +191,9 @@ export function LessonVerseExample({ lesson, ex, index }: { lesson: Lesson; ex: 
                   data-focus={isFocus ? "true" : undefined}
                 >
                   {isFocus ? (
-                    <FocusWord text={w.textUthmani} parts={w.tajweed} colours={colours} wholeWord={!anyRuleLetters} />
+                    <FocusWord text={mushafOf(w)} parts={w.tajweed} colours={colours} wholeWord={!anyRuleLetters} />
                   ) : (
-                    w.textUthmani
+                    mushafOf(w)
                   )}
                 </span>{" "}
               </span>

@@ -15,6 +15,7 @@ import {
   type TeacherStatus,
   type TeacherWordNote,
 } from "@/lib/reviews";
+import { toMushaf } from "@/lib/mushaf";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -115,7 +116,7 @@ function TeacherForm({ review, teacherKey }: { review: PublicReview; teacherKey:
                 FOCUS_RING,
               )}
             >
-              {w.word}
+              {toMushaf(w.word)}
               {flags.has(w.position) && (
                 <span className="absolute -top-1 -left-1 h-2.5 w-2.5 rounded-full bg-accent" aria-hidden title="AI flag" />
               )}
@@ -127,7 +128,7 @@ function TeacherForm({ review, teacherKey }: { review: PublicReview; teacherKey:
       {sel && (
         <div className="rounded-xl border border-border bg-background p-3 space-y-3" data-testid="panel-word-editor">
           <p className="text-sm">
-            <span className="font-quran text-2xl" dir="rtl">{sel.word}</span>
+            <span className="font-quran text-2xl" dir="rtl">{toMushaf(sel.word)}</span>
             {flags.get(sel.position) && (
               <span className="block text-[11px] text-muted-foreground mt-1">
                 <Sparkles className="inline h-3 w-3 mr-1" aria-hidden />AI hint: {flags.get(sel.position)}
@@ -270,7 +271,7 @@ function Corrections({ review }: { review: PublicReview }) {
               className={cn("min-h-[44px] px-3 inline-flex items-center rounded-xl border font-quran text-2xl", STATUS_STYLE[status])}
               aria-label={`${w.word}: ${STATUS_LABEL[status]}`}
             >
-              {w.word}
+              {toMushaf(w.word)}
             </span>
           );
         })}
@@ -282,7 +283,7 @@ function Corrections({ review }: { review: PublicReview }) {
             return (
               <li key={n.position} className="rounded-xl border border-border bg-background p-3 text-sm space-y-1" data-testid={`item-correction-${n.position}`}>
                 <p className="flex items-center gap-2">
-                  <span className="font-quran text-2xl" dir="rtl">{w?.word}</span>
+                  <span className="font-quran text-2xl" dir="rtl">{toMushaf(w?.word ?? "")}</span>
                   <span className={cn("text-[11px] font-medium rounded-full border px-2 py-0.5", STATUS_STYLE[n.status])}>{STATUS_LABEL[n.status]}</span>
                 </p>
                 {(n.expectedLetter || n.heardLetter) && (
@@ -355,7 +356,7 @@ export default function ReviewPage() {
 
             <section className="rounded-2xl border bg-card/80 p-4 space-y-3">
               <p className="font-quran text-3xl leading-loose text-right" dir="rtl" data-testid="text-review-ayah">
-                {q.data.textUthmani}
+                {toMushaf(q.data.textUthmani)}
               </p>
               <audio controls preload="metadata" src={reviewAudioUrl(id)} className="w-full" data-testid="audio-review" />
               {q.data.learnerNote && (

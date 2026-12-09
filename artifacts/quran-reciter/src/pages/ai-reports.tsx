@@ -8,6 +8,7 @@ import {
   type FeedbackReport,
   type ReportStatus,
 } from "@/lib/ai-feedback";
+import { toMushaf } from "@/lib/mushaf";
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 const KEY_STORAGE = "huruf.adminKey";
@@ -123,7 +124,7 @@ export default function AiReportsPage() {
                     </span>
                     <span className="text-[11px] rounded-full border px-2 py-0.5 capitalize">{r.status}</span>
                   </div>
-                  <p className="font-quran text-2xl" dir="rtl">{r.word}</p>
+                  <p className="font-quran text-2xl" dir="rtl">{toMushaf(r.word)}</p>
                   <p className="text-xs"><span className="font-medium">AI said ({r.mistakeType}):</span> {r.remark}</p>
                   <p className="text-xs"><span className="font-medium">Reported:</span> {REASON_LABEL[r.reason]}</p>
                   {r.comment && <p className="text-xs rounded-lg bg-muted px-2.5 py-2">{r.comment}</p>}

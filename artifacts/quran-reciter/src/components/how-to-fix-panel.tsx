@@ -30,6 +30,7 @@ import {
 import { cn } from "@/lib/utils";
 import { logAnalysis } from "@/lib/mistake-log";
 import { ReportAiFeedback } from "@/components/report-ai-feedback";
+import { mushafOf } from "@/lib/mushaf";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -409,7 +410,7 @@ export function HowToFixPanel({
             className="font-quran text-[36px] leading-[1.9] text-center py-1"
             data-testid="text-fix-word"
           >
-            {renderHighlightedWord(word.textUthmani, expectedBase)}
+            {renderHighlightedWord(mushafOf(word), expectedBase)}
           </p>
 
           <div className="rounded-xl bg-primary-foreground/10 px-3.5 py-2.5 text-sm space-y-1">

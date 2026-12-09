@@ -4,6 +4,7 @@ import { Target, TrendingDown, TrendingUp, Minus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { LOG_CHANGED_EVENT, clearLog, loadLog, type LogEntry } from "@/lib/mistake-log";
 import { findPatterns, type Recommendation } from "@/lib/patterns";
+import { toMushaf } from "@/lib/mushaf";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -145,7 +146,7 @@ export default function InsightsPage() {
                         className={cn("min-h-[44px] px-3 rounded-xl border border-border bg-background inline-flex items-center gap-2", FOCUS_RING)}
                         aria-label={`${s.word}, ayah ${s.verseKey}, flagged in ${s.count} recordings`}
                       >
-                        <span className="font-quran text-xl" dir="rtl">{s.word}</span>
+                        <span className="font-quran text-xl" dir="rtl">{toMushaf(s.word)}</span>
                         <span className="text-[11px] text-muted-foreground">{s.verseKey} · ×{s.count}</span>
                       </Link>
                     </li>
