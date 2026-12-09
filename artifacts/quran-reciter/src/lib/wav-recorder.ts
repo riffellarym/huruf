@@ -10,6 +10,14 @@ export interface RecordingResult {
   blob: Blob;
   durationMs: number;
   stopReason: "user" | "silence" | "max_duration";
+  samples16k: Float32Array;
+}
+
+export interface RecorderOptions {
+  /** Maximum recording length in ms (default: 60_000 for ayah mode). */
+  maxDurationMs?: number;
+  /** Silence auto-stop duration in ms, or null to disable auto-stop on silence (default: 3_000). */
+  silenceDurationMs?: number | null;
 }
 
 export interface RecorderCallbacks {
@@ -107,7 +115,7 @@ function resampleTo16kHz(samples: Float32Array, sourceRate: number): Float32Arra
   return result;
 }
 
-function encodeWav16kMono(samples: Float32Array): Blob {
+export function encodeWav16kMono(samples: Float32Array): Blob {
   const numChannels = 1;
   const bitsPerSample = 16;
   const bytesPerSample = bitsPerSample / 8;
@@ -149,7 +157,12 @@ function encodeWav16kMono(samples: Float32Array): Blob {
 
 export async function startWavRecording(
   callbacks: RecorderCallbacks,
+  options?: RecorderOptions,
 ): Promise<ActiveRecorder | null> {
+  const maxDurationMs = options?.maxDurationMs ?? MAX_DURATION_MS;
+  const silenceDurationMs =
+    options?.silenceDurationMs === undefined ? SILENCE_DURATION_MS : options.silenceDurationMs;
+
   if (!isMicSupported()) {
     callbacks.onError(
       "unsupported",
@@ -218,14 +231,14 @@ export async function startWavRecording(
   const finalize = (reason: "user" | "silence" | "max_duration") => {
     if (finished) return;
     finished = true;
-    const elapsedMs = Math.min(MAX_DURATION_MS, Math.max(0, Math.round(performance.now() - startedAt)));
+    const elapsedMs = Math.min(maxDurationMs, Math.max(0, Math.round(performance.now() - startedAt)));
     cleanup();
     callbacks.onLevel(0);
 
     const merged = mergeFloat32Chunks(chunks, totalSamples);
     const resampled = resampleTo16kHz(merged, sourceSampleRate);
     const blob = encodeWav16kMono(resampled);
-    callbacks.onStop({ blob, durationMs: elapsedMs, stopReason: reason });
+    callbacks.onStop({ blob, durationMs: elapsedMs, stopReason: reason, samples16k: resampled });
   };
 
   const cancel = () => {
@@ -256,7 +269,7 @@ export async function startWavRecording(
 
     if (rms >= SILENCE_RMS_THRESHOLD || elapsed < INITIAL_GRACE_MS) {
       lastLoudAt = now;
-    } else if (now - lastLoudAt >= SILENCE_DURATION_MS) {
+    } else if (silenceDurationMs !== null && now - lastLoudAt >= silenceDurationMs) {
       finalize("silence");
     }
   };
@@ -264,8 +277,8 @@ export async function startWavRecording(
   const timerId = window.setInterval(() => {
     if (finished) return;
     const elapsed = performance.now() - startedAt;
-    callbacks.onElapsed(Math.min(MAX_DURATION_MS, elapsed));
-    if (elapsed >= MAX_DURATION_MS) {
+    callbacks.onElapsed(Math.min(maxDurationMs, elapsed));
+    if (elapsed >= maxDurationMs) {
       finalize("max_duration");
     }
   }, 100);
