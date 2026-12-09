@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { Router, type IRouter } from "express";
 import {
   ListChaptersResponse,
@@ -12,13 +14,25 @@ import {
   getReciters,
   getVerseDetail,
   getPageVerses,
+  getDrillDetail,
   QuranApiError,
+  type DrillConfig,
 } from "../lib/quran-foundation";
 import { analyzeRecitationViaPython } from "../lib/analysis-service";
 
 const router: IRouter = Router();
 
 const VERSE_KEY_REGEX = /^\d{1,3}:\d{1,3}$/;
+
+function loadDrillsFromDisk(): DrillConfig[] {
+  const candidates = [
+    path.resolve(process.cwd(), "data/drills.json"),
+    path.resolve(process.cwd(), "../../data/drills.json"),
+  ];
+  const filePath = candidates.find((p) => fs.existsSync(p));
+  if (!filePath) return [];
+  return JSON.parse(fs.readFileSync(filePath, "utf-8")) as DrillConfig[];
+}
 
 router.get("/chapters", async (req, res): Promise<void> => {
   try {
@@ -101,6 +115,33 @@ router.get("/verses/by-page/:page", async (req, res): Promise<void> => {
     }
     req.log.error({ pageNumber, err }, "Unexpected error fetching page verses");
     res.status(502).json({ error: "Failed to load Mushaf page from Quran Foundation.", code: "UPSTREAM_ERROR" });
+  }
+});
+
+router.get("/drills", (_req, res): void => {
+  const drills = loadDrillsFromDisk();
+  res.json({ drills });
+});
+
+router.get("/drills/:id", async (req, res): Promise<void> => {
+  const drills = loadDrillsFromDisk();
+  const drill = drills.find((d) => d.id === req.params.id);
+  if (!drill) {
+    res.status(404).json({ error: `Drill "${req.params.id}" not found.`, code: "NOT_FOUND" });
+    return;
+  }
+
+  try {
+    const detail = await getDrillDetail(drill);
+    res.json(detail);
+  } catch (err) {
+    if (err instanceof QuranApiError) {
+      req.log.warn({ drillId: drill.id, code: err.code, status: err.statusCode }, err.message);
+      res.status(err.statusCode).json({ error: err.message, code: err.code ?? null });
+      return;
+    }
+    req.log.error({ drillId: drill.id, err }, "Unexpected error fetching drill detail");
+    res.status(502).json({ error: "Failed to load drill from Quran Foundation.", code: "UPSTREAM_ERROR" });
   }
 });
 

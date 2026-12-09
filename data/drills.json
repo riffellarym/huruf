@@ -1,0 +1,38 @@
+[
+  {
+    "id": "qalqalah-end-ikhlas",
+    "rule": "qalqalah_end",
+    "title_en": "Qalqalah at the end of a word, on د",
+    "explanation_en": "When د carries a sukoon or you stop on it at the end of an ayah, give it a clear, light echoing bounce without adding a vowel after it. Surah Al-Ikhlas ends every ayah with a bouncing د, making it ideal for feeling the release.",
+    "surah": 112,
+    "surah_name_en": "Al-Ikhlas",
+    "ayah_start": 1,
+    "ayah_end": 4,
+    "source": "Quran Foundation Uthmani Tajweed markup (Surah 112:1-4)",
+    "reviewed": false
+  },
+  {
+    "id": "qalqalah-end-falaq",
+    "rule": "qalqalah_end",
+    "title_en": "Qalqalah at the end of a word, on ق ب د",
+    "explanation_en": "Qalqalah applies to the five letters ق ط ب ج د whenever they have a sukoon or you stop on them. In Surah Al-Falaq, every ayah ends on ق, ب, or د—close the letter cleanly and let it bounce lightly as you stop.",
+    "surah": 113,
+    "surah_name_en": "Al-Falaq",
+    "ayah_start": 1,
+    "ayah_end": 5,
+    "source": "Quran Foundation Uthmani Tajweed markup (Surah 113:1-5)",
+    "reviewed": false
+  },
+  {
+    "id": "qalqalah-middle-adiyat",
+    "rule": "qalqalah_middle",
+    "title_en": "Qalqalah in the middle of a word",
+    "explanation_en": "When a qalqalah letter (ق ط ب ج د) has a sukoon in the middle of a word, give it a lighter, quicker bounce (qalqalah sughra) without pausing your breath. Listen for the crisp mid-word bounces in the opening ayat of Surah Al-Adiyat.",
+    "surah": 100,
+    "surah_name_en": "Al-Adiyat",
+    "ayah_start": 1,
+    "ayah_end": 5,
+    "source": "Quran Foundation Uthmani Tajweed markup (Surah 100:1-5)",
+    "reviewed": false
+  }
+]

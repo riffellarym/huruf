@@ -3,6 +3,8 @@ import { ALL_CHAPTERS_META } from "./quran-chapters-index";
 
 const AUTH_BASE_URL = "https://prelive-oauth2.quran.foundation";
 const CONTENT_API_BASE_URL = "https://apis-prelive.quran.foundation/content/api/v4";
+const PROD_AUTH_BASE_URL = "https://oauth2.quran.foundation";
+const PROD_CONTENT_API_BASE_URL = "https://apis.quran.foundation/content/api/v4";
 const AUDIO_CDN_BASE = "https://audio.qurancdn.com/";
 const GRANULAR_SCOPES =
   "content.quran.read content.translations.read content.audio.read content.metadata.read";
@@ -25,6 +27,92 @@ interface TokenCache {
 
 let tokenCache: TokenCache | null = null;
 let inflightTokenPromise: Promise<string> | null = null;
+let prodTokenCache: TokenCache | null = null;
+let inflightProdTokenPromise: Promise<string> | null = null;
+
+function getProdCredentials(): { clientId: string; clientSecret: string } | null {
+  const clientId = process.env["QF_PROD_ID_SECRET"];
+  const clientSecret = process.env["QF_PROD_CLIENT_SECRET"];
+  if (!clientId || !clientSecret) return null;
+  return { clientId, clientSecret };
+}
+
+async function getProdAccessToken(forceRefresh = false): Promise<string | null> {
+  const creds = getProdCredentials();
+  if (!creds) return null;
+  if (!forceRefresh && prodTokenCache && Date.now() < prodTokenCache.expiresAtMs) {
+    return prodTokenCache.accessToken;
+  }
+  if (!inflightProdTokenPromise) {
+    inflightProdTokenPromise = (async () => {
+      const basic = Buffer.from(`${creds.clientId}:${creds.clientSecret}`).toString("base64");
+      const res = await fetch(`${PROD_AUTH_BASE_URL}/oauth2/token`, {
+        method: "POST",
+        headers: {
+          Authorization: `Basic ${basic}`,
+          "Content-Type": "application/x-www-form-urlencoded",
+          "User-Agent": "HURUF-Server/1.0",
+        },
+        body: new URLSearchParams({
+          grant_type: "client_credentials",
+          scope: GRANULAR_SCOPES,
+        }).toString(),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        access_token?: string;
+        expires_in?: number;
+      };
+      if (!res.ok || !data.access_token) {
+        throw new QuranApiError("Unable to authenticate with Quran Foundation production API.", 502, "AUTH_FAILED");
+      }
+      const expiresInSec = typeof data.expires_in === "number" ? data.expires_in : 3600;
+      prodTokenCache = {
+        accessToken: data.access_token,
+        expiresAtMs: Date.now() + Math.max(60, expiresInSec - 60) * 1000,
+      };
+      return prodTokenCache.accessToken;
+    })().finally(() => {
+      inflightProdTokenPromise = null;
+    });
+  }
+  return inflightProdTokenPromise;
+}
+
+async function qfProdGet<T>(pathWithQuery: string, retryOn401 = true): Promise<T> {
+  const creds = getProdCredentials();
+  if (!creds) {
+    return qfGet<T>(pathWithQuery, retryOn401);
+  }
+  const token = await getProdAccessToken(false);
+  if (!token) {
+    return qfGet<T>(pathWithQuery, retryOn401);
+  }
+
+  const res = await fetch(`${PROD_CONTENT_API_BASE_URL}${pathWithQuery}`, {
+    headers: {
+      "x-auth-token": token,
+      "x-client-id": creds.clientId,
+      "User-Agent": "HURUF-Server/1.0",
+      Accept: "application/json",
+    },
+  });
+
+  if (res.status === 401 && retryOn401) {
+    prodTokenCache = null;
+    await getProdAccessToken(true);
+    return qfProdGet<T>(pathWithQuery, false);
+  }
+
+  if (res.status === 404) {
+    throw new QuranApiError("Requested Quran content was not found.", 404, "NOT_FOUND");
+  }
+
+  if (!res.ok) {
+    throw new QuranApiError(`Quran Foundation API returned status ${res.status}`, 502, "UPSTREAM_ERROR");
+  }
+
+  return (await res.json()) as T;
+}
 
 function getCredentials(): { clientId: string; clientSecret: string } {
   const clientId = process.env["QF_PRELIVE_ID_SECRET"];
@@ -401,8 +489,241 @@ interface QfVerse {
   verse_number: number;
   verse_key: string;
   text_uthmani?: string;
+  text_uthmani_tajweed?: string;
   words?: QfWord[];
   translations?: Array<{ resource_id: number; text: string }>;
+}
+
+export type DrillRule =
+  | "qalqalah_end"
+  | "qalqalah_middle"
+  | "ghunnah"
+  | "madd"
+  | "tafkhim_tarqiq";
+
+export interface DrillConfig {
+  id: string;
+  rule: DrillRule;
+  title_en: string;
+  explanation_en: string;
+  surah: number;
+  surah_name_en: string;
+  ayah_start: number;
+  ayah_end: number;
+  source: string;
+  reviewed: boolean;
+}
+
+export interface TajweedSegment {
+  text: string;
+  tajweedClass: string | null;
+  isTarget: boolean;
+}
+
+export interface DrillWordItem {
+  id: number;
+  position: number;
+  charType: string;
+  textUthmani: string;
+  audioUrl: string | null;
+  translation: string | null;
+  transliteration: string | null;
+  segments: TajweedSegment[];
+  targetMarkCount: number;
+}
+
+export interface DrillVerseItem {
+  verseKey: string;
+  verseNumber: number;
+  textUthmani: string;
+  words: DrillWordItem[];
+  targetMarkCount: number;
+}
+
+export interface DrillDetailResponse {
+  drill: DrillConfig;
+  verses: DrillVerseItem[];
+  totalTargetMarks: number;
+  recitation: {
+    reciterId: number;
+    reciterName: string;
+    audioUrl: string;
+    timestampFromMs: number;
+    timestampToMs: number;
+  } | null;
+}
+
+function isTargetTajweedClass(rule: DrillRule, cls: string | null): boolean {
+  if (!cls) return false;
+  if (rule === "qalqalah_end" || rule === "qalqalah_middle") {
+    return cls === "qalaqah";
+  }
+  if (rule === "ghunnah") {
+    return (
+      cls === "ghunnah" ||
+      cls === "idgham_ghunnah" ||
+      cls === "ikhafa" ||
+      cls === "ikhafa_shafawi" ||
+      cls === "iqlab"
+    );
+  }
+  if (rule === "madd") {
+    return cls.startsWith("madda_");
+  }
+  if (rule === "tafkhim_tarqiq") {
+    return cls === "tafkheem";
+  }
+  return false;
+}
+
+/**
+ * Parse Quran Foundation's `text_uthmani_tajweed` HTML string into per-word
+ * segments strictly preserving the API's `<tajweed class=...>` tags without
+ * inferring any rules ourselves.
+ */
+function parseTajweedWords(html: string, rule: DrillRule): TajweedSegment[][] {
+  // Remove end-of-ayah <span class=end>...</span> markers before splitting into spoken words
+  const cleaned = html.replace(/<span\s+class=["']?end["']?[^>]*>[\s\S]*?<\/span>/gi, "").trim();
+
+  const words: TajweedSegment[][] = [[]];
+  const tokenRegex = /<tajweed\s+class=["']?([a-zA-Z0-9_-]+)["']?[^>]*>([\s\S]*?)<\/tajweed>|([^<]+)/gi;
+  let match: RegExpExecArray | null;
+
+  const pushText = (text: string, tajweedClass: string | null) => {
+    const parts = text.split(/(\s+)/);
+    for (const part of parts) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) {
+        if (words[words.length - 1].length > 0) {
+          words.push([]);
+        }
+      } else {
+        words[words.length - 1].push({
+          text: part,
+          tajweedClass,
+          isTarget: isTargetTajweedClass(rule, tajweedClass),
+        });
+      }
+    }
+  };
+
+  while ((match = tokenRegex.exec(cleaned)) !== null) {
+    if (match[1] !== undefined && match[2] !== undefined) {
+      pushText(match[2], match[1]);
+    } else if (match[3] !== undefined) {
+      pushText(match[3], null);
+    }
+  }
+
+  return words.filter((w) => w.length > 0);
+}
+
+export async function getDrillDetail(drill: DrillConfig): Promise<DrillDetailResponse> {
+  const recitersResult = await getReciters();
+  const husary =
+    recitersResult.reciters.find((r) => r.id === recitersResult.defaultReciterId) ??
+    recitersResult.reciters[0];
+
+  const query = new URLSearchParams({
+    language: "en",
+    words: "true",
+    fields: "text_uthmani,text_uthmani_tajweed",
+    word_fields: "text_uthmani,audio_url,position,char_type_name",
+    per_page: "50",
+  });
+
+  const [versesRes, audioRes] = await Promise.all([
+    qfProdGet<{ verses?: QfVerse[] }>(`/verses/by_chapter/${drill.surah}?${query.toString()}`),
+    qfProdGet<{ audio_file?: ChapterAudioFile }>(
+      `/chapter_recitations/${husary.id}/${drill.surah}?segments=true`,
+    ).catch(() => ({ audio_file: undefined })),
+  ]);
+
+  const filtered = (versesRes.verses ?? []).filter(
+    (v) => v.verse_number >= drill.ayah_start && v.verse_number <= drill.ayah_end,
+  );
+
+  if (filtered.length === 0) {
+    throw new QuranApiError(
+      `Ayat ${drill.surah}:${drill.ayah_start}-${drill.ayah_end} could not be loaded.`,
+      404,
+      "NOT_FOUND",
+    );
+  }
+
+  let totalTargetMarks = 0;
+
+  const verses: DrillVerseItem[] = filtered.map((v) => {
+    const tajweedWordSegs = v.text_uthmani_tajweed
+      ? parseTajweedWords(v.text_uthmani_tajweed, drill.rule)
+      : [];
+
+    let spokenIdx = 0;
+    let verseTargetMarks = 0;
+
+    const words: DrillWordItem[] = (v.words ?? []).map((w) => {
+      const charType = w.char_type_name ?? "word";
+      let segments: TajweedSegment[] = [];
+      let targetMarkCount = 0;
+
+      if (charType === "word") {
+        segments = tajweedWordSegs[spokenIdx] ?? [
+          { text: w.text_uthmani ?? w.text ?? "", tajweedClass: null, isTarget: false },
+        ];
+        spokenIdx += 1;
+        targetMarkCount = segments.filter((s) => s.isTarget).length;
+        verseTargetMarks += targetMarkCount;
+      }
+
+      return {
+        id: w.id,
+        position: w.position,
+        charType,
+        textUthmani: w.text_uthmani ?? w.text ?? "",
+        audioUrl: resolveAudioUrl(w.audio_url),
+        translation: w.translation?.text ? stripHtml(w.translation.text) : null,
+        transliteration: w.transliteration?.text ? stripHtml(w.transliteration.text) : null,
+        segments,
+        targetMarkCount,
+      };
+    });
+
+    totalTargetMarks += verseTargetMarks;
+
+    return {
+      verseKey: v.verse_key,
+      verseNumber: v.verse_number,
+      textUthmani: v.text_uthmani ?? words.filter((w) => w.charType === "word").map((w) => w.textUthmani).join(" "),
+      words,
+      targetMarkCount: verseTargetMarks,
+    };
+  });
+
+  // Resolve Husary audio range covering ayah_start..ayah_end
+  let recitation: DrillDetailResponse["recitation"] = null;
+  const audioFile = audioRes.audio_file;
+  if (audioFile?.audio_url && audioFile.timestamps) {
+    const startKey = `${drill.surah}:${drill.ayah_start}`;
+    const endKey = `${drill.surah}:${drill.ayah_end}`;
+    const tsStart = audioFile.timestamps.find((t) => t.verse_key === startKey);
+    const tsEnd = audioFile.timestamps.find((t) => t.verse_key === endKey);
+    if (tsStart && tsEnd) {
+      recitation = {
+        reciterId: husary.id,
+        reciterName: husary.name,
+        audioUrl: audioFile.audio_url,
+        timestampFromMs: Math.round(tsStart.timestamp_from),
+        timestampToMs: Math.round(tsEnd.timestamp_to),
+      };
+    }
+  }
+
+  return {
+    drill,
+    verses,
+    totalTargetMarks,
+    recitation,
+  };
 }
 
 export interface PageWordItem {
