@@ -147,6 +147,16 @@ export interface WordAnalysis {
   word: string;
   status: WordAnalysisStatus;
   mistakes: RecitationMistake[];
+  /**
+     * Where the word starts in the learner's recording (seconds), for playback.
+     * @nullable
+     */
+  startSec?: number | null;
+  /**
+     * Where the word ends in the learner's recording (seconds).
+     * @nullable
+     */
+  endSec?: number | null;
 }
 
 export type AnalyzeRecitationResultStatus = typeof AnalyzeRecitationResultStatus[keyof typeof AnalyzeRecitationResultStatus];

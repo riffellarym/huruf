@@ -246,6 +246,33 @@ def heard_sifat_groups(heard: str, taf_probs: np.ndarray, min_prob: float) -> li
     return rows
 
 
+def word_time_spans(ref: imam.Ref, heard: str, times: list[float], audio_sec: float) -> dict[int, tuple[float, float]]:
+    """Where each word sits in the recording (seconds), keyed by the original word index.
+
+    Expected and heard phonetic scripts are aligned letter by letter; a word runs from its first
+    heard sound to the start of the next heard sound. If a word was recited twice (the reciter went
+    back), the last attempt is kept. Padded a little so playback doesn't clip the edges."""
+    ref_to_heard: dict[int, int] = {}
+    for tag, i1, i2, j1, j2 in Levenshtein.opcodes(ref.phonemes, heard):
+        if tag in ("equal", "replace"):
+            for k in range(min(i2 - i1, j2 - j1)):
+                ref_to_heard[i1 + k] = j1 + k
+    spans: dict[int, tuple[float, float]] = {}
+    for k, (a, z) in enumerate(ref.spans):
+        hs = [ref_to_heard[r] for r in range(a, z) if r in ref_to_heard]
+        if not hs or len(times) < 2:
+            continue
+        lo, hi = min(hs), max(hs)
+        start = times[lo] - 0.15
+        end = (times[hi + 1] if hi + 1 < len(times) else times[-1]) + 0.12
+        if end - start < 0.35:
+            mid = (start + end) / 2
+            start, end = mid - 0.175, mid + 0.175
+        orig = ref.index[k] if k < len(ref.index) else k
+        spans[orig] = (round(max(0.0, start), 3), round(min(audio_sec, end), 3))
+    return spans
+
+
 def map_mistake_type(rule: str, expected: Any = None) -> str:
     if rule == "tafkheem_or_taqeeq":
         return "tafkhim" if expected in HEAVY_LABELS else "tarqiq"
@@ -351,6 +378,8 @@ def analyze_audio(
         langs=("en",),
     )
 
+    word_spans = word_time_spans(ref, heard, times, audio_sec)
+
     notes_by_idx: dict[int, list[dict[str, Any]]] = {i: [] for i in range(len(spoken_words))}
     for entry in imam_words:
         w_idx = entry.get("index", 0)
@@ -406,12 +435,16 @@ def analyze_audio(
         else:
             word_status = "correct"
 
+        span = word_spans.get(i)
         words_out.append(
             {
                 "position": orig_pos,
                 "word": word_text,
                 "status": word_status,
                 "mistakes": mistakes,
+                # where this word is in the learner's recording, for "My pronunciation" playback
+                "startSec": span[0] if span else None,
+                "endSec": span[1] if span else None,
             }
         )
 

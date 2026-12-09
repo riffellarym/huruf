@@ -397,6 +397,12 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/RecitationMistake"
+        startSec:
+          type: ["number", "null"]
+          description: Where the word starts in the learner's recording (seconds), for playback.
+        endSec:
+          type: ["number", "null"]
+          description: Where the word ends in the learner's recording (seconds).
       required:
         - position
         - word

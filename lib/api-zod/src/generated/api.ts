@@ -125,7 +125,9 @@ export const AnalyzeRecitationResponse = zod.object({
   "expectedLetter": zod.string().nullable(),
   "heardLetter": zod.string().nullable(),
   "remark": zod.string()
-}))
+})),
+  "startSec": zod.number().nullish().describe('Where the word starts in the learner\'s recording (seconds), for playback.'),
+  "endSec": zod.number().nullish().describe('Where the word ends in the learner\'s recording (seconds).')
 }))
 })
 

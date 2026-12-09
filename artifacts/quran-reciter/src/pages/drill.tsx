@@ -977,6 +977,7 @@ export default function DrillPage() {
           verseKey={fixTarget.verseKey}
           word={fixTarget.word}
           wordAnalysis={fixTarget.wordAnalysis}
+          ayahRecording={lastRecording?.blob ?? null}
           onClose={() => setFixTarget(null)}
           onStopAllAudio={stopRefAudio}
           onReciteAyahAgain={() => {
