@@ -79,7 +79,7 @@ export function splitAudioAtPauses(samples: Float32Array): AudioSegment[] {
   const p90 = sorted[Math.floor(sorted.length * 0.9)] ?? 0.05;
   const threshold = Math.max(0.008, Math.min(0.03, Math.max(p15 * 2.2, p90 * 0.12)));
 
-  const minPauseFrames = Math.ceil(MIN_PAUSE_MS / FRAME_MS); // 20 frames = 400 ms
+  const minPauseFrames = Math.ceil(MIN_PAUSE_MS / FRAME_MS); // 30 frames = 600 ms
   const minSegFrames = Math.ceil(MIN_SEGMENT_MS / FRAME_MS);
 
   const rawSegments: Array<{ startFrame: number; endFrame: number; pauseAfterFrames: number }> = [];
