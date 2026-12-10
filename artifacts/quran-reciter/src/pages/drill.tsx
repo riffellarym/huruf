@@ -33,6 +33,7 @@ import { TajweedLegend, tajweedClass } from "@/components/tajweed-text";
 import { categoriesIn, useTajweedColors } from "@/lib/tajweed";
 import { logAnalysis } from "@/lib/mistake-log";
 import { mushafOf } from "@/lib/mushaf";
+import { analysisEngine } from "@/lib/analysis-model";
 
 const CONSENT_STORAGE_KEY = "huruf_mic_agreed_v2";
 const ANALYSIS_TIMEOUT_MS = 25_000;
@@ -312,6 +313,7 @@ export default function DrillPage() {
             verseKey: `${drill.surah}:${drill.ayah_start}`,
             textUthmani: fullTextUthmani,
             audioBase64,
+            engine: analysisEngine(),
           }),
           signal: controller.signal,
         });

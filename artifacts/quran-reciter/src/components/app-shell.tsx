@@ -16,6 +16,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AnalysisModelSetting } from "@/components/analysis-model-setting";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -214,8 +215,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         })}
       </nav>
 
+      <div className="px-5 pt-4 border-t border-border/70">
+        <AnalysisModelSetting />
+      </div>
+
       {/* Footer attribution */}
-      <div className="px-5 py-4 border-t border-border/70 text-[11px] text-muted-foreground">
+      <div className="px-5 py-4 text-[11px] text-muted-foreground">
         Quran text and audio: Quran Foundation
       </div>
     </div>

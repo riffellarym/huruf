@@ -111,7 +111,8 @@ export const analyzeRecitationBodyAudioBase64Min = 1;
 export const AnalyzeRecitationBody = zod.object({
   "verseKey": zod.string().min(analyzeRecitationBodyVerseKeyMin),
   "textUthmani": zod.string().min(analyzeRecitationBodyTextUthmaniMin),
-  "audioBase64": zod.string().min(analyzeRecitationBodyAudioBase64Min)
+  "audioBase64": zod.string().min(analyzeRecitationBodyAudioBase64Min),
+  "engine": zod.enum(['muaalem', 'hisn']).optional().describe('The learner\'s feedback model. muaalem = Accurate (slower), hisn = Fast. Omitted = the analysis service\'s default.')
 })
 
 export const AnalyzeRecitationResponse = zod.object({

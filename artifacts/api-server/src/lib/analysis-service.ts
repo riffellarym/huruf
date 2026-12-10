@@ -54,25 +54,28 @@ async function analyzeViaSpace(payload: AnalyzePayload): Promise<unknown> {
   if (hfToken) headers["Authorization"] = `Bearer ${hfToken}`;
   const signal = AbortSignal.timeout(REMOTE_TIMEOUT_MS);
 
-  // Gradio HTTP API: POST starts a job, GET streams its result as server-sent events
-  const start = await fetch(`${ANALYSIS_SPACE_URL}/gradio_api/call/analyze`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({
-      data: [
-        payload.verseKey,
-        payload.textUthmani,
-        payload.audioBase64,
-        process.env["ANALYSIS_API_KEY"] ?? "",
-      ],
-    }),
-    signal,
-  });
+  // Gradio HTTP API: POST starts a job, GET streams its result as server-sent events.
+  // With a chosen model, call analyze_with; a Space without that endpoint yet (404) gets the
+  // plain analyze call, so the app and the Space can be updated in either order.
+  const base = [payload.verseKey, payload.textUthmani, payload.audioBase64, process.env["ANALYSIS_API_KEY"] ?? ""];
+  const post = (api: string, data: unknown[]) =>
+    fetch(`${ANALYSIS_SPACE_URL}/gradio_api/call/${api}`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ data }),
+      signal,
+    });
+  let api = payload.engine ? "analyze_with" : "analyze";
+  let start = await post(api, payload.engine ? [...base, payload.engine] : base);
+  if (start.status === 404 && api === "analyze_with") {
+    api = "analyze";
+    start = await post(api, base);
+  }
   if (!start.ok) throw new Error(`Analysis Space returned status ${start.status}`);
   const { event_id: eventId } = (await start.json()) as { event_id?: string };
   if (!eventId) throw new Error("Analysis Space did not return a job id");
 
-  const res = await fetch(`${ANALYSIS_SPACE_URL}/gradio_api/call/analyze/${eventId}`, {
+  const res = await fetch(`${ANALYSIS_SPACE_URL}/gradio_api/call/${api}/${eventId}`, {
     headers,
     signal,
   });
@@ -182,6 +185,8 @@ export interface AnalyzePayload {
   verseKey: string;
   textUthmani: string;
   audioBase64: string;
+  /** "muaalem" (Accurate) or "hisn" (Fast); undefined = the service's default. */
+  engine?: "muaalem" | "hisn";
 }
 
 export async function analyzeRecitationViaPython(payload: AnalyzePayload): Promise<unknown> {

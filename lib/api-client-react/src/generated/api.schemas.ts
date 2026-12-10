@@ -100,6 +100,17 @@ export interface VerseDetail {
   recitation: VerseRecitation | null;
 }
 
+/**
+ * The learner's feedback model. muaalem = Accurate (slower), hisn = Fast. Omitted = the analysis service's default.
+ */
+export type AnalyzeRecitationInputEngine = typeof AnalyzeRecitationInputEngine[keyof typeof AnalyzeRecitationInputEngine];
+
+
+export const AnalyzeRecitationInputEngine = {
+  muaalem: 'muaalem',
+  hisn: 'hisn',
+} as const;
+
 export interface AnalyzeRecitationInput {
   /** @minLength 1 */
   verseKey: string;
@@ -107,6 +118,8 @@ export interface AnalyzeRecitationInput {
   textUthmani: string;
   /** @minLength 1 */
   audioBase64: string;
+  /** The learner's feedback model. muaalem = Accurate (slower), hisn = Fast. Omitted = the analysis service's default. */
+  engine?: AnalyzeRecitationInputEngine;
 }
 
 export type RecitationMistakeType = typeof RecitationMistakeType[keyof typeof RecitationMistakeType];

@@ -7,6 +7,7 @@
  */
 
 export * from './analyzeRecitationInput';
+export * from './analyzeRecitationInputEngine';
 export * from './analyzeRecitationResult';
 export * from './analyzeRecitationResultStatus';
 export * from './chapter';

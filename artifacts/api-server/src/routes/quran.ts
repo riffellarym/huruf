@@ -235,7 +235,7 @@ router.post("/analyze", async (req, res): Promise<void> => {
   }
 
   req.log.info(
-    { verseKey: parsed.data.verseKey, audioBytesB64: parsed.data.audioBase64.length },
+    { verseKey: parsed.data.verseKey, audioBytesB64: parsed.data.audioBase64.length, engine: parsed.data.engine ?? "default" },
     "Forwarding recitation audio to internal Python analysis service",
   );
 
@@ -244,6 +244,7 @@ router.post("/analyze", async (req, res): Promise<void> => {
       verseKey: parsed.data.verseKey,
       textUthmani: parsed.data.textUthmani,
       audioBase64: parsed.data.audioBase64,
+      engine: parsed.data.engine,
     });
     res.json(AnalyzeRecitationResponse.parse(rawResult));
   } catch (err) {
