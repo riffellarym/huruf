@@ -12,7 +12,13 @@ import { analysisHeaders, analysisOptions } from "@/lib/analysis-model";
 const SAMPLE_RATE = 16000;
 const FRAME_MS = 20;
 const FRAME_SAMPLES = (SAMPLE_RATE * FRAME_MS) / 1000; // 320 samples
-const MIN_PAUSE_MS = 400;
+// A stop is a silence long enough to breathe in. Shorter gaps (between words, a sakt, a quiet ه or
+// held ghunnah) are not stops.
+const MIN_PAUSE_MS = 600;
+// Words around the estimate sent with each stretch of speech, so the model can say where it really
+// started (a restart often repeats a few words) and ended.
+const BACK_WORDS = 3;
+const MIN_EXTRA_WORDS = 3;
 const MIN_SEGMENT_MS = 250;
 const MAX_SEGMENT_MS = 28_000; // Strictly under 30 s per segment
 const SEGMENT_TIMEOUT_MS = 25_000;
@@ -48,7 +54,7 @@ function blobToBase64(blob: Blob): Promise<string> {
 }
 
 /**
- * Split 16 kHz mono audio into spoken segments separated by pauses >= 400 ms.
+ * Split 16 kHz mono audio into spoken segments separated by pauses >= 600 ms.
  * Any single segment exceeding 28 s is sub-split at its quietest internal point
  * so every segment sent to the analysis service stays strictly under 30 s.
  */
@@ -192,116 +198,167 @@ export async function analyseFullPage(params: {
     };
   }
 
-  // Weight each page word by its spoken letter count (rough duration proxy)
+  // Weight each page word by its spoken letter count (rough duration proxy), only to choose how many
+  // words to send with each stretch of speech. Where it really started and ended comes from what the
+  // model heard: the words it marks "missed" at either end were not in that stretch.
   const wordWeights = words.map((w) => Math.max(2, w.textUthmani.replace(/\s+/g, "").length));
   const totalWordWeight = wordWeights.reduce((a, b) => a + b, 0);
   const totalAudioMs = segments.reduce((a, s) => a + s.durationMs, 0) || 1;
+  let heardWeight = 0;
+  let heardMs = 0;
+  const msPerWeight = () => (heardWeight > 20 && heardMs > 0 ? heardMs / heardWeight : totalAudioMs / totalWordWeight);
+  const lastIdx = words.length - 1;
 
-  // Assign contiguous word spans to each audio segment
   const spans: Array<{ startIdx: number; endIdx: number }> = [];
-  let cursor = 0;
-  let cumulativeAudioMs = 0;
-
-  for (let i = 0; i < segments.length; i++) {
-    cumulativeAudioMs += segments[i].durationMs;
-    const targetWeight = (cumulativeAudioMs / totalAudioMs) * totalWordWeight;
-    const remainingSegments = segments.length - 1 - i;
-
-    if (i === segments.length - 1) {
-      spans.push({ startIdx: cursor, endIdx: words.length - 1 });
-    } else {
-      let acc = 0;
-      for (let w = 0; w < cursor; w++) acc += wordWeights[w];
-      let endIdx = cursor;
-      const maxEndIdx = Math.max(cursor, words.length - 1 - remainingSegments);
-      while (endIdx < maxEndIdx && acc + wordWeights[endIdx] < targetWeight) {
-        acc += wordWeights[endIdx];
-        endIdx += 1;
-      }
-      spans.push({ startIdx: cursor, endIdx });
-      cursor = Math.min(words.length - 1, endIdx + 1);
-    }
-  }
-
   const wordResultsById: Record<number, WordAnalysis> = {};
-  const firstMatchedOffsets: number[] = new Array(segments.length).fill(0);
   let failedSegments = 0;
+  let cursor = 0; // the word expected next
 
-  onProgress?.(0, segments.length);
-
-  for (let i = 0; i < segments.length; i++) {
-    if (signal?.aborted) {
-      throw new DOMException("Aborted", "AbortError");
-    }
-
-    const seg = segments[i];
-    const span = spans[i];
-    const segWords = words.slice(span.startIdx, span.endIdx + 1);
-    if (segWords.length === 0) continue;
-
+  const analyseWindow = async (
+    seg: AudioSegment,
+    winStart: number,
+    winEnd: number,
+  ): Promise<AnalyzeRecitationResult | null> => {
+    const segWords = words.slice(winStart, winEnd + 1);
     const wavBlob = encodeWav16kMono(seg.samples);
     const audioBase64 = await blobToBase64(wavBlob);
-    const textUthmani = segWords.map((w) => w.textUthmani).join(" ");
-
     const segController = new AbortController();
     const timeoutId = window.setTimeout(() => segController.abort(), SEGMENT_TIMEOUT_MS);
     const onParentAbort = () => segController.abort();
     signal?.addEventListener("abort", onParentAbort, { once: true });
-
     try {
       const res = await fetch(`${import.meta.env.BASE_URL}api/analyze`, {
         method: "POST",
         headers: analysisHeaders(),
         body: JSON.stringify({
           verseKey: segWords[0].verseKey,
-          textUthmani,
+          textUthmani: segWords.map((w) => w.textUthmani).join(" "),
           audioBase64,
           ...analysisOptions(),
         }),
         signal: segController.signal,
       });
-
-      if (!res.ok) {
-        failedSegments += 1;
-      } else {
-        const data = (await res.json()) as AnalyzeRecitationResult;
-        logAnalysis(data, "page");
-        // Merge per-word analysis back onto the page's word IDs
-        for (let k = 0; k < segWords.length && k < data.words.length; k++) {
-          wordResultsById[segWords[k].id] = data.words[k];
-        }
-        // Detect if leading words of this segment were missed (skipped words on ibtida!)
-        const firstNonMissed = data.words.findIndex((w) => w.status !== "missed");
-        if (firstNonMissed > 0) {
-          firstMatchedOffsets[i] = firstNonMissed;
-        }
-      }
+      if (!res.ok) return null;
+      const data = (await res.json()) as AnalyzeRecitationResult;
+      return data.words.length === segWords.length ? data : null;
     } catch {
-      if (signal?.aborted) {
-        throw new DOMException("Aborted", "AbortError");
-      }
-      failedSegments += 1;
+      if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+      return null;
     } finally {
       clearTimeout(timeoutId);
       signal?.removeEventListener("abort", onParentAbort);
     }
+  };
 
+  // The stretch the model heard: the longest run of words not marked "missed", joined across a single
+  // missed word when at least 2 heard words follow (a skipped word). A lone word heard beyond a gap is a
+  // stray match on leftover sounds, not part of the stretch.
+  const heardRun = (data: AnalyzeRecitationResult): { first: number; last: number } | null => {
+    const h = data.words.map((w) => w.status !== "missed");
+    const runs: Array<[number, number]> = [];
+    for (let k = 0; k < h.length; k++) {
+      if (!h[k]) continue;
+      let e = k;
+      while (e + 1 < h.length && h[e + 1]) e++;
+      runs.push([k, e]);
+      k = e;
+    }
+    if (runs.length === 0) return null;
+    let best = 0;
+    runs.forEach((r, k) => { if (r[1] - r[0] > runs[best][1] - runs[best][0]) best = k; });
+    let [first, last] = runs[best];
+    for (let k = best + 1; k < runs.length && runs[k][0] === last + 2 && runs[k][1] > runs[k][0]; k++) last = runs[k][1];
+    for (let k = best - 1; k >= 0 && runs[k][1] === first - 2 && runs[k][1] > runs[k][0]; k--) first = runs[k][0];
+    return { first, last };
+  };
+
+  onProgress?.(0, segments.length);
+
+  for (let i = 0; i < segments.length; i++) {
+    if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    const seg = segments[i];
+    const isLast = i === segments.length - 1;
+    if (cursor > lastIdx) {
+      // Everything was already heard: this is a repeat of the end of the page
+      cursor = Math.max(0, lastIdx - BACK_WORDS);
+    }
+
+    // How many words this stretch probably holds, at the pace heard so far
+    let est = 0;
+    for (let acc = 0, w = cursor; w <= lastIdx && acc < seg.durationMs; w++) {
+      acc += wordWeights[w] * msPerWeight();
+      est += 1;
+    }
+    est = Math.max(1, est);
+    const winStart = i === 0 ? 0 : Math.max(0, cursor - BACK_WORDS);
+    let extra = Math.max(MIN_EXTRA_WORDS, Math.ceil(est * 0.5));
+    let winEnd = isLast ? lastIdx : Math.min(lastIdx, cursor + est - 1 + extra);
+
+    let data: AnalyzeRecitationResult | null = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      data = await analyseWindow(seg, winStart, winEnd);
+      if (!data) break;
+      const run = heardRun(data);
+      // The very last word sent was heard: the stretch may go further, widen and ask again
+      if (!run || winStart + run.last < winEnd || winEnd >= lastIdx) break;
+      extra *= 2;
+      winEnd = Math.min(lastIdx, cursor + est - 1 + extra);
+    }
+
+    let startIdx: number;
+    let endIdx: number;
+    const run = data ? heardRun(data) : null;
+    if (data && run) {
+      startIdx = winStart + run.first;
+      // A restart counts as a repeat only if the repeated words were heard cleanly
+      if (startIdx < cursor) {
+        const repeated = data.words.slice(run.first, cursor - winStart);
+        if (repeated.some((w) => w.status === "wrong")) startIdx = Math.min(cursor, winStart + run.last);
+      }
+      endIdx = Math.max(startIdx, winStart + run.last);
+      // Words between the expected next word and the actual start were skipped
+      for (let w = cursor; w < startIdx; w++) {
+        const r = data.words[w - winStart];
+        if (r) wordResultsById[words[w].id] = r;
+      }
+      // Judge the stretch on its own words, so its last word is taken in its pausal form (waqf)
+      // and the extra words sent around it leave no trace
+      const exact = await analyseWindow(seg, startIdx, endIdx);
+      const final = exact ?? data;
+      const offset = exact ? startIdx : winStart;
+      logAnalysis(final, "page");
+      for (let w = startIdx; w <= endIdx; w++) {
+        const r = final.words[w - offset];
+        if (r) wordResultsById[words[w].id] = r;
+      }
+      for (let w = startIdx; w <= endIdx; w++) heardWeight += wordWeights[w];
+      heardMs += seg.durationMs;
+    } else if (data) {
+      startIdx = cursor;
+      endIdx = Math.min(lastIdx, cursor + est - 1);
+    } else {
+      failedSegments += 1;
+      startIdx = cursor;
+      endIdx = Math.min(lastIdx, cursor + est - 1);
+    }
+    spans.push({ startIdx, endIdx });
+    cursor = endIdx + 1;
     onProgress?.(i + 1, segments.length);
   }
 
-  // Convert pauses >= 400 ms into stop events
+  // Convert pauses >= 600 ms into stop events
   const stopEvents: StopEventInput[] = [];
   for (let i = 0; i < segments.length; i++) {
     const seg = segments[i];
     const span = spans[i];
     const isLastSegment = i === segments.length - 1;
-    // Every real pause >= 400 ms between segments (plus final end-of-page stop) is a stop
+    // Every real pause >= 600 ms between segments (plus the end of the recording) is a stop
     if (seg.pauseAfterMs >= MIN_PAUSE_MS || isLastSegment) {
       stopEvents.push({
         stopWordIndex: span.endIdx,
         pauseMs: seg.pauseAfterMs,
         nextSegmentStartIndex: isLastSegment ? null : spans[i + 1].startIdx,
-        nextSegmentFirstMatchedOffset: isLastSegment ? 0 : firstMatchedOffsets[i + 1],
+        nextSegmentFirstMatchedOffset: 0, // spans already start where the model heard the restart
       });
     }
   }
