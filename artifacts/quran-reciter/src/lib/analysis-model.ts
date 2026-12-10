@@ -33,6 +33,29 @@ export function analysisEngine(): "muaalem" | "hisn" {
   return ANALYSIS_MODELS[getAnalysisModel()].engine;
 }
 
+// Saved by the AI reports page when an admin signs in. It keeps it in sessionStorage (this
+// tab only), so sign in there and keep practising in the same tab.
+const ADMIN_KEY = "huruf.adminKey";
+
+function adminKey(): string {
+  try {
+    return sessionStorage.getItem(ADMIN_KEY) || localStorage.getItem(ADMIN_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+/** Extra fields for POST /api/analyze: the chosen model, and on an admin's device the
+ * "what the model heard" view (the server checks the key). */
+export function analysisOptions(): { engine: "muaalem" | "hisn"; inspect?: true } {
+  return adminKey() ? { engine: analysisEngine(), inspect: true } : { engine: analysisEngine() };
+}
+
+export function analysisHeaders(): Record<string, string> {
+  const key = adminKey();
+  return key ? { "Content-Type": "application/json", "x-admin-key": key } : { "Content-Type": "application/json" };
+}
+
 export function useAnalysisModel(): [AnalysisModel, (m: AnalysisModel) => void] {
   const [model, setModel] = useState<AnalysisModel>(getAnalysisModel);
   useEffect(() => {

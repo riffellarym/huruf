@@ -45,6 +45,7 @@ import {
 } from "@/lib/khatm-store";
 import { cn } from "@/lib/utils";
 import { mushafOf } from "@/lib/mushaf";
+import { ModelHeardPanel } from "@/components/model-heard-panel";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -707,6 +708,7 @@ export default function Practice() {
               onPlayReference={(fromStart, onComplete) => play(fromStart, onComplete)}
               onPauseReference={() => stopRef(false)}
             />
+            <ModelHeardPanel analysis={shownAnalysis} />
           </div>
         )}
 

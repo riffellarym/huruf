@@ -34,7 +34,8 @@ import { cn } from "@/lib/utils";
 import { logAnalysis } from "@/lib/mistake-log";
 import { ReportAiFeedback } from "@/components/report-ai-feedback";
 import { mushafOf } from "@/lib/mushaf";
-import { analysisEngine } from "@/lib/analysis-model";
+import { analysisHeaders, analysisOptions } from "@/lib/analysis-model";
+import { WordHeard } from "@/components/model-heard-panel";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -266,12 +267,12 @@ export function HowToFixPanel({
         const audioBase64 = await blobToBase64(result.blob);
         const res = await fetch(`${import.meta.env.BASE_URL}api/analyze`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: analysisHeaders(),
           body: JSON.stringify({
             verseKey,
             textUthmani: word.textUthmani,
             audioBase64,
-            engine: analysisEngine(),
+            ...analysisOptions(),
           }),
           signal: controller.signal,
         });
@@ -514,6 +515,17 @@ export function HowToFixPanel({
             {cardReport}
           </div>
         ) : null}
+
+        {wordAnalysis.inspect && (
+          <details className="rounded-2xl border border-dashed p-3.5" data-testid="panel-word-heard">
+            <summary className="cursor-pointer text-xs uppercase tracking-[0.18em] text-muted-foreground font-medium">
+              What the model heard (admin)
+            </summary>
+            <div className="mt-2">
+              <WordHeard w={wordAnalysis} compact />
+            </div>
+          </details>
+        )}
 
         {reviewLessons.length > 0 && (
           <div className="rounded-2xl border bg-secondary/40 p-3.5 space-y-2" data-testid="panel-review-lesson">

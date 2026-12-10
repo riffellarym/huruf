@@ -129,6 +129,8 @@ class AnalyzeRequest(BaseModel):
     audioBase64: str = Field(..., min_length=1)
     # "muaalem" (accurate) or "hisn" (fast); None = DEFAULT_ENGINE
     engine: str | None = None
+    # admin view: what the model heard per word, with hidden remarks
+    inspect: bool = False
 
 
 def decode_wav_base64(audio_b64: str) -> np.ndarray:
@@ -278,6 +280,62 @@ def word_time_spans(ref: imam.Ref, heard: str, times: list[float], audio_sec: fl
     return spans
 
 
+def add_inspection(
+    words_out: list[dict[str, Any]],
+    spoken_pairs: list[tuple[int, str]],
+    ref: imam.Ref,
+    heard: str,
+    probs: list[float],
+    times: list[float],
+    taf_probs: Any,
+    shown_words: list[dict[str, Any]],
+) -> None:
+    """Admin view: for each word, the expected and heard sounds (with the model's confidence for
+    each heard sound) and every remark the analysis would make with all thresholds at 0, marked
+    shown or hidden. Shows whether a missed mistake was heard but hidden (low confidence) or
+    heard as the right letter."""
+    ref_to_heard: dict[int, int] = {}
+    for tag, i1, i2, j1, j2 in Levenshtein.opcodes(ref.phonemes, heard):
+        if tag in ("equal", "replace"):
+            for k in range(min(i2 - i1, j2 - j1)):
+                ref_to_heard[i1 + k] = j1 + k
+    per_word: dict[int, dict[str, Any]] = {}
+    for k, (a, z) in enumerate(ref.spans):  # a word recited twice keeps its last attempt
+        orig = ref.index[k] if k < len(ref.index) else k
+        hs = [ref_to_heard[r] for r in range(a, z) if r in ref_to_heard]
+        lo, hi = (min(hs), max(hs)) if hs else (0, -1)
+        per_word[orig] = {
+            "expected": ref.phonemes[a:z],
+            "heard": heard[lo : hi + 1],
+            "heardConfidence": [round(float(p), 2) for p in probs[lo : hi + 1]],
+        }
+
+    def key(i: int, n: dict[str, Any]) -> tuple:
+        return (i, str(n.get("rule")), str(n.get("expected")), str(n.get("heard")))
+
+    shown = {key(e.get("index", 0), n) for e in shown_words for n in e.get("notes", [])}
+    everything = imam.listen(
+        ref, heard, heard_sifat=heard_sifat_groups(heard, taf_probs, 0.0), heard_probs=probs,
+        heard_times=times, min_prob=0.0, min_prob_jali=0.0, langs=("en",),
+    )
+    remarks: dict[int, list[dict[str, Any]]] = {}
+    for e in everything:
+        i = e.get("index", 0)
+        for n in e.get("notes", []):
+            remarks.setdefault(i, []).append({
+                "type": map_mistake_type(str(n.get("rule", "")), n.get("expected")),
+                "expectedLetter": stringify_letter(n.get("expected")),
+                "heardLetter": stringify_letter(n.get("heard")),
+                "remark": str((n.get("msg") or {}).get("en", "")).strip(),
+                "confidence": round(float(n.get("conf", 1.0)), 3),
+                "shown": key(i, n) in shown,
+                "hiddenBy": None if key(i, n) in shown else "threshold",
+            })
+    for i, w in enumerate(words_out):
+        w["inspect"] = {**per_word.get(i, {"expected": "", "heard": "", "heardConfidence": []}),
+                        "remarks": remarks.get(i, [])}
+
+
 def map_mistake_type(rule: str, expected: Any = None) -> str:
     if rule == "tafkheem_or_taqeeq":
         return "tafkhim" if expected in HEAVY_LABELS else "tarqiq"
@@ -350,7 +408,7 @@ def health() -> dict[str, Any]:
 
 @app.post("/analyze")
 def analyze(req: AnalyzeRequest) -> dict[str, Any]:
-    return analyze_audio(decode_wav_base64(req.audioBase64), req.textUthmani, req.verseKey, engine=req.engine)
+    return analyze_audio(decode_wav_base64(req.audioBase64), req.textUthmani, req.verseKey, engine=req.engine, inspect=req.inspect)
 
 
 def analyze_audio(
@@ -363,12 +421,15 @@ def analyze_audio(
     engine: str | None = None,
     heard_override: tuple | None = None,
     debug: bool = False,
+    inspect: bool = False,
 ) -> dict[str, Any]:
     """Analyse 16 kHz mono float audio against its Uthmani text. Thresholds default to the env settings.
 
     engine picks the hearing model ("hisn" or "muaalem"). heard_override lets a caller pass an
     already computed hear() tuple (used when the Space runs Muaalem on the GPU in a batch).
-    debug adds the heard and expected phonetic script, for the accuracy check."""
+    debug adds the heard and expected phonetic script, for the accuracy check.
+    inspect adds, per word, what the model heard (with its confidence per sound) and every remark,
+    including those the thresholds hide, for the admin view in the app."""
     engine = engine or DEFAULT_ENGINE
     if engine not in ENGINES:
         raise HTTPException(status_code=400, detail=f"Unknown engine: {engine}")
@@ -503,6 +564,8 @@ def analyze_audio(
         "verseKey": verse_key,
         "words": words_out,
     }
+    if inspect:
+        add_inspection(words_out, spoken_pairs, ref, heard, probs, times, taf_probs, imam_words)
     if debug:
         result["debug"] = {
             "engine": engine, "heard": heard, "expected": ref.phonemes, "inferenceMs": round(inf_ms),

@@ -7,6 +7,7 @@
  */
 import type { RecitationMistake } from './recitationMistake';
 import type { WordAnalysisStatus } from './wordAnalysisStatus';
+import type { WordInspection } from './wordInspection';
 
 export interface WordAnalysis {
   position: number;
@@ -23,4 +24,5 @@ export interface WordAnalysis {
      * @nullable
      */
   endSec?: number | null;
+  inspect?: WordInspection;
 }

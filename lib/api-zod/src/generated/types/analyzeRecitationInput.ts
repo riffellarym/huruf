@@ -16,4 +16,6 @@ export interface AnalyzeRecitationInput {
   audioBase64: string;
   /** The learner's feedback model. muaalem = Accurate (slower), hisn = Fast. Omitted = the analysis service's default. */
   engine?: AnalyzeRecitationInputEngine;
+  /** Admin only (x-admin-key header). Adds each word's inspect field. */
+  inspect?: boolean;
 }
