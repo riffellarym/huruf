@@ -1,0 +1,459 @@
+{
+ "sifat": {
+  "ء": {
+   "breath": "jahr",
+   "flow": "shidda",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": []
+  },
+  "ا": {
+   "breath": "jahr",
+   "flow": "rakhawa",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": []
+  },
+  "ب": {
+   "breath": "jahr",
+   "flow": "shidda",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "idhlaq",
+   "extra": [
+    "qalqalah"
+   ]
+  },
+  "ت": {
+   "breath": "hams",
+   "flow": "shidda",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": []
+  },
+  "ث": {
+   "breath": "hams",
+   "flow": "rakhawa",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": []
+  },
+  "ج": {
+   "breath": "jahr",
+   "flow": "shidda",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": [
+    "qalqalah"
+   ]
+  },
+  "ح": {
+   "breath": "hams",
+   "flow": "rakhawa",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": []
+  },
+  "خ": {
+   "breath": "hams",
+   "flow": "rakhawa",
+   "height": "istila",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": []
+  },
+  "د": {
+   "breath": "jahr",
+   "flow": "shidda",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": [
+    "qalqalah"
+   ]
+  },
+  "ذ": {
+   "breath": "jahr",
+   "flow": "rakhawa",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": []
+  },
+  "ر": {
+   "breath": "jahr",
+   "flow": "tawassut",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "idhlaq",
+   "extra": [
+    "inhiraf",
+    "takrir"
+   ]
+  },
+  "ز": {
+   "breath": "jahr",
+   "flow": "rakhawa",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": [
+    "safir"
+   ]
+  },
+  "س": {
+   "breath": "hams",
+   "flow": "rakhawa",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": [
+    "safir"
+   ]
+  },
+  "ش": {
+   "breath": "hams",
+   "flow": "rakhawa",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": [
+    "tafashshi"
+   ]
+  },
+  "ص": {
+   "breath": "hams",
+   "flow": "rakhawa",
+   "height": "istila",
+   "press": "itbaq",
+   "ease": "ismat",
+   "extra": [
+    "safir"
+   ]
+  },
+  "ض": {
+   "breath": "jahr",
+   "flow": "rakhawa",
+   "height": "istila",
+   "press": "itbaq",
+   "ease": "ismat",
+   "extra": [
+    "istitala"
+   ]
+  },
+  "ط": {
+   "breath": "jahr",
+   "flow": "shidda",
+   "height": "istila",
+   "press": "itbaq",
+   "ease": "ismat",
+   "extra": [
+    "qalqalah"
+   ]
+  },
+  "ظ": {
+   "breath": "jahr",
+   "flow": "rakhawa",
+   "height": "istila",
+   "press": "itbaq",
+   "ease": "ismat",
+   "extra": []
+  },
+  "ع": {
+   "breath": "jahr",
+   "flow": "tawassut",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": []
+  },
+  "غ": {
+   "breath": "jahr",
+   "flow": "rakhawa",
+   "height": "istila",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": []
+  },
+  "ف": {
+   "breath": "hams",
+   "flow": "rakhawa",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "idhlaq",
+   "extra": []
+  },
+  "ق": {
+   "breath": "jahr",
+   "flow": "shidda",
+   "height": "istila",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": [
+    "qalqalah"
+   ]
+  },
+  "ك": {
+   "breath": "hams",
+   "flow": "shidda",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": []
+  },
+  "ل": {
+   "breath": "jahr",
+   "flow": "tawassut",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "idhlaq",
+   "extra": [
+    "inhiraf"
+   ]
+  },
+  "م": {
+   "breath": "jahr",
+   "flow": "tawassut",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "idhlaq",
+   "extra": [
+    "ghunnah"
+   ]
+  },
+  "ن": {
+   "breath": "jahr",
+   "flow": "tawassut",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "idhlaq",
+   "extra": [
+    "ghunnah"
+   ]
+  },
+  "ه": {
+   "breath": "hams",
+   "flow": "rakhawa",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": []
+  },
+  "و": {
+   "breath": "jahr",
+   "flow": "rakhawa",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": [
+    "lin"
+   ]
+  },
+  "ي": {
+   "breath": "jahr",
+   "flow": "rakhawa",
+   "height": "istifal",
+   "press": "infitah",
+   "ease": "ismat",
+   "extra": [
+    "lin"
+   ]
+  }
+ },
+ "pairs": [
+  {
+   "a": "ح",
+   "b": "ه",
+   "difference": "Both come from the throat and both are breathy, but ه is a relaxed sigh from the very bottom of the throat, while ح is squeezed in the middle of it.",
+   "tips": [
+    "Say ه like a tired sigh: nothing tightens.",
+    "For ح, tighten the middle of your throat and push the breath through it, like fogging up glasses.",
+    "Whisper “ha”, then tighten your throat while keeping the breath going: that change is ه → ح."
+   ],
+   "ayat": [
+    "110:3",
+    "36:41"
+   ]
+  },
+  {
+   "a": "ح",
+   "b": "خ",
+   "difference": "ح is smooth breath squeezed in the middle of the throat. خ is higher up, where the back of the tongue meets the soft palate, and you can hear it scrape.",
+   "tips": [
+    "ح has no scraping noise at all: smooth, like fogging glasses.",
+    "خ rubs: you hear friction, like “ch” in Scottish “loch”.",
+    "خ is also heavy (the back of the tongue rises), so the vowel after it sounds darker."
+   ],
+   "ayat": [
+    "36:49",
+    "55:70"
+   ]
+  },
+  {
+   "a": "ع",
+   "b": "ء",
+   "difference": "ء is a full stop: the throat shuts at its base and opens with a click. ع is made in the middle of the throat with voice, and the sound is squeezed rather than cut off.",
+   "tips": [
+    "ء is the catch in “uh-oh”: short and clean.",
+    "For ع, squeeze the middle of your throat and keep your voice going through the squeeze.",
+    "If you can't hear any strain, you have said ء (or just a vowel) instead of ع."
+   ],
+   "ayat": [
+    "1:5",
+    "109:3"
+   ]
+  },
+  {
+   "a": "خ",
+   "b": "غ",
+   "difference": "Same place: the top of the throat, where the back of the tongue meets the soft palate. The only difference is your voice: خ is breath only, غ has voice.",
+   "tips": [
+    "Put your fingers on your throat: خ has no buzz, غ buzzes.",
+    "Say a long خخخ, then switch your voice on without moving anything: it becomes غ."
+   ],
+   "ayat": [
+    "55:20",
+    "79:29"
+   ]
+  },
+  {
+   "a": "ق",
+   "b": "ك",
+   "difference": "ق is made further back (the very back of the tongue, near the uvula), with no puff of air, and it is heavy. ك is further forward, light, with a small puff.",
+   "tips": [
+    "Hand in front of your mouth: ك gives a light puff, ق gives none.",
+    "For ق, think of a crow's “caw” from deep down; the vowel after it sounds darker.",
+    "When ق has a sukoon, it bounces (qalqalah); ك never does."
+   ],
+   "ayat": [
+    "36:62",
+    "36:70"
+   ]
+  },
+  {
+   "a": "س",
+   "b": "ص",
+   "difference": "Same place in the mouth. ص is heavy: the back of the tongue rises and presses toward the palate, so the whistle sounds deep and full. س stays light.",
+   "tips": [
+    "Say س, then lift the back of your tongue without moving the tip: that is ص.",
+    "Listen to the vowel after it: “sa” in “sat” is light like سَ; ص pulls it toward “saw”.",
+    "Don't round your lips too much for ص; the depth comes from the tongue."
+   ],
+   "ayat": [
+    "84:12",
+    "92:6"
+   ]
+  },
+  {
+   "a": "ت",
+   "b": "ط",
+   "difference": "Same place (tongue tip on the back of the upper teeth). ط is heavy, pressed and voiced with no puff; ت is light with a little breath after it.",
+   "tips": [
+    "Tissue test: ت moves the tissue a little, ط doesn't.",
+    "For ط, press the whole tongue up and back as you release; the mouth feels full.",
+    "When ط has a sukoon it bounces (qalqalah); ت doesn't."
+   ],
+   "ayat": [
+    "79:2",
+    "111:4"
+   ]
+  },
+  {
+   "a": "د",
+   "b": "ض",
+   "difference": "د is made with the tongue tip only. ض is made with the side of the tongue against the upper back teeth, and it is heavy and pressed.",
+   "tips": [
+    "For د, only the tip of the tongue touches, behind the upper front teeth.",
+    "For ض, feel the side of the tongue press on your upper molars, and lift the back of the tongue.",
+    "ض is held a little longer than د; it doesn't stop as sharply."
+   ],
+   "ayat": [
+    "100:1",
+    "56:29"
+   ]
+  },
+  {
+   "a": "ذ",
+   "b": "ظ",
+   "difference": "Same place (tongue tip between the teeth), both voiced. ظ is heavy: the back of the tongue rises and presses, so it sounds deep.",
+   "tips": [
+    "Say ذ as in “this”, then lift the back of your tongue: that is ظ.",
+    "Mirror: the tongue tip is visible for both; the mouth looks fuller for ظ."
+   ],
+   "ayat": [
+    "56:84",
+    "92:14"
+   ]
+  },
+  {
+   "a": "ض",
+   "b": "ظ",
+   "difference": "Both are heavy and pressed, but they come from different places: ظ has the tongue tip between the teeth, ض has the side of the tongue on the upper molars.",
+   "tips": [
+    "Mirror: for ظ you see the tip of the tongue; for ض you don't.",
+    "ض is pressed and long; ظ flows like a heavy “th”."
+   ],
+   "ayat": [
+    "94:3"
+   ]
+  },
+  {
+   "a": "ث",
+   "b": "س",
+   "difference": "ث is made with the tongue tip between the teeth and has no whistle. س is made with the tongue behind the teeth and has a sharp whistle (safir).",
+   "tips": [
+    "Mirror: ث shows the tongue tip; س doesn't.",
+    "Listen for the whistle: س whistles, ث sounds soft and flat."
+   ],
+   "ayat": [
+    "78:5",
+    "79:22"
+   ]
+  },
+  {
+   "a": "ذ",
+   "b": "ز",
+   "difference": "Both voiced. ذ has the tongue tip between the teeth (like “this”); ز has the tongue behind the teeth with a whistle (like “zoo”).",
+   "tips": [
+    "Mirror: ذ shows the tongue tip; ز doesn't.",
+    "ز buzzes and whistles; ذ only buzzes softly."
+   ],
+   "ayat": [
+    "81:13",
+    "81:7"
+   ]
+  },
+  {
+   "a": "د",
+   "b": "ذ",
+   "difference": "Both voiced. د is a quick stop with the tongue tip on the back of the upper teeth. ذ lets the sound flow with the tongue tip between the teeth.",
+   "tips": [
+    "You can't hold د: it stops at once. You can hold ذ: “dhhhh”.",
+    "Mirror: ذ shows the tongue tip; د doesn't."
+   ],
+   "ayat": [
+    "91:14",
+    "81:2"
+   ]
+  },
+  {
+   "a": "ث",
+   "b": "ف",
+   "difference": "Both breathy and flowing. ث uses the tongue tip between the teeth; ف uses the upper teeth on the lower lip.",
+   "tips": [
+    "Mirror: ث shows your tongue; ف shows your upper teeth on your lip.",
+    "If your tongue doesn't move forward, you are saying ف."
+   ],
+   "ayat": [
+    "56:32",
+    "85:18"
+   ]
+  }
+ ]
+}
