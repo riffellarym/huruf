@@ -44,7 +44,16 @@ def main() -> None:
         client = Client(os.environ["HF_SPACE"], hf_token=token)
     key = os.environ.get("ANALYSIS_API_KEY", "")
     audio = wav_base64()
-    lines = ["## Probe: wrong letters in 1:1 (Al-Husary, correct recitation)", ""]
+    lines = ["## Probe: analyze_inspect (admin view) on 1:1", ""]
+    for engine in ("muaalem", "hisn"):
+        try:
+            res = json.loads(client.predict("1:1", TEXTS["ر written as ز"], audio, key, engine, api_name="/analyze_inspect"))
+            w = res["words"][2]
+            lines.append(f"- **{engine}**: inspect present on {sum(1 for x in res['words'] if 'inspect' in x)}/{len(res['words'])} words; word 3: "
+                         + json.dumps(w.get("inspect"), ensure_ascii=False)[:600])
+        except Exception as exc:
+            lines.append(f"- **{engine}**: error: {type(exc).__name__}: {str(exc)[:400]}")
+    lines += ["", "## Probe: wrong letters in 1:1 (Al-Husary, correct recitation)", ""]
     for engine in ("muaalem", "hisn"):
         for label, text in TEXTS.items():
             try:
