@@ -28,6 +28,7 @@ import {
   type WaqfSignKind,
 } from "@/lib/waqf";
 import { StopRemarkPopover } from "@/components/stop-remark-card";
+import { MistakeRemarkPopover, mistakeShortLabel } from "@/components/mistake-remark-popover";
 import { analyseFullPage, type PageAnalysisResult } from "@/lib/page-analysis";
 import { cn } from "@/lib/utils";
 import { TajweedLegend, TajweedText } from "@/components/tajweed-text";
@@ -113,6 +114,9 @@ export default function PageMode() {
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [result, setResult] = useState<PageAnalysisResult | null>(null);
   const [selectedStopId, setSelectedStopId] = useState<string | null>(null);
+  // What the page shows after an analysis: the stops (waqf/ibtida) or the pronunciation & tajweed mistakes
+  const [view, setView] = useState<"stops" | "mistakes">("stops");
+  const [selectedMistakeWordId, setSelectedMistakeWordId] = useState<number | null>(null);
 
   const recorderRef = useRef<ActiveRecorder | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -423,6 +427,46 @@ export default function PageMode() {
               <span>{verseRangeLabel}</span>
             </div>
 
+            {/* Show the stops or the pronunciation & tajweed mistakes on the page */}
+            <div
+              role="radiogroup"
+              aria-label="Show on the page"
+              className="grid grid-cols-2 gap-1 rounded-2xl bg-primary-foreground/10 p-1"
+              data-testid="toggle-page-view"
+            >
+              {(
+                [
+                  ["stops", "Stops", result?.stops.length],
+                  [
+                    "mistakes",
+                    "Pronunciation & tajweed",
+                    result ? Object.values(result.wordResultsById).filter((x) => x.mistakes.length > 0).length : undefined,
+                  ],
+                ] as const
+              ).map(([v, label, n]) => (
+                <button
+                  key={v}
+                  type="button"
+                  role="radio"
+                  aria-checked={view === v}
+                  onClick={() => {
+                    setView(v);
+                    setSelectedStopId(null);
+                    setSelectedMistakeWordId(null);
+                  }}
+                  data-testid={`toggle-view-${v}`}
+                  className={cn(
+                    "min-h-10 rounded-xl px-3 text-sm font-medium transition-colors",
+                    view === v ? "bg-primary-foreground text-primary" : "text-primary-foreground/80 hover:bg-primary-foreground/10",
+                    FOCUS_RING,
+                  )}
+                >
+                  {label}
+                  {typeof n === "number" && <span className="ml-1.5 text-xs opacity-70">({n})</span>}
+                </button>
+              ))}
+            </div>
+
             {pageQ.isLoading ? (
               <div className="space-y-3 py-6">
                 {[1, 2, 3, 4, 5].map((i) => (
@@ -480,8 +524,9 @@ export default function PageMode() {
                         );
                       }
 
-                      const stop = stopByWordId.get(w.id);
-                      const wordResult = result?.wordResultsById[w.id];
+                      const stop = view === "stops" ? stopByWordId.get(w.id) : undefined;
+                      const wordResult = view === "mistakes" ? result?.wordResultsById[w.id] : undefined;
+                      const flagged = wordResult && wordResult.mistakes.length > 0 ? wordResult : undefined;
                       const markerBg =
                         stop?.color === "green"
                           ? "bg-emerald-400 text-emerald-950"
@@ -508,10 +553,24 @@ export default function PageMode() {
                                 },
                                 "data-testid": `word-stop-${w.id}`,
                               }
-                            : {})}
+                            : flagged
+                              ? {
+                                  role: "button",
+                                  tabIndex: 0,
+                                  "aria-label": `${mistakeShortLabel(flagged.mistakes)}: show the remark`,
+                                  onKeyDown: (e: React.KeyboardEvent) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                      e.preventDefault();
+                                      setSelectedMistakeWordId(w.id);
+                                    }
+                                  },
+                                  "data-testid": `word-mistake-${w.id}`,
+                                }
+                              : {})}
                           className={cn(
                             "relative inline-flex items-baseline gap-1 rounded-lg px-1.5 py-0.5 font-quran text-[28px] sm:text-[32px] leading-[1.95] transition-colors",
-                            stop && "cursor-pointer hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                            (stop || flagged) && "cursor-pointer hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                            flagged && w.id === selectedMistakeWordId && "ring-2 ring-accent",
                             stop?.id === selectedStopId && "ring-2 ring-accent",
                             wordResult?.status === "wrong" || wordResult?.status === "missed"
                               ? "bg-rose-500/20"
@@ -534,8 +593,35 @@ export default function PageMode() {
                               {stop.missedStop ? "Missed م" : "Stop"}
                             </span>
                           )}
+                          {flagged && (
+                            // what went wrong, on the page itself
+                            <span
+                              dir="ltr"
+                              data-testid={`marker-mistake-${w.id}`}
+                              className={cn(
+                                "font-sans text-[11px] font-semibold px-1.5 py-0.5 rounded-full leading-none self-center whitespace-nowrap",
+                                flagged.status === "minor" ? "bg-amber-300 text-amber-950" : "bg-rose-400 text-rose-950",
+                              )}
+                            >
+                              {mistakeShortLabel(flagged.mistakes)}
+                            </span>
+                          )}
                         </span>
                       );
+                      if (flagged) {
+                        return (
+                          <MistakeRemarkPopover
+                            key={w.id}
+                            word={flagged}
+                            wordText={mushafOf(w)}
+                            verseKey={w.verseKey}
+                            open={selectedMistakeWordId === w.id}
+                            onOpenChange={(o) => setSelectedMistakeWordId(o ? w.id : null)}
+                          >
+                            {wordEl}
+                          </MistakeRemarkPopover>
+                        );
+                      }
                       return stop ? (
                         <StopRemarkPopover
                           key={w.id}
@@ -571,7 +657,7 @@ export default function PageMode() {
           >
             <div className="flex items-baseline justify-between gap-2">
               <h2 id="stops-heading" className="font-serif text-lg text-primary">
-                Stops &amp; Restarts ({result.stops.length})
+                {view === "stops" ? <>Stops &amp; Restarts ({result.stops.length})</> : "Pronunciation & tajweed"}
               </h2>
               <span className="text-xs text-muted-foreground">
                 {result.segmentsCount} segment{result.segmentsCount === 1 ? "" : "s"} analysed
@@ -584,7 +670,34 @@ export default function PageMode() {
               </p>
             )}
 
-            {result.stops.length === 0 ? (
+            {view === "mistakes" ? (
+              (() => {
+                const ws = Object.values(result.wordResultsById);
+                const serious = ws.filter((x) => x.status === "wrong" || x.status === "missed").length;
+                const minor = ws.filter((x) => x.status === "minor").length;
+                return serious + minor === 0 ? (
+                  <p className="text-sm text-muted-foreground">No pronunciation or tajweed remarks on this page.</p>
+                ) : (
+                  <div className="space-y-2" data-testid="mistakes-summary">
+                    <div className="flex flex-wrap gap-2 text-xs">
+                      {serious > 0 && (
+                        <span className="rounded-full px-2.5 py-1 font-semibold bg-rose-600/15 text-rose-900">
+                          {serious} mistake{serious === 1 ? "" : "s"}
+                        </span>
+                      )}
+                      {minor > 0 && (
+                        <span className="rounded-full px-2.5 py-1 font-semibold bg-amber-500/20 text-amber-900">
+                          {minor} tajweed
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Each marked word says what went wrong. Tap it for the full remark.
+                    </p>
+                  </div>
+                );
+              })()
+            ) : result.stops.length === 0 ? (
               <p className="text-sm text-muted-foreground">No pauses of 400 ms or more were detected.</p>
             ) : (
               <div className="space-y-2" data-testid="stops-summary">
