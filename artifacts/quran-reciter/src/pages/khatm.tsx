@@ -15,10 +15,15 @@ import {
   Smartphone,
   Sparkles,
   Check,
+  Bookmark,
+  ArrowRight,
 } from "lucide-react";
 import {
+  buildEvenQuotas,
   computeKhatmSchedule,
   getLocalTodayIso,
+  quotaLabel,
+  TOTAL_MUSHAF_PAGES,
   loadKhatmState,
   saveKhatmState,
   type KhatmPlanConfig,
@@ -42,6 +47,17 @@ async function fetchBoundaries(): Promise<MushafBoundariesResult> {
   const res = await fetch(`${import.meta.env.BASE_URL}api/mushaf/boundaries`);
   if (!res.ok) throw new Error("Failed to load Mushaf boundaries");
   return (await res.json()) as MushafBoundariesResult;
+}
+
+function savedWhen(ts: number): string {
+  const d = new Date(ts);
+  const today = new Date();
+  const y = new Date(today);
+  y.setDate(today.getDate() - 1);
+  const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  if (d.toDateString() === today.toDateString()) return `today at ${time}`;
+  if (d.toDateString() === y.toDateString()) return `yesterday at ${time}`;
+  return d.toLocaleDateString([], { day: "numeric", month: "short" });
 }
 
 export default function KhatmPage() {
@@ -436,6 +452,26 @@ export default function KhatmPage() {
             </div>
           </div>
 
+          {/* What the plan asks for each day */}
+          {(() => {
+            const q = buildEvenQuotas(TOTAL_MUSHAF_PAGES * khatms, days);
+            const lo = Math.min(...q);
+            const hi = Math.max(...q);
+            const perPrayer = buildEvenQuotas(hi, 5);
+            return (
+              <p className="rounded-xl bg-secondary/60 px-3.5 py-2.5 text-sm text-foreground" data-testid="text-plan-quota-preview">
+                Daily quota: <strong>{quotaLabel(lo, hi)}</strong> a day
+                {khatms === 1 ? " (about one juz')" : " (about two juz')"}
+                {splitByPrayers && (
+                  <>
+                    , so <strong>{quotaLabel(Math.min(...perPrayer), Math.max(...perPrayer))}</strong> after each prayer
+                  </>
+                )}
+                .
+              </p>
+            );
+          })()}
+
           {/* Optional: split across 5 prayers */}
           <label className="flex items-start gap-3 rounded-xl border border-border bg-background/70 p-3.5 cursor-pointer">
             <input
@@ -563,8 +599,86 @@ export default function KhatmPage() {
         </form>
       ) : summary && activeDay ? (
         <>
+          {/* OVERALL PROGRESS */}
+          {(() => {
+            const pct = Math.round((summary.pagesRead / summary.totalPages) * 100);
+            const expectedPct = Math.min(100, (summary.expectedByTonight / summary.totalPages) * 100);
+            const left = Math.max(0, summary.expectedByTonight - summary.pagesRead);
+            return (
+              <section className="rise rounded-3xl border bg-card/90 p-5 space-y-3" data-testid="section-khatm-progress">
+                <div className="flex items-end justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+                      Khatm progress{state.plan && state.plan.khatms > 1 ? " (2 khatms)" : ""}
+                    </p>
+                    <p className="font-serif text-3xl text-primary tabular-nums leading-none mt-1" data-testid="text-khatm-percent">
+                      {pct}%
+                    </p>
+                  </div>
+                  <p className="text-sm text-muted-foreground text-right tabular-nums">
+                    {summary.pagesRead} of {summary.totalPages} pages
+                    <span className="block text-xs">{summary.hizbCompleted} of {summary.totalHizbs} hizb complete</span>
+                  </p>
+                </div>
+                <div className="relative h-3 rounded-full bg-muted overflow-visible" data-testid="bar-khatm-progress" role="progressbar" aria-valuemin={0} aria-valuemax={summary.totalPages} aria-valuenow={summary.pagesRead} aria-label="Pages read in the plan">
+                  <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${pct}%` }} />
+                  {!summary.isBeforeStart && summary.expectedByTonight > 0 && (
+                    <div
+                      className="absolute -top-1 -bottom-1 w-0.5 bg-accent rounded"
+                      style={{ left: `calc(${expectedPct}% - 1px)` }}
+                      title={`Where the plan expects you by tonight: page ${summary.expectedByTonight}`}
+                      aria-hidden
+                    />
+                  )}
+                </div>
+                <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                  <span className="inline-block h-3 w-0.5 bg-accent rounded" aria-hidden />
+                  {summary.isBeforeStart
+                    ? `The plan starts on ${state.plan?.startDate}.`
+                    : summary.isAfterEnd
+                      ? "Ramadan plan finished."
+                      : left > 0
+                        ? `Where you should be by tonight: ${summary.expectedByTonight} pages. ${left} page${left === 1 ? "" : "s"} to go.`
+                        : `You're at or past where the plan expects you tonight (${summary.expectedByTonight} pages).`}
+                </p>
+              </section>
+            );
+          })()}
+
+          {/* CONTINUE READING (bookmark) */}
+          {(() => {
+            const bm = state.bookmark ?? null;
+            const target = bm?.page ?? summary.nextUnread?.page ?? null;
+            if (target === null) return null;
+            const b = boundariesQ.data?.hizbs.find((h) => target >= h.startPage && target <= h.endPage);
+            return (
+              <section className="rise rounded-2xl border border-accent/40 bg-secondary/50 p-4 flex flex-wrap items-center gap-3" data-testid="section-continue-reading">
+                <Bookmark className={cn("h-5 w-5 shrink-0 text-primary", bm && "fill-accent")} aria-hidden />
+                <div className="flex-1 min-w-[180px]">
+                  <p className="text-sm font-medium text-foreground">
+                    {bm ? `Bookmarked: page ${bm.page}` : `Next unread: page ${target}`}
+                    {b ? <span className="text-muted-foreground font-normal"> · Juz' {b.juz}, Hizb {b.hizb}</span> : null}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {bm
+                      ? `Saved ${savedWhen(bm.savedAt)}${summary.nextUnread && summary.nextUnread.page !== bm.page ? ` · next unread in the plan: page ${summary.nextUnread.page}` : ""}`
+                      : "Tap the bookmark in Page Mode to save your place."}
+                  </p>
+                </div>
+                <Link
+                  href={`/page?page=${target}`}
+                  data-testid="link-continue-reading"
+                  className={cn("min-h-[44px] px-4 rounded-xl bg-primary text-primary-foreground text-sm font-medium inline-flex items-center gap-2", FOCUS_RING)}
+                >
+                  Continue reading
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </Link>
+              </section>
+            );
+          })()}
+
           {/* TRACKER SUMMARY & STATUS */}
-          <section className="rise grid grid-cols-2 sm:grid-cols-4 gap-3" data-testid="khatm-totals">
+          <section className="rise grid grid-cols-2 gap-3" data-testid="khatm-totals">
             <div className="rounded-2xl border bg-card/90 p-4">
               <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">Status</p>
               <p
@@ -575,18 +689,6 @@ export default function KhatmPage() {
                 data-testid="text-khatm-status"
               >
                 {summary.statusLine}
-              </p>
-            </div>
-            <div className="rounded-2xl border bg-card/90 p-4">
-              <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">Pages read</p>
-              <p className="font-serif text-lg text-primary mt-1 tabular-nums" data-testid="text-pages-read">
-                {summary.pagesRead} <span className="text-xs font-sans text-muted-foreground">/ {summary.totalPages}</span>
-              </p>
-            </div>
-            <div className="rounded-2xl border bg-card/90 p-4">
-              <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">Hizb done</p>
-              <p className="font-serif text-lg text-primary mt-1 tabular-nums" data-testid="text-hizb-done">
-                {summary.hizbCompleted} <span className="text-xs font-sans text-muted-foreground">/ {summary.totalHizbs}</span>
               </p>
             </div>
             <div className="rounded-2xl border bg-card/90 p-4">
@@ -663,7 +765,11 @@ export default function KhatmPage() {
                       </button>
                     )}
                 </div>
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-sm font-medium text-foreground mt-1" data-testid="text-day-quota">
+                  {activeDay.dayNumber === summary.todaySchedule.dayNumber ? "Today's quota" : "Quota"}:{" "}
+                  {quotaLabel(activeDay.pages.length, activeDay.pages.length)}
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
                   {activeDay.pageRangeLabel}
                   {activeDay.juzRange ? ` · ${activeDay.juzRange}` : ""}
                   {activeDay.hizbRange ? ` · ${activeDay.hizbRange}` : ""}
@@ -739,10 +845,19 @@ export default function KhatmPage() {
                     key={split.prayer}
                     className="rounded-xl border border-border/70 bg-background/70 p-3 space-y-2"
                   >
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                      {split.prayer} ({split.pages.filter((p) => Boolean(state.readPages[p.key])).length}/
-                      {split.pages.length})
-                    </p>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                        After {split.prayer}:{" "}
+                        <span className="normal-case tracking-normal text-foreground">
+                          {quotaLabel(split.pages.length, split.pages.length)}
+                          {split.pages.length > 0 &&
+                            ` (p. ${split.pages[0].page}${split.pages.length > 1 ? `–${split.pages[split.pages.length - 1].page}` : ""})`}
+                        </span>
+                      </p>
+                      <p className="text-xs tabular-nums text-muted-foreground">
+                        {split.pages.filter((p) => Boolean(state.readPages[p.key])).length}/{split.pages.length} read
+                      </p>
+                    </div>
                     <div className="flex flex-wrap gap-2">
                       {split.pages.map((p) => {
                         const isRead = Boolean(state.readPages[p.key]);
@@ -884,6 +999,12 @@ export default function KhatmPage() {
                         {d.readCount}/{d.pages.length} p
                       </p>
                       {d.juzRange && <p className="truncate">{d.juzRange}</p>}
+                      <div className="mt-1 h-1 rounded-full bg-foreground/10 overflow-hidden" aria-hidden>
+                        <div
+                          className={cn("h-full rounded-full", d.status === "done" ? "bg-emerald-600" : "bg-amber-500")}
+                          style={{ width: `${d.pages.length ? Math.round((d.readCount / d.pages.length) * 100) : 0}%` }}
+                        />
+                      </div>
                     </div>
                   </button>
                 );

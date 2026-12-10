@@ -33,10 +33,17 @@ export interface KhatmPlanConfig {
   pushEndpoint?: string | null;
 }
 
+/** Where the learner saved their place (set from Page Mode) */
+export interface KhatmBookmark {
+  page: number;
+  savedAt: number;
+}
+
 export interface KhatmState {
   plan: KhatmPlanConfig | null;
   /** Map of "<cycle>:<page>" (e.g. "1:1" .. "1:604", "2:1" .. "2:604") -> read timestamp */
   readPages: Record<string, number>;
+  bookmark?: KhatmBookmark | null;
 }
 
 const DB_NAME = "huruf-khatm-db";
@@ -103,7 +110,7 @@ export async function loadKhatmState(): Promise<KhatmState> {
       const req = tx.objectStore(STORE_NAME).get(STATE_KEY);
       req.onsuccess = () => {
         const val = req.result as KhatmState | undefined;
-        resolve(val ? { plan: val.plan ?? null, readPages: val.readPages ?? {} } : { plan: null, readPages: {} });
+        resolve(val ? { plan: val.plan ?? null, readPages: val.readPages ?? {}, bookmark: val.bookmark ?? null } : { plan: null, readPages: {}, bookmark: null });
       };
       req.onerror = () => resolve({ plan: null, readPages: {} });
     });
@@ -124,6 +131,23 @@ export async function saveKhatmState(state: KhatmState): Promise<void> {
   } catch {
     // ignore storage errors
   }
+}
+
+/** The khatm round a Mushaf page counts toward when it is read now: the first round where it is
+ * still unread (null when it is read in every round). */
+export function roundToMark(plan: KhatmPlanConfig, readPages: Record<string, number>, page: number): number | null {
+  for (let c = 1; c <= plan.khatms; c++) if (!readPages[makePageKey(c, page)]) return c;
+  return null;
+}
+
+/** Mark a Mushaf page read (in its first unread round), or, when it is read in every round, unmark
+ * the last round. Returns the new read map. */
+export function togglePageInPlan(plan: KhatmPlanConfig, readPages: Record<string, number>, page: number): Record<string, number> {
+  const next = { ...readPages };
+  const c = roundToMark(plan, readPages, page);
+  if (c !== null) next[makePageKey(c, page)] = Date.now();
+  else delete next[makePageKey(plan.khatms, page)];
+  return next;
 }
 
 /** Divide `total` pages evenly across `days` as whole pages. */
@@ -184,6 +208,13 @@ export interface KhatmComputedSummary {
   statusLine: string;
   deltaPages: number; // positive = ahead, negative = behind
   catchUpOffer: CatchUpOffer | null;
+  /** Pages the plan expects read by the end of today */
+  expectedByTonight: number;
+  /** The first page of the plan not read yet, in reading order */
+  nextUnread: PageRef | null;
+  /** Smallest and largest daily quota in the plan */
+  quotaMin: number;
+  quotaMax: number;
 }
 
 function lookupHizbAndJuz(
@@ -407,5 +438,14 @@ export function computeKhatmSchedule(
     statusLine,
     deltaPages,
     catchUpOffer,
+    expectedByTonight: isBeforeStart ? 0 : expectedThroughToday,
+    nextUnread: days.flatMap((d) => d.pages).find((p) => !readPages[p.key]) ?? null,
+    quotaMin: Math.min(...quotas),
+    quotaMax: Math.max(...quotas),
   };
+}
+
+/** "20 pages" or "20–21 pages" */
+export function quotaLabel(min: number, max: number): string {
+  return min === max ? `${min} page${min === 1 ? "" : "s"}` : `${min}–${max} pages`;
 }
