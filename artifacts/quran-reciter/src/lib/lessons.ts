@@ -52,6 +52,18 @@ export interface LessonExample {
   note: string;
 }
 
+/** A mark in the mushaf that tells the reader how to pronounce (اصطلاحات الضبط). */
+export interface LessonSign {
+  /** The mark, on its letter or on a tatweel, in the mushaf's (KFGQPC) spelling. */
+  shape: string;
+  name: string;
+  arabic: string;
+  means: string;
+  /** Example words exactly as Quran Foundation's mushaf text (text_qpc_hafs) writes them. */
+  example: string;
+  ref: string;
+}
+
 export interface Lesson {
   id: string;
   number: number;
@@ -62,6 +74,7 @@ export interface Lesson {
   diagrams: Diagram[];
   examples: LessonExample[];
   tricks: LessonTrick[];
+  signs?: LessonSign[];
   links: Array<{ href: string; label: string }>;
   sources: string[];
 }

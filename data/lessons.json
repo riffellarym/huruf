@@ -147,7 +147,8 @@
      "meaning": "A clear mistake (jali) jars the ear: a letter or vowel changes. A hidden mistake (khafi) is quieter: a rule like madd or ghunnah is missed.",
      "source": "English memory aid made for HURUF"
     }
-   ]
+   ],
+   "signs": []
   },
   {
    "id": "istiadha",
@@ -275,7 +276,8 @@
      "meaning": "Between two surahs (■ stop, → go): never join the end of a surah to the basmala and then stop. Never leave the basmala hanging.",
      "source": "English memory aid made for HURUF"
     }
-   ]
+   ],
+   "signs": []
   },
   {
    "id": "makharij",
@@ -462,7 +464,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "signs": []
   },
   {
    "id": "sifat",
@@ -671,7 +674,8 @@
      "meaning": "Isti'la letters (خص ضغط قظ) raise the back of the tongue, so the mouth sounds full, like the 'o' in 'oh'.",
      "source": "English memory aid made for HURUF"
     }
-   ]
+   ],
+   "signs": []
   },
   {
    "id": "noon",
@@ -724,7 +728,8 @@
     }
    ],
    "sources": [
-    "Tuhfat al-Atfal, al-Jamzuri"
+    "Tuhfat al-Atfal, al-Jamzuri",
+    "Mushaf signs: as explained in the King Fahd Complex (Madinah) mushaf's note on its marks (اصطلاحات الضبط)."
    ],
    "number": 5,
    "diagrams": [
@@ -889,6 +894,72 @@
      "meaning": "Izhar: before the six throat letters the noon stays clear, with no hum added.",
      "source": "English memory aid made for HURUF"
     }
+   ],
+   "signs": [
+    {
+     "shape": "نۡ",
+     "name": "Sukun on the noon",
+     "arabic": "سكون على النون",
+     "means": "A jazm on the noon (نۡ) and no shadda on the next letter: say the noon clearly (izhar).",
+     "example": "مَنۡ ءَامَنَ",
+     "ref": "2:62"
+    },
+    {
+     "shape": "ن رَّ",
+     "name": "Bare noon, shadda after",
+     "arabic": "نون معراة مع تشديد ما بعدها",
+     "means": "No sukun on the noon and a shadda on the next letter: the noon merges completely (full idgham).",
+     "example": "مِّن رَّبِّهِمۡۖ",
+     "ref": "2:5"
+    },
+    {
+     "shape": "ن ذَ",
+     "name": "Bare noon, no shadda after",
+     "arabic": "نون معراة دون تشديد ما بعدها",
+     "means": "No sukun on the noon and no shadda on the next letter: hide the noon with ghunnah (ikhfa). Before ي or و it is a partial merge, as in مَن يَقُولُ.",
+     "example": "مَن ذَا",
+     "ref": "2:255"
+    },
+    {
+     "shape": "نۢ",
+     "name": "Small meem on the noon",
+     "arabic": "ميم صغيرة",
+     "means": "The noon is read as a hidden meem with ghunnah (iqlab), because ب follows.",
+     "example": "مِنۢ بَعۡدِ",
+     "ref": "2:27"
+    },
+    {
+     "shape": "بً بٌ بٍ",
+     "name": "Stacked tanween",
+     "arabic": "تنوين مُركَّب",
+     "means": "The two marks sit one above the other: say the tanween's n clearly (izhar). Compare ذَرَّةٍ (stacked, before خ) with خَيۡرٗا (staggered, before ي).",
+     "example": "ذَرَّةٍ خَيۡرٗا",
+     "ref": "99:7"
+    },
+    {
+     "shape": "بٗ بٞ بٖ",
+     "name": "Staggered tanween, shadda after",
+     "arabic": "تنوين مُتتابِع مع تشديد ما بعده",
+     "means": "The second mark sits beside the first, and the next letter has a shadda: the tanween merges completely (full idgham).",
+     "example": "غَفُورٞ رَّحِيمٌ",
+     "ref": "2:173"
+    },
+    {
+     "shape": "بٗ بٞ بٖ",
+     "name": "Staggered tanween, no shadda after",
+     "arabic": "تنوين مُتتابِع دون تشديد ما بعده",
+     "means": "The second mark sits beside the first and the next letter has no shadda: a partial merge with ghunnah before ي or و (as here), or ikhfa before the ikhfa letters, as in بَأۡسٖ شَدِيدٖ.",
+     "example": "يَوۡمَئِذٖ يَصۡدُرُ",
+     "ref": "99:6"
+    },
+    {
+     "shape": "بُۢ",
+     "name": "Small meem on a tanween",
+     "arabic": "ميم صغيرة بدل الحركة الثانية",
+     "means": "One vowel and a small meem in place of the tanween: read it as a hidden meem with ghunnah (iqlab), because ب follows.",
+     "example": "مُحِيطُۢ بِٱلۡكَٰفِرِينَ",
+     "ref": "2:19"
+    }
    ]
   },
   {
@@ -923,7 +994,8 @@
    ],
    "links": [],
    "sources": [
-    "Tuhfat al-Atfal, al-Jamzuri"
+    "Tuhfat al-Atfal, al-Jamzuri",
+    "Mushaf signs: as explained in the King Fahd Complex (Madinah) mushaf's note on its marks (اصطلاحات الضبط)."
    ],
    "number": 6,
    "diagrams": [
@@ -989,6 +1061,32 @@
       ]
      ]
     }
+   ],
+   "signs": [
+    {
+     "shape": "مۡ",
+     "name": "Sukun on the meem",
+     "arabic": "سكون على الميم",
+     "means": "A jazm on the meem: say it clearly with closed lips (izhar shafawi).",
+     "example": "لَهُمۡ شَرَابٞ",
+     "ref": "6:70"
+    },
+    {
+     "shape": "م بِ",
+     "name": "Bare meem before ب",
+     "arabic": "ميم معراة قبل الباء",
+     "means": "No sukun on the meem before ب: hide it with ghunnah (ikhfa shafawi).",
+     "example": "تَرۡمِيهِم بِحِجَارَةٖ",
+     "ref": "105:4"
+    },
+    {
+     "shape": "م مِّ",
+     "name": "Bare meem, shadda after",
+     "arabic": "ميم معراة مع تشديد ما بعدها",
+     "means": "No sukun on the meem and a shadda on the next meem: merge them with ghunnah (idgham shafawi).",
+     "example": "أَطۡعَمَهُم مِّن",
+     "ref": "106:4"
+    }
    ]
   },
   {
@@ -1022,7 +1120,8 @@
     }
    ],
    "sources": [
-    "Tuhfat al-Atfal, al-Jamzuri"
+    "Tuhfat al-Atfal, al-Jamzuri",
+    "Mushaf signs: as explained in the King Fahd Complex (Madinah) mushaf's note on its marks (اصطلاحات الضبط)."
    ],
    "number": 7,
    "diagrams": [
@@ -1105,6 +1204,16 @@
      "meaning": "Every نّ and مّ carries a ghunnah of 2 counts.",
      "source": "English memory aid made for HURUF"
     }
+   ],
+   "signs": [
+    {
+     "shape": "نّ مّ",
+     "name": "Shadda on noon or meem",
+     "arabic": "نون أو ميم مشددة",
+     "means": "Hold the nasal sound (ghunnah) for 2 counts.",
+     "example": "ٱلنَّاسِ",
+     "ref": "114:1"
+    }
    ]
   },
   {
@@ -1153,7 +1262,8 @@
    "links": [],
    "sources": [
     "Tuhfat al-Atfal, al-Jamzuri",
-    "al-Muqaddimah al-Jazariyyah, Ibn al-Jazari"
+    "al-Muqaddimah al-Jazariyyah, Ibn al-Jazari",
+    "Mushaf signs: as explained in the King Fahd Complex (Madinah) mushaf's note on its marks (اصطلاحات الضبط)."
    ],
    "number": 8,
    "diagrams": [
@@ -1243,6 +1353,32 @@
      "how": "english",
      "meaning": "The lam of ٱللَّه is light after a kasra (بِسْمِ ٱللَّهِ) and heavy after a fatha or damma (وَٱللَّهُ).",
      "source": "English memory aid made for HURUF"
+    }
+   ],
+   "signs": [
+    {
+     "shape": "ٱلۡ",
+     "name": "Jazm on the lam",
+     "arabic": "سكون على اللام",
+     "means": "Say the lam (lam qamariyyah).",
+     "example": "ٱلۡحَمۡدُ",
+     "ref": "1:2"
+    },
+    {
+     "shape": "ٱلرَّ",
+     "name": "Bare lam, shadda after",
+     "arabic": "لام معراة مع تشديد ما بعدها",
+     "means": "No sukun on the lam and a shadda on the next letter: the lam is silent (lam shamsiyyah).",
+     "example": "ٱلرَّحِيمِ",
+     "ref": "1:3"
+    },
+    {
+     "shape": "ٱ",
+     "name": "Alif with a small ص (hamzat al-wasl)",
+     "arabic": "همزة الوصل",
+     "means": "Dropped when you join it to the word before; said only when you start on it.",
+     "example": "ذَٰلِكَ ٱلۡكِتَٰبُ",
+     "ref": "2:2"
     }
    ]
   },
@@ -1447,7 +1583,8 @@
      "meaning": "Alif is heavy after a heavy letter (قَالَ) and light after a light one (كَانَ).",
      "source": "English memory aid made for HURUF"
     }
-   ]
+   ],
+   "signs": []
   },
   {
    "id": "qalqalah",
@@ -1570,7 +1707,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "signs": []
   },
   {
    "id": "madd",
@@ -1651,7 +1789,8 @@
    ],
    "sources": [
     "Tuhfat al-Atfal, al-Jamzuri",
-    "Hafs 'an 'Asim by way of al-Shatibiyyah"
+    "Hafs 'an 'Asim by way of al-Shatibiyyah",
+    "Mushaf signs: as explained in the King Fahd Complex (Madinah) mushaf's note on its marks (اصطلاحات الضبط)."
    ],
    "number": 11,
    "diagrams": [
@@ -1774,6 +1913,40 @@
      "meaning": "Madd 'arid lil-sukun only happens when you stop on the word: 2, 4 or 6 counts.",
      "source": "English memory aid made for HURUF"
     }
+   ],
+   "signs": [
+    {
+     "shape": "ـٓ",
+     "name": "Madd sign",
+     "arabic": "علامة المد",
+     "means": "Stretch the madd letter longer than 2 counts (4, 5 or 6, by the rule).",
+     "example": "ٱلضَّآلِّينَ",
+     "ref": "1:7"
+    },
+    {
+     "shape": "ـٰ",
+     "name": "Small alif",
+     "arabic": "ألف صغيرة",
+     "means": "Read an alif that isn't written: 2 counts.",
+     "example": "ذَٰلِكَ",
+     "ref": "2:2"
+    },
+    {
+     "shape": "وٰ",
+     "name": "Small alif on a waw",
+     "arabic": "ألف صغيرة فوق الواو",
+     "means": "Read an alif; the waw itself is not pronounced.",
+     "example": "ٱلصَّلَوٰةَ",
+     "ref": "2:3"
+    },
+    {
+     "shape": "هُۥ هِۦ",
+     "name": "Small waw or ya after ه",
+     "arabic": "واو أو ياء صغيرة",
+     "means": "Stretch the vowel of ه into a waw or ya (sila): 2 counts, or 4–5 before a hamza.",
+     "example": "لَّهُۥ",
+     "ref": "112:4"
+    }
    ]
   },
   {
@@ -1826,7 +1999,8 @@
     }
    ],
    "sources": [
-    "al-Muqaddimah al-Jazariyyah, Ibn al-Jazari"
+    "al-Muqaddimah al-Jazariyyah, Ibn al-Jazari",
+    "Mushaf signs: as explained in the King Fahd Complex (Madinah) mushaf's note on its marks (اصطلاحات الضبط)."
    ],
    "number": 12,
    "diagrams": [
@@ -1895,6 +2069,24 @@
       ]
      ]
     }
+   ],
+   "signs": [
+    {
+     "shape": "د تَّ",
+     "name": "Bare letter, shadda after",
+     "arabic": "حرف معرى مع تشديد ما بعده",
+     "means": "The first letter merges completely into the next (full idgham).",
+     "example": "قَد تَّبَيَّنَ",
+     "ref": "2:256"
+    },
+    {
+     "shape": "طت",
+     "name": "Bare letter, no shadda after",
+     "arabic": "حرف معرى دون تشديد ما بعده",
+     "means": "A partial merge: here the heaviness of ط stays while it merges into ت.",
+     "example": "بَسَطتَ",
+     "ref": "5:28"
+    }
    ]
   },
   {
@@ -1935,7 +2127,8 @@
     }
    ],
    "sources": [
-    "al-Muqaddimah al-Jazariyyah, Ibn al-Jazari"
+    "al-Muqaddimah al-Jazariyyah, Ibn al-Jazari",
+    "Mushaf signs: as explained in the King Fahd Complex (Madinah) mushaf's note on its marks (اصطلاحات الضبط)."
    ],
    "number": 13,
    "diagrams": [
@@ -2080,6 +2273,64 @@
      "meaning": "Starting on hamzat al-wasl: fatha for ال, damma when the third letter has a damma (ٱدْعُونِىٓ), otherwise kasra (ٱهْدِنَا).",
      "source": "English memory aid made for HURUF"
     }
+   ],
+   "signs": [
+    {
+     "shape": "ـْ",
+     "name": "Round zero",
+     "arabic": "صفر مستدير",
+     "means": "The letter is never pronounced, whether you join or stop.",
+     "example": "أُوْلَٰٓئِكَ",
+     "ref": "2:5"
+    },
+    {
+     "shape": "ا۠",
+     "name": "Upright oval zero on an alif",
+     "arabic": "صفر مستطيل قائم",
+     "means": "The alif is silent when you join, and said when you stop on it.",
+     "example": "أَنَا۠ بِبَاسِطٖ",
+     "ref": "5:28"
+    },
+    {
+     "shape": "ـۘ",
+     "name": "Small م",
+     "arabic": "الوقف اللازم",
+     "means": "You must stop here.",
+     "example": "يَسۡمَعُونَۘ",
+     "ref": "6:36"
+    },
+    {
+     "shape": "ـۚ",
+     "name": "Small ج",
+     "arabic": "الوقف الجائز",
+     "means": "You may stop or continue equally.",
+     "example": "ٱلۡقَيُّومُۚ",
+     "ref": "2:255"
+    },
+    {
+     "shape": "ـۗ",
+     "name": "Small قلى",
+     "arabic": "الوقف أولى",
+     "means": "You may continue, but stopping is better.",
+     "example": "ٱلۡأَرۡضِۗ",
+     "ref": "2:255"
+    },
+    {
+     "shape": "ـۖ",
+     "name": "Small صلى",
+     "arabic": "الوصل أولى",
+     "means": "You may stop, but continuing is better.",
+     "example": "خَلۡفَهُمۡۖ",
+     "ref": "2:255"
+    },
+    {
+     "shape": "ـۛ ـۛ",
+     "name": "Three dots, twice",
+     "arabic": "تعانق الوقف",
+     "means": "Stop at one of the two places, not both.",
+     "example": "رَيۡبَۛ فِيهِۛ",
+     "ref": "2:2"
+    }
    ]
   },
   {
@@ -2126,7 +2377,8 @@
     }
    ],
    "sources": [
-    "Hafs 'an 'Asim by way of al-Shatibiyyah"
+    "Hafs 'an 'Asim by way of al-Shatibiyyah",
+    "Mushaf signs: as explained in the King Fahd Complex (Madinah) mushaf's note on its marks (اصطلاحات الضبط)."
    ],
    "number": 14,
    "diagrams": [
@@ -2201,6 +2453,56 @@
      "how": "english",
      "meaning": "The four places of sakt, by their meanings: عِوَجًا (crookedness, 18:1), مَرْقَدِنَا (our bed, 36:52), مَنْ رَاقٍ (who will cure?, 75:27), بَلْ رَانَ (nay, it has covered, 83:14).",
      "source": "English memory aid made for HURUF"
+    }
+   ],
+   "signs": [
+    {
+     "shape": "ـۜ",
+     "name": "Small س (sakt)",
+     "arabic": "السكت",
+     "means": "Pause briefly without taking a breath, then continue.",
+     "example": "عِوَجَاۜ",
+     "ref": "18:1"
+    },
+    {
+     "shape": "ـ۬",
+     "name": "Diamond above the letter: ishmam",
+     "arabic": "الإشمام",
+     "means": "Round the lips on the merged noon, without sound.",
+     "example": "تَأۡمَ۬نَّا",
+     "ref": "12:11"
+    },
+    {
+     "shape": "ـ۬",
+     "name": "Diamond above the hamza: tashil",
+     "arabic": "التسهيل",
+     "means": "Ease the second hamza, between hamza and alif.",
+     "example": "ءَا۬عۡجَمِيّٞ",
+     "ref": "41:44"
+    },
+    {
+     "shape": "ـ۪",
+     "name": "Diamond below the letter: imala",
+     "arabic": "الإمالة",
+     "means": "Lean the alif toward ي (the only imala in Hafs).",
+     "example": "مَجۡر۪ىٰهَا",
+     "ref": "11:41"
+    },
+    {
+     "shape": "صۜ",
+     "name": "Small س above a ص",
+     "arabic": "سين صغيرة فوق الصاد",
+     "means": "Read the ص as س in this word.",
+     "example": "وَيَبۡصُۜطُ",
+     "ref": "2:245"
+    },
+    {
+     "shape": "ـۨ",
+     "name": "Small noon",
+     "arabic": "نون صغيرة",
+     "means": "Say a noon that isn't written: نُنجِي, hidden before ج with ghunnah.",
+     "example": "نُـۨجِي",
+     "ref": "21:88"
     }
    ]
   }

@@ -1,10 +1,10 @@
 import { Link, useRoute } from "wouter";
-import { ArrowLeft, ArrowRight, BookMarked, ChevronRight, Info, Lightbulb, ScanFace } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookMarked, ChevronRight, Info, Lightbulb, PenLine, ScanFace } from "lucide-react";
 import { LessonDiagram, Mixed } from "@/components/lesson-diagram";
 import { LessonVerseExample } from "@/components/lesson-verse";
 import rawDrills from "@data/drills.json";
 import type { DrillConfig } from "@/pages/drill";
-import { LESSONS, LESSONS_NOTE, lessonById, type LessonTrick } from "@/lib/lessons";
+import { LESSONS, LESSONS_NOTE, exampleHref, lessonById, type Lesson, type LessonSign, type LessonTrick } from "@/lib/lessons";
 import { cn } from "@/lib/utils";
 
 const FOCUS_RING =
@@ -88,6 +88,49 @@ function EnglishTrickCard({ t }: { t: LessonTrick }) {
         <Mixed text={t.meaning} />
       </p>
       <p className="text-[11px] text-muted-foreground">{t.source}</p>
+    </li>
+  );
+}
+
+/** One mushaf sign: the mark, what it tells the reader, and a word that has it. */
+function SignCard({ lesson, sign }: { lesson: Lesson; sign: LessonSign }) {
+  return (
+    <li className="rounded-xl border bg-background/80 p-3 flex gap-3" data-testid="lesson-sign">
+      <div
+        dir="rtl"
+        lang="ar"
+        className={cn(
+          "mushaf-page shrink-0 grid place-items-center min-w-[64px] h-[64px] px-2 rounded-lg border font-quran leading-none",
+          // three letters (the tanween sets) need a smaller size; a lone sign on a tatweel a larger one
+          [...sign.shape].length > 5 ? "text-[22px]" : sign.shape.startsWith("\u0640") ? "text-[40px]" : "text-[30px]",
+        )}
+        aria-hidden
+      >
+        {sign.shape}
+      </div>
+      <div className="min-w-0 flex-1 space-y-1">
+        <div>
+          <p className="text-sm font-semibold text-foreground">{sign.name}</p>
+          <p dir="rtl" lang="ar" className="font-quran text-sm text-muted-foreground text-left">
+            {sign.arabic}
+          </p>
+        </div>
+        <p className="text-xs text-foreground/85 leading-relaxed">
+          <Mixed text={sign.means} />
+        </p>
+        <Link
+          href={exampleHref(lesson, { ref: sign.ref, focus: sign.example, text: sign.example, note: "" })}
+          className={cn("flex items-center justify-between gap-2 rounded-lg px-2 py-1 -mx-2 hover:bg-secondary/70", FOCUS_RING)}
+          data-testid="link-sign-example"
+        >
+          <span className="text-[11px] text-muted-foreground inline-flex items-center gap-1" dir="ltr">
+            {sign.ref} <ChevronRight className="h-3 w-3" aria-hidden />
+          </span>
+          <span dir="rtl" lang="ar" className="font-quran text-[24px] leading-[1.9] text-primary">
+            {sign.example}
+          </span>
+        </Link>
+      </div>
     </li>
   );
 }
@@ -267,6 +310,22 @@ function LessonPage({ id }: { id: string }) {
           ))}
         </ul>
       </section>
+
+      {lesson.signs && lesson.signs.length > 0 && (
+        <section className="rise rounded-2xl border bg-card/90 p-4 sm:p-5 space-y-3" aria-labelledby="signs-heading">
+          <div className="space-y-1">
+            <h2 id="signs-heading" className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground inline-flex items-center gap-1.5">
+              <PenLine className="h-3.5 w-3.5 text-accent" aria-hidden /> Signs in the mushaf
+            </h2>
+            <p className="text-xs text-muted-foreground">The small marks the mushaf uses to show how a word is read.</p>
+          </div>
+          <ul className="grid gap-2.5 sm:grid-cols-2">
+            {lesson.signs.map((sign, i) => (
+              <SignCard key={i} lesson={lesson} sign={sign} />
+            ))}
+          </ul>
+        </section>
+      )}
 
       {lesson.tricks.length > 0 && (
         <section className="rise rounded-2xl border bg-card/90 p-4 sm:p-5 space-y-3" aria-labelledby="tricks-heading">
