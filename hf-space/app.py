@@ -5,9 +5,10 @@ workflow copies server.py, imam.py, modeling.py, muaalem_backend.py and
 config.json next to this file. HisnLabs runs on CPU (the model is small), so it
 doesn't use any ZeroGPU quota.
 
-The larger Muaalem model (obadx/muaalem-model-v3_2) can be chosen per accuracy
-check, or for the app with the ANALYSIS_ENGINE=muaalem variable. It runs on the
-ZeroGPU GPU when quota allows and falls back to CPU otherwise.
+The app uses the larger Muaalem model (obadx/muaalem-model-v3_2) by default; set the
+ANALYSIS_ENGINE=hisn variable to switch back. Muaalem is loaded at start-up, runs on the
+ZeroGPU GPU when quota allows (CPU otherwise), and if it fails the analysis falls back
+to HisnLabs. The accuracy check can run either model.
 """
 
 import spaces  # must be imported before torch on ZeroGPU
