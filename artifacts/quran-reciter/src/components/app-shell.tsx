@@ -41,7 +41,7 @@ const NAV_ITEMS: NavItem[] = [
   {
     href: "/alphabet",
     label: "Arabic letters",
-    description: "Shapes, sounds and makharij",
+    description: "Shapes, sounds, makharij, harakat",
     icon: Languages,
     match: (loc) => loc === "/alphabet" || loc.startsWith("/alphabet/"),
   },
