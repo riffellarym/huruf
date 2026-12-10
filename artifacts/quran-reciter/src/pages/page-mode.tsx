@@ -27,7 +27,7 @@ import {
   type PageStopResult,
   type WaqfSignKind,
 } from "@/lib/waqf";
-import { StopRemarkCard } from "@/components/stop-remark-card";
+import { StopRemarkPopover } from "@/components/stop-remark-card";
 import { analyseFullPage, type PageAnalysisResult } from "@/lib/page-analysis";
 import { cn } from "@/lib/utils";
 import { TajweedLegend, TajweedText } from "@/components/tajweed-text";
@@ -491,16 +491,15 @@ export default function PageMode() {
                               ? "bg-rose-400 text-rose-950"
                               : null;
 
-                      return (
+                      const wordEl = (
                         <span
                           key={w.id}
-                          onClick={stop ? () => setSelectedStopId(stop.id) : undefined}
                           {...(stop
                             ? {
+                                // the popover trigger toggles on click; Enter/Space opens it from the keyboard
                                 role: "button",
                                 tabIndex: 0,
-                                "aria-label": `${stop.badge}: open the stop remark`,
-                                "aria-haspopup": "dialog" as const,
+                                "aria-label": `${stop.badge}: show the stop remark`,
                                 onKeyDown: (e: React.KeyboardEvent) => {
                                   if (e.key === "Enter" || e.key === " ") {
                                     e.preventDefault();
@@ -536,6 +535,18 @@ export default function PageMode() {
                             </span>
                           )}
                         </span>
+                      );
+                      return stop ? (
+                        <StopRemarkPopover
+                          key={w.id}
+                          stop={stop}
+                          open={selectedStopId === stop.id}
+                          onOpenChange={(o) => setSelectedStopId(o ? stop.id : null)}
+                        >
+                          {wordEl}
+                        </StopRemarkPopover>
+                      ) : (
+                        wordEl
                       );
                     })}
                   </div>
@@ -608,11 +619,6 @@ export default function PageMode() {
             </p>
           </section>
         )}
-
-          {(() => {
-            const sel = result?.stops.find((x) => x.id === selectedStopId);
-            return sel ? <StopRemarkCard stop={sel} onClose={() => setSelectedStopId(null)} /> : null;
-          })()}
 
           <footer className="pt-2 pb-2 text-center text-xs text-muted-foreground">
             Quran text and audio: Quran Foundation
