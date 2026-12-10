@@ -86,7 +86,7 @@ const NAV_ITEMS: NavItem[] = [
     label: "My weak spots",
     description: "Your error patterns and exercises",
     icon: Target,
-    match: (loc) => loc === "/insights",
+    match: (loc) => loc === "/insights" || loc.startsWith("/insights/"),
   },
   {
     href: "/reviews",

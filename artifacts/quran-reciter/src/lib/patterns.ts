@@ -3,6 +3,7 @@
 import { extractBaseLetter, getMakhrajForLetter } from "@/lib/makharij";
 import type { LogEntry } from "@/lib/mistake-log";
 import drills from "@data/drills.json";
+import { lessonById } from "@/lib/lessons";
 
 export const JALI = new Set(["wrong letter", "wrong vowel", "dropped", "added", "skipped word"]);
 const MIN_ATTEMPTS = 3; // fewer results than this: too early to call anything a pattern
@@ -40,6 +41,18 @@ export interface Patterns {
 }
 
 const practiceLink = (verseKey: string): Link => ({ label: `Recite ${verseKey} again`, href: `/?verse=${verseKey}` });
+const lessonLink = (id: string): Link[] => {
+  const l = lessonById(id);
+  return l ? [{ label: `Lesson: ${l.title}`, href: `/lessons/${l.id}` }] : [];
+};
+const TAJWEED_LESSONS: Record<string, string[]> = {
+  madd: ["madd"],
+  ghunnah: ["ghunnah", "noon", "meem"],
+  qalqalah: ["qalqalah"],
+  tafkhim: ["tafkhim"],
+  tarqiq: ["tafkhim", "lam"],
+};
+
 const per100 = (n: number, words: number) => (words ? Math.round((1000 * n) / words) / 10 : 0);
 
 const REGION_LABEL: Record<string, string> = {
@@ -190,6 +203,7 @@ export function findPatterns(log: LogEntry[]): Patterns {
         links: [
           { label: `Makhraj of ${c.expected}`, href: `/lessons/letters?letter=${encodeURIComponent(c.expected)}` },
           { label: `Makhraj of ${c.heard}`, href: `/lessons/letters?letter=${encodeURIComponent(c.heard)}` },
+          ...lessonLink("sifat"),
           ...c.verses.map(practiceLink),
         ],
       });
@@ -212,7 +226,8 @@ export function findPatterns(log: LogEntry[]): Patterns {
         ],
         links: [
           { label: "Letters & makharij", href: `/lessons/letters?letter=${encodeURIComponent(topRegion.letters[0]!)}` },
-          { label: "Learning track", href: "/track" },
+          ...lessonLink("makharij"),
+          { label: "Learning track, Level 1", href: "/track" },
         ],
       });
     }
@@ -283,7 +298,7 @@ export function findPatterns(log: LogEntry[]): Patterns {
         title: advice.title,
         why: `${n} remarks on ${type}${examples.length ? `, e.g. in ${examples.join("، ")}` : ""}.`,
         steps: advice.steps,
-        links: [...drillLinks, ...verses.map(practiceLink)],
+        links: [...(TAJWEED_LESSONS[type] ?? []).flatMap(lessonLink), ...drillLinks, ...verses.map(practiceLink)],
       });
     }
   }

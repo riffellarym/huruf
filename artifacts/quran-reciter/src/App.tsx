@@ -8,6 +8,7 @@ import NotFound from '@/pages/not-found';
 import Practice from '@/pages/practice';
 import TrackPage from '@/pages/track';
 import InsightsPage from '@/pages/insights';
+import PracticePlanPage from '@/pages/practice-plan';
 import AiReportsPage from '@/pages/ai-reports';
 import LettersPage from '@/pages/letters';
 import PageMode from '@/pages/page-mode';
@@ -39,6 +40,7 @@ function Router() {
           <Route path="/" component={Practice} />
           <Route path="/track" component={TrackPage} />
           <Route path="/insights" component={InsightsPage} />
+          <Route path="/insights/plan/:id" component={PracticePlanPage} />
           <Route path="/ai-reports" component={AiReportsPage} />
           <Route path="/drills" component={DrillsPage} />
           <Route path="/challenges" component={ChallengesPage} />
