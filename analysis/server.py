@@ -295,14 +295,16 @@ def drop_sifa_on_swapped_letters(notes: list[dict[str, Any]]) -> list[dict[str, 
     """Saying غ for ع also makes the letter heavy, so the learner got two remarks for one slip
     ("wrong letter" and "tarqiq: expected light, heard heavy"); ز for the doubled ر of ٱلرَّحْمَٰنِ
     also gave "the shadda was not pronounced". When a letter already has a wrong-letter remark,
-    its heavy/light and shadda remarks are dropped."""
+    its heavy/light and shadda remarks are dropped, including the heavy/light of the vowel and
+    alif right after it (an alif follows the letter before it: heavy after غ, light after ع)."""
     swaps = [sp for n in notes if n.get("rule") == "letter" and (sp := _letter_span(n))]
     if not swaps:
         return notes
     out = []
     for n in notes:
         p = n.get("pos")
-        if n.get("rule") in ("tafkheem_or_taqeeq", "shadda") and isinstance(p, int) and any(a - 1 <= p < b + 1 for a, b in swaps):
+        # up to 4 sounds after the letter: its vowel and an alif of up to 3 counts
+        if n.get("rule") in ("tafkheem_or_taqeeq", "shadda") and isinstance(p, int) and any(a - 1 <= p < b + 4 for a, b in swaps):
             continue
         out.append(n)
     return out
