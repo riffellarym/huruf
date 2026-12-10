@@ -228,12 +228,24 @@ export function findPatterns(log: LogEntry[]): Patterns {
           { label: "Letters & makharij", href: `/lessons/letters?letter=${encodeURIComponent(topRegion.letters[0]!)}` },
           ...lessonLink("makharij"),
           { label: "Learning track, Level 1", href: "/track" },
+          ...[
+            ...new Set(
+              clear
+                .filter((m) => (m.t === "wrong letter" || m.t === "dropped") && topRegion.letters.includes(extractBaseLetter(m.e) ?? ""))
+                .map((m) => m.verseKey),
+            ),
+          ]
+            .slice(0, 2)
+            .map(practiceLink),
         ],
       });
     }
 
     // 3. Other clear mistakes
     const count = (t: string) => typeCounts.get(t) ?? 0;
+    // The ayat where a kind of mistake happened, to practise on
+    const versesOf = (types: string[], n = 2) =>
+      [...new Set(clear.filter((m) => types.includes(m.t)).map((m) => m.verseKey))].slice(0, n).map(practiceLink);
     if (count("wrong vowel") >= MIN_COUNT) {
       recommendations.push({
         id: "vowels",
@@ -246,7 +258,7 @@ export function findPatterns(log: LogEntry[]): Patterns {
           "Tap single words to hear them, and repeat them one at a time.",
           "Recite slowly, reading every vowel sign before you say the word.",
         ],
-        links: [],
+        links: versesOf(["wrong vowel"]),
       });
     }
     if (count("dropped") + count("added") >= MIN_COUNT) {
@@ -261,7 +273,7 @@ export function findPatterns(log: LogEntry[]): Patterns {
           "Watch for letters with sukoon and shadda: each needs its own clear sound.",
           "Use Compare to hear your recording right after Al-Husary's.",
         ],
-        links: [],
+        links: versesOf(["dropped", "added"]),
       });
     }
     if (count("skipped word") >= MIN_COUNT) {
@@ -276,7 +288,7 @@ export function findPatterns(log: LogEntry[]): Patterns {
           "Split long ayat in two: record the first half, then the second.",
           "Keep your eyes on the text rather than reciting from memory for now.",
         ],
-        links: [],
+        links: versesOf(["skipped word"]),
       });
     }
 
