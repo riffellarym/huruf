@@ -52,7 +52,9 @@ SIFA_MIN_PROB = float(os.environ.get("ANALYSIS_SIFA_MIN_PROB", "0.65"))  # tafkh
 # Which model hears the recitation: "hisn" (HisnLabs Tajweed v2, default) or "muaalem"
 # (obadx/muaalem-model-v3_2, larger, see muaalem_backend.py). Each request may override it.
 ENGINES = ("hisn", "muaalem")
-DEFAULT_ENGINE = os.environ.get("ANALYSIS_ENGINE", "hisn")
+# Muaalem v3.2 by default: in the Al-Husary accuracy check it misheard half as often as HisnLabs
+# (0.36% vs 0.78% phonemes) with half the false alarms. ANALYSIS_ENGINE=hisn switches back.
+DEFAULT_ENGINE = os.environ.get("ANALYSIS_ENGINE", "muaalem")
 
 # Standalone Quranic pause/ornament signs that are not spoken words
 PAUSE_SIGNS = set("ۖۗۘۙۚۛۜ۞۩۝")
