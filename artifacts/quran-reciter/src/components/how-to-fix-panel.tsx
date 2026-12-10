@@ -14,7 +14,10 @@ import {
   AlertCircle,
   Loader2,
   BookOpen,
+  ExternalLink,
+  GraduationCap,
 } from "lucide-react";
+import { lessonsForMistakes } from "@/lib/mistake-lessons";
 import { MakhrajDiagram } from "@/components/makhraj-diagram";
 import {
   extractBaseLetter,
@@ -338,6 +341,9 @@ export function HowToFixPanel({
       ? TAJWEED_RULES[primaryMistake.type as TajweedRuleKey]
       : null;
 
+  // Lessons to review for this word's mistakes (e.g. madd → the madd lesson).
+  const reviewLessons = lessonsForMistakes(wordAnalysis.mistakes);
+
   // Report link for the "how to fix it" cards, about the mistake the card explains.
   const cardReport = primaryMistake ? (
     <div className="pt-1 text-muted-foreground">
@@ -506,6 +512,35 @@ export function HowToFixPanel({
             {cardReport}
           </div>
         ) : null}
+
+        {reviewLessons.length > 0 && (
+          <div className="rounded-2xl border bg-secondary/40 p-3.5 space-y-2" data-testid="panel-review-lesson">
+            <h3 className="text-xs uppercase tracking-[0.18em] text-muted-foreground font-medium">
+              Review the lesson
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {reviewLessons.map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="link-review-lesson"
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-xl border bg-background px-3 py-2 text-sm font-medium text-primary hover:bg-secondary",
+                    FOCUS_RING,
+                  )}
+                >
+                  <GraduationCap className="h-4 w-4 text-accent shrink-0" aria-hidden />
+                  {l.label}
+                  <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              ))}
+            </div>
+            <p className="text-[11px] text-muted-foreground">Opens in a new tab, so you keep your place here.</p>
+          </div>
+        )}
 
         {/* 3. Listen at 1x and 0.75x */}
         {word.audioUrl && (
