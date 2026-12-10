@@ -6,7 +6,9 @@ import { fetchReview, loadMyReviews, type MyReview } from "@/lib/reviews";
 
 export default function ReviewsPage() {
   const [mine, setMine] = useState<MyReview[]>([]);
-  useEffect(() => setMine(loadMyReviews()), []);
+  useEffect(() => {
+    setMine(loadMyReviews());
+  }, []);
 
   const results = useQueries({
     queries: mine.map((r) => ({

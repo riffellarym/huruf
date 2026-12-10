@@ -147,7 +147,9 @@ function ComparePage({ pair }: { pair: LetterPair }) {
     const e = extra[target];
     return e ? [e, ...base.filter((w) => !(w.verseKey === e.verseKey && w.position === e.position))] : base;
   }, [target, extra, A, B, pair.a]);
-  useEffect(() => window.scrollTo({ top: 0 }), [pair]);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [pair]);
 
   const pick = (letter: string, w: PracticeWord) => {
     setTarget(letter);

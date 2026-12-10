@@ -380,7 +380,9 @@ export default function Practice() {
   useEffect(() => {
     if (!autoNext || !shownAnalysis) setPendingNext(null);
   }, [autoNext, shownAnalysis]);
-  useEffect(() => setPendingNext(null), [verseKey]);
+  useEffect(() => {
+    setPendingNext(null);
+  }, [verseKey]);
   const goToKeyRef = useRef(goToKey);
   goToKeyRef.current = goToKey;
   useEffect(() => {
