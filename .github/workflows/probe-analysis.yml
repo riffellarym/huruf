@@ -1,0 +1,23 @@
+# One-off diagnostic: can the analysis catch a wrong letter in 1:1? Runs on pushes to probe-* branches.
+name: Probe analysis (1:1 wrong letters)
+
+on:
+  push:
+    branches: ["probe-*"]
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install gradio_client && sudo apt-get install -y -q ffmpeg
+      - name: Probe
+        env:
+          HF_SPACE: ${{ vars.HF_SPACE }}
+          ANALYSIS_API_KEY: ${{ secrets.ANALYSIS_API_KEY }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python scripts/probe_analysis.py
