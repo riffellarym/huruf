@@ -1,0 +1,414 @@
+[
+ {
+  "id": "fatha",
+  "nameAr": "فَتْحَة",
+  "nameEn": "Fatha",
+  "mark": "َ",
+  "group": "short",
+  "looks": "A small slanted line above the letter.",
+  "sound": "A short “a”, as in “cat”. After a heavy letter, such as ص or ط, it sounds deeper, closer to the “u” in “but”.",
+  "mouth": "Open your mouth a little, jaw dropping slightly. One count only.",
+  "mushaf": "Same in every Mushaf.",
+  "chars": [
+   "َ"
+  ],
+  "words": [
+   {
+    "verseKey": "82:7",
+    "position": 4,
+    "text": "فَعَدَلَكَ",
+    "audio": "wbw/082_007_004.mp3"
+   },
+   {
+    "verseKey": "93:7",
+    "position": 1,
+    "text": "وَوَجَدَكَ",
+    "audio": "wbw/093_007_001.mp3"
+   },
+   {
+    "verseKey": "78:21",
+    "position": 2,
+    "text": "جَهَنَّمَ",
+    "audio": "wbw/078_021_002.mp3"
+   }
+  ]
+ },
+ {
+  "id": "kasra",
+  "nameAr": "كَسْرَة",
+  "nameEn": "Kasra",
+  "mark": "ِ",
+  "group": "short",
+  "looks": "A small slanted line below the letter.",
+  "sound": "A short “i”, as in “sit”.",
+  "mouth": "Lower jaw slightly, lips spread a little, as if starting a small smile. One count only.",
+  "mushaf": "Same in every Mushaf.",
+  "chars": [
+   "ِ"
+  ],
+  "words": [
+   {
+    "verseKey": "100:6",
+    "position": 3,
+    "text": "لِرَبِّهِۦ",
+    "audio": "wbw/100_006_003.mp3"
+   },
+   {
+    "verseKey": "97:4",
+    "position": 5,
+    "text": "بِإِذْنِ",
+    "audio": "wbw/097_004_005.mp3"
+   },
+   {
+    "verseKey": "83:18",
+    "position": 6,
+    "text": "عِلِّيِّينَ",
+    "audio": "wbw/083_018_006.mp3"
+   }
+  ]
+ },
+ {
+  "id": "damma",
+  "nameAr": "ضَمَّة",
+  "nameEn": "Damma",
+  "mark": "ُ",
+  "group": "short",
+  "looks": "A small waw shape above the letter.",
+  "sound": "A short “u”, as in “put”.",
+  "mouth": "Round your lips, as if about to whistle. One count only. Don't turn it into “o”.",
+  "mushaf": "Same in every Mushaf.",
+  "chars": [
+   "ُ"
+  ],
+  "words": [
+   {
+    "verseKey": "101:9",
+    "position": 1,
+    "text": "فَأُمُّهُۥ",
+    "audio": "wbw/101_009_001.mp3"
+   },
+   {
+    "verseKey": "102:2",
+    "position": 2,
+    "text": "زُرْتُمُ",
+    "audio": "wbw/102_002_002.mp3"
+   },
+   {
+    "verseKey": "79:24",
+    "position": 3,
+    "text": "رَبُّكُمُ",
+    "audio": "wbw/079_024_003.mp3"
+   }
+  ]
+ },
+ {
+  "id": "sukun",
+  "nameAr": "سُكُون",
+  "nameEn": "Sukun",
+  "mark": "ْ",
+  "group": "sukun",
+  "looks": "A small mark above the letter: the letter has no vowel.",
+  "sound": "No vowel: say the letter and stop, then go straight to the next letter.",
+  "mouth": "Close the sound on the letter itself, without adding a little “a” or “uh” after it. ق ط ب ج د bounce slightly when they have a sukun (qalqalah).",
+  "mushaf": "In the Madani Mushaf the sukun looks like the head of a small خ (ۡ). A small circle (ْ) is used elsewhere; in the Madani Mushaf a round zero marks a letter you don't pronounce.",
+  "chars": [
+   "ْ",
+   "ۡ"
+  ],
+  "words": [
+   {
+    "verseKey": "105:2",
+    "position": 2,
+    "text": "يَجْعَلْ",
+    "audio": "wbw/105_002_002.mp3"
+   },
+   {
+    "verseKey": "79:17",
+    "position": 1,
+    "text": "ٱذْهَبْ",
+    "audio": "wbw/079_017_001.mp3"
+   },
+   {
+    "verseKey": "80:37",
+    "position": 3,
+    "text": "مِّنْهُمْ",
+    "audio": "wbw/080_037_003.mp3"
+   }
+  ]
+ },
+ {
+  "id": "shadda",
+  "nameAr": "شَدَّة",
+  "nameEn": "Shadda",
+  "mark": "ّ",
+  "group": "shadda",
+  "looks": "A small w-shape above the letter: the letter is doubled.",
+  "sound": "The letter is said twice: first with a sukun, then with its vowel, like the “kk” in “bookkeeper”.",
+  "mouth": "Hold the letter a moment longer and press it, then release it with the vowel on top of the shadda. On ن and م, hold the nasal sound for 2 counts (ghunnah).",
+  "mushaf": "The vowel sits on top of the shadda (or under the letter for a kasra).",
+  "chars": [
+   "ّ"
+  ],
+  "words": [
+   {
+    "verseKey": "78:37",
+    "position": 1,
+    "text": "رَّبِّ",
+    "audio": "wbw/078_037_001.mp3"
+   },
+   {
+    "verseKey": "104:1",
+    "position": 2,
+    "text": "لِّكُلِّ",
+    "audio": "wbw/104_001_002.mp3"
+   },
+   {
+    "verseKey": "78:36",
+    "position": 3,
+    "text": "رَّبِّكَ",
+    "audio": "wbw/078_036_003.mp3"
+   }
+  ]
+ },
+ {
+  "id": "tanween_fath",
+  "nameAr": "تَنْوِين",
+  "nameEn": "Tanween with fatha",
+  "mark": "ً",
+  "group": "tanween",
+  "looks": "Two fathas: “-an” at the end of a word.",
+  "sound": "“-an”: the vowel followed by a hidden ن.",
+  "mouth": "Say the fatha, then a short “n”. When you stop on it, say a long “a” (ā) instead, as in مَآءً → مَآءَا.",
+  "mushaf": "In the Madani Mushaf the two marks are stacked when the ن is clear and staggered when the ن merges or is hidden; see the Noon sakinah lesson.",
+  "chars": [
+   "ً",
+   "ࣰ"
+  ],
+  "words": [
+   {
+    "verseKey": "78:14",
+    "position": 4,
+    "text": "مَآءًۭ",
+    "audio": "wbw/078_014_004.mp3"
+   },
+   {
+    "verseKey": "78:15",
+    "position": 3,
+    "text": "حَبًّۭا",
+    "audio": "wbw/078_015_003.mp3"
+   },
+   {
+    "verseKey": "78:38",
+    "position": 5,
+    "text": "صَفًّۭا",
+    "audio": "wbw/078_038_005.mp3"
+   }
+  ]
+ },
+ {
+  "id": "tanween_kasr",
+  "nameAr": "تَنْوِين",
+  "nameEn": "Tanween with kasra",
+  "mark": "ٍ",
+  "group": "tanween",
+  "looks": "Two kasras: “-in” at the end of a word.",
+  "sound": "“-in”: the vowel followed by a hidden ن.",
+  "mouth": "Say the kasra, then a short “n”. When you stop on it, drop the vowel and the n: خُسْرٍ → خُسْرْ.",
+  "mushaf": "Stacked or staggered like the other tanween.",
+  "chars": [
+   "ٍ",
+   "ࣲ"
+  ],
+  "words": [
+   {
+    "verseKey": "103:2",
+    "position": 4,
+    "text": "خُسْرٍ",
+    "audio": "wbw/103_002_004.mp3"
+   },
+   {
+    "verseKey": "104:9",
+    "position": 2,
+    "text": "عَمَدٍۢ",
+    "audio": "wbw/104_009_002.mp3"
+   },
+   {
+    "verseKey": "106:4",
+    "position": 4,
+    "text": "جُوعٍۢ",
+    "audio": "wbw/106_004_004.mp3"
+   }
+  ]
+ },
+ {
+  "id": "tanween_damm",
+  "nameAr": "تَنْوِين",
+  "nameEn": "Tanween with damma",
+  "mark": "ٌ",
+  "group": "tanween",
+  "looks": "Two dammas: “-un” at the end of a word.",
+  "sound": "“-un”: the vowel followed by a hidden ن.",
+  "mouth": "Say the damma, then a short “n”. When you stop on it, drop the vowel and the n: نَارٌ → نَارْ.",
+  "mushaf": "Stacked or staggered like the other tanween.",
+  "chars": [
+   "ٌ",
+   "ࣱ"
+  ],
+  "words": [
+   {
+    "verseKey": "90:2",
+    "position": 2,
+    "text": "حِلٌّۢ",
+    "audio": "wbw/090_002_002.mp3"
+   },
+   {
+    "verseKey": "101:11",
+    "position": 1,
+    "text": "نَارٌ",
+    "audio": "wbw/101_011_001.mp3"
+   },
+   {
+    "verseKey": "104:1",
+    "position": 1,
+    "text": "وَيْلٌۭ",
+    "audio": "wbw/104_001_001.mp3"
+   }
+  ]
+ },
+ {
+  "id": "long_a",
+  "nameAr": "مَدّ",
+  "nameEn": "Long a (alif)",
+  "mark": "َا",
+  "group": "long",
+  "looks": "A fatha followed by an alif.",
+  "sound": "A long “a”, as in “father”: 2 counts.",
+  "mouth": "Keep the mouth open and hold the fatha for 2 counts. The alif itself has no mark: it just lengthens the fatha.",
+  "mushaf": "A wavy line (ٓ) above it means it is held longer: 4 to 6 counts (see the Madd lesson).",
+  "chars": [
+   "ا"
+  ],
+  "words": [
+   {
+    "verseKey": "100:10",
+    "position": 2,
+    "text": "مَا",
+    "audio": "wbw/100_010_002.mp3"
+   },
+   {
+    "verseKey": "109:2",
+    "position": 1,
+    "text": "لَآ",
+    "audio": "wbw/109_002_001.mp3"
+   },
+   {
+    "verseKey": "90:15",
+    "position": 2,
+    "text": "ذَا",
+    "audio": "wbw/090_015_002.mp3"
+   }
+  ]
+ },
+ {
+  "id": "long_u",
+  "nameAr": "مَدّ",
+  "nameEn": "Long u (waw)",
+  "mark": "ُو",
+  "group": "long",
+  "looks": "A damma followed by a waw with no vowel.",
+  "sound": "A long “oo”, as in “moon”: 2 counts.",
+  "mouth": "Keep the lips rounded and hold the damma for 2 counts.",
+  "mushaf": "The waw has no mark on it.",
+  "chars": [
+   "و"
+  ],
+  "words": [
+   {
+    "verseKey": "85:15",
+    "position": 1,
+    "text": "ذُو",
+    "audio": "wbw/085_015_001.mp3"
+   },
+   {
+    "verseKey": "106:4",
+    "position": 4,
+    "text": "جُوعٍۢ",
+    "audio": "wbw/106_004_004.mp3"
+   },
+   {
+    "verseKey": "101:4",
+    "position": 2,
+    "text": "يَكُونُ",
+    "audio": "wbw/101_004_002.mp3"
+   }
+  ]
+ },
+ {
+  "id": "long_i",
+  "nameAr": "مَدّ",
+  "nameEn": "Long i (ya)",
+  "mark": "ِي",
+  "group": "long",
+  "looks": "A kasra followed by a ya with no vowel.",
+  "sound": "A long “ee”, as in “see”: 2 counts.",
+  "mouth": "Keep the lips spread and hold the kasra for 2 counts.",
+  "mushaf": "The ya has no mark on it.",
+  "chars": [
+   "ي"
+  ],
+  "words": [
+   {
+    "verseKey": "109:6",
+    "position": 4,
+    "text": "دِينِ",
+    "audio": "wbw/109_006_004.mp3"
+   },
+   {
+    "verseKey": "78:3",
+    "position": 3,
+    "text": "فِيهِ",
+    "audio": "wbw/078_003_003.mp3"
+   },
+   {
+    "verseKey": "79:43",
+    "position": 1,
+    "text": "فِيمَ",
+    "audio": "wbw/079_043_001.mp3"
+   }
+  ]
+ },
+ {
+  "id": "dagger_alif",
+  "nameAr": "أَلِف خَنْجَرِيَّة",
+  "nameEn": "Small alif",
+  "mark": "ٰ",
+  "group": "long",
+  "looks": "A small vertical alif above a letter (or on ى).",
+  "sound": "A long “a”, exactly like a written alif: 2 counts.",
+  "mouth": "Read it as if a full alif were written there: عَلَىٰ is “ʿalā”, ذَٰلِكَ is “dhālika”.",
+  "mushaf": "Very common in the Quran's spelling, e.g. ٱلرَّحْمَٰنِ. Don't skip it.",
+  "chars": [
+   "ٰ"
+  ],
+  "words": [
+   {
+    "verseKey": "100:7",
+    "position": 2,
+    "text": "عَلَىٰ",
+    "audio": "wbw/100_007_002.mp3"
+   },
+   {
+    "verseKey": "100:7",
+    "position": 3,
+    "text": "ذَٰلِكَ",
+    "audio": "wbw/100_007_003.mp3"
+   },
+   {
+    "verseKey": "102:2",
+    "position": 1,
+    "text": "حَتَّىٰ",
+    "audio": "wbw/102_002_001.mp3"
+   }
+  ]
+ }
+]

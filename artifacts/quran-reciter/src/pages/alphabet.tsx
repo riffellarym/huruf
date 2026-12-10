@@ -19,6 +19,7 @@ import { mushafOf, toMushaf } from "@/lib/mushaf";
 import { useNearScreen } from "@/lib/use-near-screen";
 import { pairOf, pairId } from "@/lib/letter-pairs";
 import { PairsGrid } from "@/pages/letter-pairs";
+import { HarakatSection } from "@/pages/harakat";
 import { LetterPractice } from "@/components/letter-practice";
 import { cn } from "@/lib/utils";
 
@@ -369,7 +370,10 @@ function LetterPage({ l }: { l: AlphabetLetter }) {
 
 function AlphabetIndex() {
   const search = useSearch();
-  const [tab, setTab] = useState<"letters" | "pairs">(() => (new URLSearchParams(search).get("tab") === "pairs" ? "pairs" : "letters"));
+  const [tab, setTab] = useState<"letters" | "pairs" | "harakat">(() => {
+    const t = new URLSearchParams(search).get("tab");
+    return t === "pairs" || t === "harakat" ? t : "letters";
+  });
   const [level, setLevel] = useState<LetterLevel | "all">("all");
   const shown = ALPHABET.filter((l) => level === "all" || l.level === level);
   const count = (lv: LetterLevel) => ALPHABET.filter((l) => l.level === lv).length;
@@ -384,11 +388,12 @@ function AlphabetIndex() {
         </p>
       </header>
 
-      <div role="tablist" aria-label="Alphabet sections" className="grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1" data-testid="alphabet-tabs">
+      <div role="tablist" aria-label="Alphabet sections" className="grid grid-cols-3 gap-1 rounded-2xl bg-muted p-1" data-testid="alphabet-tabs">
         {(
           [
             ["letters", "Letters"],
             ["pairs", "Similar letters"],
+            ["harakat", "Harakat"],
           ] as const
         ).map(([t, label]) => (
           <button
@@ -398,7 +403,7 @@ function AlphabetIndex() {
             aria-selected={tab === t}
             onClick={() => {
               setTab(t);
-              window.history.replaceState(null, "", t === "pairs" ? "?tab=pairs" : window.location.pathname);
+              window.history.replaceState(null, "", t === "letters" ? window.location.pathname : `?tab=${t}`);
             }}
             data-testid={`tab-${t}`}
             className={cn("min-h-[44px] rounded-xl text-sm font-medium", tab === t ? "bg-card shadow-sm" : "text-muted-foreground", FOCUS_RING)}
@@ -408,7 +413,9 @@ function AlphabetIndex() {
         ))}
       </div>
 
-      {tab === "pairs" ? (
+      {tab === "harakat" ? (
+        <HarakatSection />
+      ) : tab === "pairs" ? (
         <>
           <p className="text-sm text-muted-foreground">
             Letters that are easy to mix up: where each comes from, how their qualities differ, short ayat with both, and practice with feedback on each letter.

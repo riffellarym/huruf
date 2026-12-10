@@ -30,7 +30,7 @@ function blobToBase64(blob: Blob): Promise<string> {
 }
 
 type Result =
-  | { kind: "ok"; issues: ReturnType<typeof mistakesOnLetter> }
+  | { kind: "ok"; issues: Array<{ type: string; headline: string; remark: string }> }
   | { kind: "error"; message: string };
 
 /** Practise one letter in Quran words: record, then hear only what went wrong on that letter. */
@@ -41,8 +41,16 @@ export function LetterPractice({
   colour = "text-[hsl(30_80%_40%)]",
   selected,
   onSelect,
+  highlight,
+  check,
+  subject,
 }: {
+  /** What is being practised: a letter (default), or something else with `highlight` and `check` */
   letter: string;
+  highlight?: (text: string) => Array<{ text: string; hit: boolean }>;
+  check?: (mistakes: AnalyzeRecitationResult["words"][number]["mistakes"]) => Array<{ type: string; headline: string; remark: string }>;
+  /** How feedback names what is checked, e.g. "the vowels" (default: the letter) */
+  subject?: string;
   partner?: string;
   words: PracticeWord[];
   colour?: string;
@@ -127,7 +135,7 @@ export function LetterPractice({
         return;
       }
       const all = data.words.flatMap((w) => w.mistakes);
-      setResult({ kind: "ok", issues: mistakesOnLetter(all, letter, partner) });
+      setResult({ kind: "ok", issues: check ? check(all) : mistakesOnLetter(all, letter, partner) });
     } catch {
       setResult({ kind: "error", message: "Couldn't analyse this attempt. Try again." });
     } finally {
@@ -169,7 +177,7 @@ export function LetterPractice({
   };
 
   return (
-    <div className="space-y-3" data-testid={`practice-${letter}`}>
+    <div className="space-y-3" data-testid={`practice-${subject ? "subject" : letter}`}>
       {/* Words to practise */}
       <ul className="flex flex-wrap gap-2" dir="rtl">
         {words.map((w, i) => (
@@ -185,7 +193,7 @@ export function LetterPractice({
               )}
             >
               <span className="font-quran text-[24px] leading-none" dir="rtl">
-                {markLetter(toMushaf(w.text), letter).map((p, k) => (
+                {(highlight ?? ((t: string) => markLetter(t, letter)))(toMushaf(w.text)).map((p, k) => (
                   <span key={k} className={p.hit ? colour : undefined}>{p.text}</span>
                 ))}
               </span>
@@ -198,7 +206,7 @@ export function LetterPractice({
       {/* The word, the reference, and the mic */}
       <div className="rounded-2xl border bg-background p-4 space-y-3">
         <p className="text-center font-quran text-[52px] leading-[1.5]" dir="rtl" lang="ar" data-testid="practice-word">
-          {markLetter(toMushaf(word.text), letter).map((p, k) => (
+          {(highlight ?? ((t: string) => markLetter(t, letter)))(toMushaf(word.text)).map((p, k) => (
             <span key={k} className={p.hit ? colour : undefined}>{p.text}</span>
           ))}
         </p>
@@ -276,7 +284,7 @@ export function LetterPractice({
         <div aria-live="polite">
           {analysing && (
             <p className="text-sm text-primary flex items-center justify-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin" /> Listening to your {letter}…
+              <Loader2 className="h-4 w-4 animate-spin" /> Listening to {subject ?? `your ${letter}`}…
             </p>
           )}
           {result?.kind === "error" && (
@@ -285,7 +293,7 @@ export function LetterPractice({
           {result?.kind === "ok" &&
             (result.issues.length === 0 ? (
               <p className="rounded-xl bg-emerald-600/10 border border-emerald-600/30 px-3 py-2.5 text-sm text-emerald-900 flex items-center gap-2" data-testid="practice-clean">
-                <CheckCircle2 className="h-4 w-4 shrink-0" /> Nothing wrong heard on <span className="font-quran text-lg">{letter}</span>.
+                <CheckCircle2 className="h-4 w-4 shrink-0" /> Nothing wrong heard on {subject ?? <span className="font-quran text-lg">{letter}</span>}.
               </p>
             ) : (
               <ul className="space-y-2" data-testid="practice-issues">
@@ -298,7 +306,7 @@ export function LetterPractice({
               </ul>
             ))}
           {result?.kind === "ok" && (
-            <p className="mt-2 text-[11px] text-muted-foreground text-center">Only the {letter} is checked here. AI feedback can be wrong.</p>
+            <p className="mt-2 text-[11px] text-muted-foreground text-center">Only {subject ?? `the ${letter}`} {subject ? "are" : "is"} checked here. AI feedback can be wrong.</p>
           )}
         </div>
       </div>
