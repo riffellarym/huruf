@@ -1,0 +1,14 @@
+name: Alphabet examples (temporary)
+on:
+  push:
+    branches: [alphabet-module]
+    paths: [scripts/alphabet_examples.py, .github/workflows/alphabet-examples.yml]
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python scripts/alphabet_examples.py
