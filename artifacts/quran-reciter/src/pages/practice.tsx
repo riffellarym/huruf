@@ -11,7 +11,7 @@ import type {
   WordAnalysis,
 } from "@workspace/api-client-react";
 import { Link } from "wouter";
-import { BookMarked, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, RefreshCw, Moon } from "lucide-react";
+import { BookMarked, CheckCircle2, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, RefreshCw, Moon } from "lucide-react";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ReciteSection } from "@/components/recite-section";
 import { HowToFixPanel } from "@/components/how-to-fix-panel";
@@ -57,6 +57,17 @@ const readSurahOrder = (): SurahOrder => {
     return localStorage.getItem(SURAH_ORDER_KEY) === "mushaf" ? "mushaf" : "beginner";
   } catch {
     return "beginner";
+  }
+};
+
+// Auto-next: move on when the recitation has no mistakes
+const AUTO_NEXT_KEY = "huruf.autoNext";
+const AUTO_NEXT_DELAY_MS = 4000;
+const readAutoNext = () => {
+  try {
+    return localStorage.getItem(AUTO_NEXT_KEY) === "1";
+  } catch {
+    return false;
   }
 };
 
@@ -327,6 +338,56 @@ export default function Practice() {
   };
   const hasPrev = ayah > 1 || idx > 0;
   const hasNext = ayah < versesCount || (idx >= 0 && idx < chapters.length - 1);
+
+  // Where "next" goes: the learning track's next ayah, the challenge's next ayah, or the next ayah in the surah list
+  const autoNextKey = useMemo(() => {
+    if (trackLevel) return nextVerse(verseKey);
+    if (challenge && challengeActive) {
+      const i = challenge.refs.indexOf(verseKey);
+      return challenge.refs[i + 1] ?? null;
+    }
+    if (ayah < versesCount) return `${chapterId}:${ayah + 1}`;
+    const nc = chapters[idx + 1];
+    return nc ? `${nc.id}:1` : null;
+  }, [trackLevel, verseKey, challenge, challengeActive, ayah, versesCount, chapterId, chapters, idx]);
+  const goToKey = (k: string) => {
+    const [c, v] = k.split(":").map(Number);
+    go(c!, v!);
+    if (trackLevel) window.history.replaceState(null, "", trackUrl(trackLevel, k));
+  };
+
+  const [autoNext, setAutoNext] = useState(readAutoNext);
+  const toggleAutoNext = () => {
+    const on = !autoNext;
+    setAutoNext(on);
+    try { localStorage.setItem(AUTO_NEXT_KEY, on ? "1" : "0"); } catch { /* storage unavailable */ }
+  };
+  const [pendingNext, setPendingNext] = useState<string | null>(null);
+  const autoHandled = useRef<AnalyzeRecitationResult | null>(null);
+  const allCorrect = Boolean(
+    shownAnalysis &&
+      shownAnalysis.status === "ok" &&
+      shownAnalysis.verseKey === verseKey &&
+      shownAnalysis.words.length > 0 &&
+      shownAnalysis.words.every((w) => w.status === "correct"),
+  );
+  useEffect(() => {
+    if (!autoNext || !allCorrect || !autoNextKey || autoHandled.current === shownAnalysis) return;
+    autoHandled.current = shownAnalysis;
+    setPendingNext(autoNextKey);
+  }, [autoNext, allCorrect, autoNextKey, shownAnalysis]);
+  // Cancel when the ayah changes, the switch goes off, or a new recording starts
+  useEffect(() => {
+    if (!autoNext || !shownAnalysis) setPendingNext(null);
+  }, [autoNext, shownAnalysis]);
+  useEffect(() => setPendingNext(null), [verseKey]);
+  const goToKeyRef = useRef(goToKey);
+  goToKeyRef.current = goToKey;
+  useEffect(() => {
+    if (!pendingNext) return;
+    const t = window.setTimeout(() => goToKeyRef.current(pendingNext), AUTO_NEXT_DELAY_MS);
+    return () => window.clearTimeout(t);
+  }, [pendingNext]);
 
   const groups = useMemo(() => ({
     first: chapters.filter((c) => c.id === 1 || c.isJuz30),
@@ -689,6 +750,49 @@ export default function Practice() {
           </div>
         </section>
 
+        {/* Listen: the reciter's audio (the record button is in the sticky dock) */}
+        {verse && !notInPrelive && (
+          <section aria-label="Listen to the reciter" className="rise rounded-2xl border bg-card/85 p-3" style={{ animationDelay: ".18s" }} data-testid="section-listen">
+            <div className="h-1 rounded-full bg-muted overflow-hidden mb-3" data-testid="bar-progress">
+              <div className="h-full w-full bg-accent origin-left" style={{ transform: `scaleX(${Math.min(progress, 1)})` }} />
+            </div>
+            <div className="flex items-center gap-2">
+              <button type="button" data-testid="button-play" onClick={togglePlay} disabled={!rec} aria-label={playing ? "Pause" : "Play ayah"}
+                className={cn("h-12 w-12 shrink-0 grid place-items-center rounded-full bg-primary text-primary-foreground disabled:opacity-40 active:scale-95 transition-transform", FOCUS_RING)}>
+                {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 translate-x-px" />}
+              </button>
+              <button type="button" data-testid="button-replay" onClick={() => play(true)} disabled={!rec} aria-label="Replay ayah"
+                className={cn("h-11 w-11 shrink-0 grid place-items-center rounded-full bg-secondary disabled:opacity-40 active:scale-95 transition-transform", FOCUS_RING)}>
+                <RotateCcw className="h-4 w-4" />
+              </button>
+              <div className="flex-1 min-w-0">
+                {reciters.length > 1 ? (
+                  <Select value={reciterId !== undefined ? String(reciterId) : ""} onValueChange={(v) => setReciterId(Number(v))}>
+                    <SelectTrigger data-testid="select-reciter" className="h-11 rounded-xl border-0 bg-transparent px-2 text-sm">
+                      <SelectValue placeholder="Reciter" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {reciters.map((r) => (
+                        <SelectItem key={r.id} value={String(r.id)}>{r.name}{r.style ? ` · ${r.style}` : ""}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <p className="px-2 text-sm truncate" data-testid="text-reciter">{rec?.reciterName ?? reciters[0]?.name ?? "Loading reciter"}</p>
+                )}
+              </div>
+              <div className="flex shrink-0 rounded-full bg-muted p-0.5" role="group" aria-label="Playback speed">
+                {([0.75, 1] as const).map((s) => (
+                  <button key={s} type="button" data-testid={`button-speed-${s}`} onClick={() => setSpeed(s)}
+                    className={cn("min-h-[44px] px-3 rounded-full text-xs tabular-nums transition-colors", speed === s ? "bg-foreground text-background" : "text-muted-foreground", FOCUS_RING)}>
+                    {s}x
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Recite (Feature F3) */}
         {verse && !notInPrelive && (
           <div ref={reciteSectionRef}>
@@ -707,6 +811,39 @@ export default function Practice() {
               onStopAllAudio={stopAllAudio}
               onPlayReference={(fromStart, onComplete) => play(fromStart, onComplete)}
               onPauseReference={() => stopRef(false)}
+              dockAccessory={
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={autoNext}
+                  onClick={toggleAutoNext}
+                  data-testid="toggle-auto-next"
+                  title="Go to the next ayah automatically when your recitation has no mistakes"
+                  className={cn("shrink-0 min-h-[44px] flex items-center gap-2 pl-2 pr-1 rounded-xl text-xs font-medium text-muted-foreground", FOCUS_RING)}
+                >
+                  <span className="leading-tight text-right">Auto<br />next</span>
+                  <span className={cn("relative h-6 w-10 rounded-full transition-colors", autoNext ? "bg-accent" : "bg-muted-foreground/30")} aria-hidden>
+                    <span className={cn("absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform", autoNext && "translate-x-4")} />
+                  </span>
+                </button>
+              }
+              dockNotice={
+                pendingNext ? (
+                  <div role="status" className="relative overflow-hidden rounded-2xl bg-emerald-600/10 border border-emerald-600/25 pl-3 pr-1.5 py-1.5 flex items-center gap-2 text-sm" data-testid="notice-auto-next">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0" aria-hidden />
+                    <span className="flex-1 min-w-0 text-emerald-900">No mistakes. Moving to ayah {pendingNext}…</span>
+                    <button type="button" onClick={() => goToKey(pendingNext)} data-testid="button-auto-next-now"
+                      className={cn("min-h-[36px] px-3 rounded-lg bg-emerald-700 text-white text-xs font-medium", FOCUS_RING)}>
+                      Go now
+                    </button>
+                    <button type="button" onClick={() => setPendingNext(null)} data-testid="button-auto-next-stay"
+                      className={cn("min-h-[36px] px-3 rounded-lg text-xs font-medium text-emerald-900", FOCUS_RING)}>
+                      Stay
+                    </button>
+                    <span key={pendingNext} className="autonext-bar absolute left-0 bottom-0 h-0.5 w-full bg-emerald-600 origin-left" style={{ animationDuration: `${AUTO_NEXT_DELAY_MS}ms` }} aria-hidden />
+                  </div>
+                ) : null
+              }
             />
             <ModelHeardPanel analysis={shownAnalysis} />
           </div>
@@ -741,49 +878,6 @@ export default function Practice() {
         </footer>
       </main>
 
-      {/* Player dock */}
-      <div className="fixed bottom-0 inset-x-0 lg:left-64 z-40 px-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-        <div className="max-w-2xl mx-auto rounded-3xl border bg-card/95 backdrop-blur shadow-[0_-10px_40px_-20px_hsl(164_40%_20%/0.45)] p-3">
-          <div className="h-1 rounded-full bg-muted overflow-hidden mb-3" data-testid="bar-progress">
-            <div className="h-full w-full bg-accent origin-left" style={{ transform: `scaleX(${Math.min(progress, 1)})` }} />
-          </div>
-          <div className="flex items-center gap-2">
-            <button type="button" data-testid="button-play" onClick={togglePlay} disabled={!rec} aria-label={playing ? "Pause" : "Play ayah"}
-              className={cn("h-12 w-12 shrink-0 grid place-items-center rounded-full bg-primary text-primary-foreground disabled:opacity-40 active:scale-95 transition-transform", FOCUS_RING)}>
-              {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 translate-x-px" />}
-            </button>
-            <button type="button" data-testid="button-replay" onClick={() => play(true)} disabled={!rec} aria-label="Replay ayah"
-              className={cn("h-11 w-11 shrink-0 grid place-items-center rounded-full bg-secondary disabled:opacity-40 active:scale-95 transition-transform", FOCUS_RING)}>
-              <RotateCcw className="h-4 w-4" />
-            </button>
-            <div className="flex-1 min-w-0">
-              {reciters.length > 1 ? (
-                <Select value={reciterId !== undefined ? String(reciterId) : ""} onValueChange={(v) => setReciterId(Number(v))}>
-                  <SelectTrigger data-testid="select-reciter" className="h-11 rounded-xl border-0 bg-transparent px-2 text-sm">
-                    <SelectValue placeholder="Reciter" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {reciters.map((r) => (
-                      <SelectItem key={r.id} value={String(r.id)}>{r.name}{r.style ? ` · ${r.style}` : ""}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              ) : (
-                <p className="px-2 text-sm truncate" data-testid="text-reciter">{rec?.reciterName ?? reciters[0]?.name ?? "Loading reciter"}</p>
-              )}
-            </div>
-            <div className="flex shrink-0 rounded-full bg-muted p-0.5" role="group" aria-label="Playback speed">
-              {([0.75, 1] as const).map((s) => (
-                <button key={s} type="button" data-testid={`button-speed-${s}`} onClick={() => setSpeed(s)}
-                  className={cn("min-h-[44px] px-3 rounded-full text-xs tabular-nums transition-colors", speed === s ? "bg-foreground text-background" : "text-muted-foreground", FOCUS_RING)}>
-                  {s}x
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* How to fix it guide modal for flagged red/amber words */}
       {(() => {
         if (fixWordPos === null || !verse) return null;
@@ -799,11 +893,7 @@ export default function Practice() {
             onClose={() => setFixWordPos(null)}
             onStopAllAudio={stopAllAudio}
             onReciteAyahAgain={() => {
-              reciteSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-              const btn = reciteSectionRef.current?.querySelector<HTMLButtonElement>(
-                '[data-testid="button-try-again"], [data-testid="button-record"]',
-              );
-              btn?.focus();
+              document.querySelector<HTMLButtonElement>('[data-testid="button-record"]')?.focus();
             }}
           />
         );

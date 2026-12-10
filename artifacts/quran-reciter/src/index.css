@@ -390,6 +390,8 @@
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 @keyframes rise { from { opacity:0; transform: translateY(10px);} to {opacity:1; transform:none;} }
 .rise { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes autonext { from { transform: scaleX(1);} to { transform: scaleX(0);} }
+.autonext-bar { animation: autonext linear both; }
 
 /* Quran text card stays navy; the Arabic itself sits on a cream "mushaf page"
    so the tajweed colours can match the printed colour-coded mushaf. */

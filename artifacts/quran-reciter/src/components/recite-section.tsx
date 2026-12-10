@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import type { AnalyzeRecitationResult } from "@workspace/api-client-react";
 import {
   Mic,
@@ -12,6 +13,7 @@ import {
   AlertCircle,
   Loader2,
   Sparkles,
+  CheckCircle2,
 } from "lucide-react";
 import {
   startWavRecording,
@@ -70,6 +72,10 @@ export interface ReciteSectionProps {
   onPauseReference: () => void;
   /** The saved recording (for "My pronunciation" in How to fix it), or null. */
   onRecordingChange?: (blob: Blob | null) => void;
+  /** Shown at the right of the sticky record dock (e.g. the Auto-next switch). */
+  dockAccessory?: ReactNode;
+  /** Shown above the dock's controls when not recording (e.g. the auto-next countdown). */
+  dockNotice?: ReactNode;
 }
 
 export function ReciteSection({
@@ -84,6 +90,8 @@ export function ReciteSection({
   onStopAllAudio,
   onPlayReference,
   onPauseReference,
+  dockAccessory,
+  dockNotice,
 }: ReciteSectionProps) {
   const [hasAgreed, setHasAgreed] = useState<boolean>(() => {
     try {
@@ -402,6 +410,171 @@ export function ReciteSection({
 
   const flaggedWords = analysis?.words.filter((w) => w.status !== "correct") ?? [];
 
+  const scrollToMicHelp = () =>
+    document.querySelector('[data-testid="panel-mic-error"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
+
+  const allCorrect = Boolean(analysis && analysis.status === "ok" && counts && counts.minor === 0 && counts.wrong === 0);
+
+  const dock = (
+    <div
+      className="fixed bottom-0 inset-x-0 lg:left-64 z-40 px-3 pb-[max(12px,env(safe-area-inset-bottom))]"
+      data-testid="dock-record"
+    >
+      <div className="max-w-2xl mx-auto rounded-3xl border bg-card/95 backdrop-blur shadow-[0_-10px_40px_-20px_hsl(164_40%_20%/0.45)] p-3 space-y-2.5">
+        {showConsent && !hasAgreed && !recording && (
+          <div
+            role="region"
+            aria-label="Recording privacy notice"
+            className="rounded-2xl border border-accent/40 bg-secondary/60 p-3 space-y-2.5"
+            data-testid="panel-mic-consent"
+          >
+            <div className="flex items-start gap-2.5">
+              <ShieldCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" aria-hidden />
+              <p className="text-xs leading-relaxed text-foreground">
+                Your recording stays on this device and is uploaded only for pronunciation analysis.
+                It is not stored on the server.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleAgreeAndRecord}
+                data-testid="button-agree-record"
+                className={cn(
+                  "min-h-[44px] px-5 rounded-xl bg-primary text-primary-foreground text-sm font-medium inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform",
+                  FOCUS_RING,
+                )}
+              >
+                <Mic className="h-4 w-4" aria-hidden />
+                Agree and record
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowConsent(false)}
+                data-testid="button-cancel-consent"
+                className={cn(
+                  "min-h-[44px] px-4 rounded-xl border border-border bg-background/70 text-sm text-muted-foreground inline-flex items-center justify-center",
+                  FOCUS_RING,
+                )}
+              >
+                Not now
+              </button>
+            </div>
+          </div>
+        )}
+
+        {micError && !recording && (
+          <div role="alert" className="flex items-center gap-2 text-xs text-destructive" data-testid="dock-mic-error">
+            <AlertCircle className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="flex-1 min-w-0">{micError.message}</span>
+            <button type="button" onClick={scrollToMicHelp} className={cn("min-h-[36px] px-2 rounded-lg underline underline-offset-2", FOCUS_RING)}>
+              How to fix
+            </button>
+          </div>
+        )}
+
+        {!recording && dockNotice}
+
+        <div className="flex items-center gap-3">
+          {recording ? (
+            <button
+              type="button"
+              onClick={handleStopRecording}
+              data-testid="button-stop-recording"
+              aria-label="Stop recording"
+              className={cn(
+                "h-14 w-14 shrink-0 grid place-items-center rounded-full bg-destructive text-destructive-foreground active:scale-95 transition-transform",
+                FOCUS_RING,
+              )}
+            >
+              <Square className="h-5 w-5 fill-current" aria-hidden />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleRecordTap}
+              disabled={loadingSaved}
+              data-testid="button-record"
+              aria-label={saved ? "Record again" : "Record"}
+              className={cn(
+                "h-14 w-14 shrink-0 grid place-items-center rounded-full bg-primary text-primary-foreground shadow-md active:scale-95 transition-transform disabled:opacity-50",
+                FOCUS_RING,
+              )}
+            >
+              {saved ? <RotateCcw className="h-5 w-5" aria-hidden /> : <Mic className="h-6 w-6" aria-hidden />}
+            </button>
+          )}
+
+          <div className="flex-1 min-w-0" aria-live="polite">
+            {recording ? (
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between gap-2 text-sm">
+                  <span className="flex items-center gap-2 font-medium">
+                    <span className="h-2.5 w-2.5 rounded-full bg-destructive animate-pulse" aria-hidden />
+                    Recording
+                  </span>
+                  <span className="font-mono text-xs tabular-nums whitespace-nowrap" data-testid="text-recording-timer">
+                    {formatTimer(elapsedMs)} <span className="text-muted-foreground">/ 1:00</span>
+                  </span>
+                </div>
+                <div
+                  role="meter"
+                  aria-label="Microphone input level"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(level * 100)}
+                  className="h-6 flex items-center gap-1"
+                  data-testid="meter-mic-level"
+                >
+                  {Array.from({ length: METER_BARS }, (_, i) => {
+                    const centerWeight = 1 - Math.abs(i - (METER_BARS - 1) / 2) / ((METER_BARS + 1) / 2);
+                    const barHeight = Math.max(18, Math.min(100, Math.round((0.18 + level * (0.45 + centerWeight * 0.75)) * 100)));
+                    const lit = level > i / (METER_BARS * 1.4);
+                    return (
+                      <div
+                        key={i}
+                        className={cn("flex-1 rounded-full transition-[height,background-color] duration-75", lit ? "bg-accent" : "bg-primary/25")}
+                        style={{ height: `${barHeight}%` }}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            ) : analysing ? (
+              <p className="text-sm text-primary flex items-center gap-2" data-testid="dock-status">
+                <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden />
+                Analysing…
+              </p>
+            ) : analysis && analysis.status === "ok" && counts ? (
+              <p className="text-sm leading-tight" data-testid="dock-status">
+                {allCorrect ? (
+                  <span className="inline-flex items-center gap-1.5 font-medium text-emerald-800">
+                    <CheckCircle2 className="h-4 w-4" aria-hidden />
+                    All correct
+                  </span>
+                ) : (
+                  <span className="font-medium">
+                    {[counts.wrong > 0 && `${counts.wrong} to check`, counts.minor > 0 && `${counts.minor} tajweed`].filter(Boolean).join(" · ")}
+                  </span>
+                )}
+                <span className="block text-xs text-muted-foreground">Tap the mic to record again</span>
+              </p>
+            ) : (
+              <p className="text-sm leading-tight" data-testid="dock-status">
+                <span className="font-medium">{saved ? "Record again" : "Record yourself"}</span>
+                <span className="block text-xs text-muted-foreground truncate">
+                  {saved ? `Saved · ${formatTimer(saved.durationMs)}` : `Ayah ${verseKey}`}
+                </span>
+              </p>
+            )}
+          </div>
+
+          {dockAccessory}
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <section
       aria-labelledby="recite-heading"
@@ -427,49 +600,6 @@ export function ReciteSection({
           </span>
         )}
       </div>
-
-      {/* First-time privacy agreement */}
-      {showConsent && !hasAgreed && !recording && (
-        <div
-          role="region"
-          aria-label="Recording privacy notice"
-          className="rounded-xl border border-accent/40 bg-secondary/60 p-4 space-y-3"
-          data-testid="panel-mic-consent"
-        >
-          <div className="flex items-start gap-3">
-            <ShieldCheck className="h-5 w-5 text-primary shrink-0 mt-0.5" aria-hidden />
-            <p className="text-sm leading-relaxed text-foreground">
-              Your recording stays on this device and is uploaded only for pronunciation analysis.
-              It is not stored on the server.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={handleAgreeAndRecord}
-              data-testid="button-agree-record"
-              className={cn(
-                "min-h-[44px] px-5 rounded-xl bg-primary text-primary-foreground text-sm font-medium inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform",
-                FOCUS_RING,
-              )}
-            >
-              <Mic className="h-4 w-4" aria-hidden />
-              Agree
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowConsent(false)}
-              data-testid="button-cancel-consent"
-              className={cn(
-                "min-h-[44px] px-4 rounded-xl border border-border bg-background/70 text-sm text-muted-foreground inline-flex items-center justify-center",
-                FOCUS_RING,
-              )}
-            >
-              Not now
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Microphone blocked or unsupported help */}
       {micError && !recording && (
@@ -521,72 +651,12 @@ export function ReciteSection({
         </div>
       )}
 
-      {/* Live recording UI */}
+      {/* Live recording controls are in the sticky dock */}
       {recording ? (
-        <div
-          className="rounded-xl border border-accent/50 bg-primary/5 p-4 space-y-4"
-          data-testid="panel-recording-active"
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-destructive animate-pulse" aria-hidden />
-              <span className="text-sm font-medium text-foreground">Recording</span>
-            </div>
-            <span
-              className="font-mono text-sm tabular-nums text-foreground"
-              data-testid="text-recording-timer"
-            >
-              {formatTimer(elapsedMs)} <span className="text-muted-foreground">/ 1:00</span>
-            </span>
-          </div>
-
-          <div
-            role="meter"
-            aria-label="Microphone input level"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(level * 100)}
-            className="h-12 rounded-xl bg-background/80 border border-border/70 px-3 flex items-center justify-between gap-1.5"
-            data-testid="meter-mic-level"
-          >
-            {Array.from({ length: METER_BARS }, (_, i) => {
-              const centerWeight = 1 - Math.abs(i - (METER_BARS - 1) / 2) / ((METER_BARS + 1) / 2);
-              const barHeight = Math.max(
-                14,
-                Math.min(100, Math.round((0.14 + level * (0.45 + centerWeight * 0.75)) * 100)),
-              );
-              const lit = level > i / (METER_BARS * 1.4);
-              return (
-                <div
-                  key={i}
-                  className={cn(
-                    "flex-1 rounded-full transition-[height,background-color] duration-75",
-                    lit ? "bg-accent" : "bg-primary/25",
-                  )}
-                  style={{ height: `${barHeight}%` }}
-                />
-              );
-            })}
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p className="text-xs text-muted-foreground">
-              Stops on tap, after 3s of silence, or at 60s.
-            </p>
-            <button
-              type="button"
-              onClick={handleStopRecording}
-              data-testid="button-stop-recording"
-              className={cn(
-                "min-h-[44px] px-5 rounded-xl bg-destructive text-destructive-foreground text-sm font-medium inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform",
-                FOCUS_RING,
-              )}
-            >
-              <Square className="h-4 w-4 fill-current" aria-hidden />
-              Stop
-            </button>
-          </div>
-        </div>
+        <p className="text-sm text-muted-foreground flex items-center gap-2" data-testid="text-recording-inline">
+          <span className="h-2 w-2 rounded-full bg-destructive animate-pulse" aria-hidden />
+          Recording. Tap Stop at the bottom, or pause for 3 seconds.
+        </p>
       ) : saved ? (
         /* Post-recording playback, analysis & comparison controls */
         <div className="space-y-3" data-testid="panel-post-recording">
@@ -744,7 +814,7 @@ export function ReciteSection({
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <button
               type="button"
               onClick={handleToggleMyRecitation}
@@ -803,45 +873,18 @@ export function ReciteSection({
               {comparePhase !== "idle" ? "Stop compare" : "Compare"}
             </button>
 
-            <button
-              type="button"
-              onClick={handleRecordTap}
-              data-testid="button-try-again"
-              className={cn(
-                "min-h-[44px] px-4 py-2.5 rounded-xl border border-border bg-background/60 text-sm font-medium text-foreground inline-flex items-center justify-center gap-2 active:scale-[0.98] transition-transform",
-                FOCUS_RING,
-              )}
-            >
-              <RotateCcw className="h-4 w-4 shrink-0" aria-hidden />
-              Try again
-            </button>
           </div>
         </div>
       ) : (
-        /* Initial Record CTA */
-        !showConsent && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={handleRecordTap}
-              disabled={loadingSaved}
-              data-testid="button-record"
-              className={cn(
-                "min-h-[44px] w-full sm:w-auto px-6 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-medium inline-flex items-center justify-center gap-2.5 active:scale-[0.98] transition-transform disabled:opacity-50",
-                FOCUS_RING,
-              )}
-            >
-              <Mic className="h-4 w-4 shrink-0" aria-hidden />
-              Record
-            </button>
-            <p className="text-xs text-muted-foreground">
-              {hasAgreed
-                ? "Audio uploaded only for analysis · never stored on server"
-                : "Your recording stays on this device and is uploaded only for pronunciation analysis. It is not stored on the server."}
-            </p>
-          </div>
-        )
+        /* Before the first recording: Record is in the sticky dock */
+        <p className="text-xs text-muted-foreground leading-relaxed" data-testid="text-record-hint">
+          Listen first, then tap the microphone at the bottom of the screen to record yourself.{" "}
+          {hasAgreed
+            ? "Audio is uploaded only for analysis and never stored on the server."
+            : "Your recording stays on this device and is uploaded only for pronunciation analysis. It is not stored on the server."}
+        </p>
       )}
+      {createPortal(dock, document.body)}
     </section>
   );
 }
