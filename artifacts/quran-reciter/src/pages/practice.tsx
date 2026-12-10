@@ -62,7 +62,7 @@ const readSurahOrder = (): SurahOrder => {
 
 // Auto-next: move on when the recitation has no mistakes
 const AUTO_NEXT_KEY = "huruf.autoNext";
-const AUTO_NEXT_DELAY_MS = 4000;
+const AUTO_NEXT_DELAY_MS = 1500;
 const readAutoNext = () => {
   try {
     return localStorage.getItem(AUTO_NEXT_KEY) === "1";
