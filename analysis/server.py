@@ -49,6 +49,10 @@ LEAD_SAMPLES = int(TARGET_SR * 0.4)  # training clips start and end with 0.4s si
 # Tunable through environment variables (Space settings) without code changes.
 MIN_PROB = float(os.environ.get("ANALYSIS_MIN_PROB", "0.3"))  # tajweed / length remarks
 MIN_PROB_JALI = float(os.environ.get("ANALYSIS_MIN_PROB_JALI", "0.7"))  # wrong letter / vowel / dropped / added
+# Muaalem (Accurate) is far less prone to false alarms on letters: on Al-Husary (surahs 78–114) it
+# raised 0.9 per 100 words even with no limit, against 0.4 at 0.7. A learner's slip is often heard
+# at well below 0.7 (ز for ر at 0.2), so Accurate uses a much lower limit for clear mistakes.
+MIN_PROB_JALI_MUAALEM = float(os.environ.get("ANALYSIS_MIN_PROB_JALI_MUAALEM", "0.15"))
 SIFA_MIN_PROB = float(os.environ.get("ANALYSIS_SIFA_MIN_PROB", "0.65"))  # tafkhim / tarqiq
 # Which model hears the recitation: "hisn" (HisnLabs Tajweed v2, default) or "muaalem"
 # (obadx/muaalem-model-v3_2, larger, see muaalem_backend.py). Each request may override it.
@@ -280,6 +284,29 @@ def word_time_spans(ref: imam.Ref, heard: str, times: list[float], audio_sec: fl
     return spans
 
 
+def _letter_span(n: dict[str, Any]) -> tuple[int, int] | None:
+    p = n.get("pos")
+    if not isinstance(p, int):
+        return None
+    return p, p + max(1, len(str(n.get("expected") or "")))
+
+
+def drop_sifa_on_swapped_letters(notes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Saying غ for ع also makes the letter heavy, so the learner got two remarks for one slip
+    ("wrong letter" and "tarqiq: expected light, heard heavy"). When a letter already has a
+    wrong-letter remark, its heavy/light remark is dropped."""
+    swaps = [sp for n in notes if n.get("rule") == "letter" and (sp := _letter_span(n))]
+    if not swaps:
+        return notes
+    out = []
+    for n in notes:
+        p = n.get("pos")
+        if n.get("rule") == "tafkheem_or_taqeeq" and isinstance(p, int) and any(a - 1 <= p < b + 1 for a, b in swaps):
+            continue
+        out.append(n)
+    return out
+
+
 def add_inspection(
     words_out: list[dict[str, Any]],
     spoken_pairs: list[tuple[int, str]],
@@ -289,6 +316,8 @@ def add_inspection(
     times: list[float],
     taf_probs: Any,
     shown_words: list[dict[str, Any]],
+    runner_up: list | None = None,
+    letter_limit: float = 0.7,
 ) -> None:
     """Admin view: for each word, the expected and heard sounds (with the model's confidence for
     each heard sound) and every remark the analysis would make with all thresholds at 0, marked
@@ -308,12 +337,17 @@ def add_inspection(
             "expected": ref.phonemes[a:z],
             "heard": heard[lo : hi + 1],
             "heardConfidence": [round(float(p), 2) for p in probs[lo : hi + 1]],
+            # the model's second guess for each heard sound (Muaalem only)
+            "heardRunnerUp": [
+                {"sound": ru[0], "confidence": round(float(ru[1]), 3)} if ru else None
+                for ru in (runner_up[lo : hi + 1] if runner_up and len(runner_up) == len(heard) else [None] * (hi + 1 - lo))
+            ],
         }
 
     def key(i: int, n: dict[str, Any]) -> tuple:
         return (i, str(n.get("rule")), str(n.get("expected")), str(n.get("heard")))
 
-    shown = {key(e.get("index", 0), n) for e in shown_words for n in e.get("notes", [])}
+    shown = {key(e.get("index", 0), n) for e in shown_words for n in drop_sifa_on_swapped_letters(e.get("notes", []))}
     everything = imam.listen(
         ref, heard, heard_sifat=heard_sifat_groups(heard, taf_probs, 0.0), heard_probs=probs,
         heard_times=times, min_prob=0.0, min_prob_jali=0.0, langs=("en",),
@@ -321,7 +355,7 @@ def add_inspection(
     remarks: dict[int, list[dict[str, Any]]] = {}
     for e in everything:
         i = e.get("index", 0)
-        for n in e.get("notes", []):
+        for n in drop_sifa_on_swapped_letters(e.get("notes", [])):
             remarks.setdefault(i, []).append({
                 "type": map_mistake_type(str(n.get("rule", "")), n.get("expected")),
                 "expectedLetter": stringify_letter(n.get("expected")),
@@ -332,8 +366,8 @@ def add_inspection(
                 "hiddenBy": None if key(i, n) in shown else "threshold",
             })
     for i, w in enumerate(words_out):
-        w["inspect"] = {**per_word.get(i, {"expected": "", "heard": "", "heardConfidence": []}),
-                        "remarks": remarks.get(i, [])}
+        w["inspect"] = {**per_word.get(i, {"expected": "", "heard": "", "heardConfidence": [], "heardRunnerUp": []}),
+                        "remarks": remarks.get(i, []), "letterLimit": letter_limit}
 
 
 def map_mistake_type(rule: str, expected: Any = None) -> str:
@@ -371,13 +405,14 @@ def fix_muaalem_pausal_ta(spoken_words: list[str], heard: tuple) -> tuple:
     reference expects, but Muaalem reports تَا (حَامِيَتَا), as if it were an alif tanween. On
     Al-Husary that made "added تَا, ا instead of ه" a quarter of Muaalem's false alarms. When the
     ayah's last word ends in ة with a tanween and the heard script ends in تَا, read it as ه."""
-    text, probs, times, frames, taf = heard
+    text, probs, times, frames, taf, *rest = heard
+    runner_up = rest[0] if rest else None
     if not spoken_words or not _TA_TANWEEN_END.search(spoken_words[-1]):
-        return heard
+        return (text, probs, times, frames, taf, runner_up)
     m = _MUAALEM_PAUSAL_TA.search(text)
     # one heard character per sound, so the per-sound lists can be cut in step
     if not m or len(probs) != len(text) or len(frames) != len(text) or len(times) != len(text) + 1:
-        return heard
+        return (text, probs, times, frames, taf, runner_up)
     i = m.start()
     return (
         text[:i] + "\u0647",
@@ -385,6 +420,7 @@ def fix_muaalem_pausal_ta(spoken_words: list[str], heard: tuple) -> tuple:
         times[: i + 1] + times[len(text):],
         frames[: i + 1],
         taf,
+        runner_up[:i] + [None] if runner_up is not None and len(runner_up) == len(text) else None,
     )
 
 
@@ -451,21 +487,27 @@ def analyze_audio(
     spoken_words = [tok for _, tok in spoken_pairs]
 
     t_inf0 = time.perf_counter()
+    runner_up = None
     if heard_override is not None:
-        heard, probs, times, ph_frames, taf_probs = heard_override
+        heard, probs, times, ph_frames, taf_probs, *rest = heard_override
+        runner_up = rest[0] if rest else None
     elif engine == "muaalem":
         import muaalem_backend
 
-        heard, probs, times, ph_frames, taf_probs = muaalem_backend.hear(audio)
+        heard, probs, times, ph_frames, taf_probs, runner_up = muaalem_backend.hear(audio)
     else:
         heard, probs, times, ph_frames, taf_probs = hear(audio, riwaya="hafs")
     inf_ms = (time.perf_counter() - t_inf0) * 1000
     if engine == "muaalem":
-        heard, probs, times, ph_frames, taf_probs = fix_muaalem_pausal_ta(
-            spoken_words, (heard, probs, times, ph_frames, taf_probs)
+        heard, probs, times, ph_frames, taf_probs, runner_up = fix_muaalem_pausal_ta(
+            spoken_words, (heard, probs, times, ph_frames, taf_probs, runner_up)
         )
 
     ref = imam.recited(spoken_words, heard, riwaya="hafs")
+    jali_limit = (
+        min_prob_jali if min_prob_jali is not None
+        else MIN_PROB_JALI_MUAALEM if engine == "muaalem" else MIN_PROB_JALI
+    )
     heard_sifat = heard_sifat_groups(heard, taf_probs, SIFA_MIN_PROB if sifa_min_prob is None else sifa_min_prob)
     imam_words = imam.listen(
         ref,
@@ -474,7 +516,7 @@ def analyze_audio(
         heard_probs=probs,
         heard_times=times,
         min_prob=MIN_PROB if min_prob is None else min_prob,
-        min_prob_jali=MIN_PROB_JALI if min_prob_jali is None else min_prob_jali,
+        min_prob_jali=jali_limit,
         langs=("en",),
     )
 
@@ -488,7 +530,7 @@ def analyze_audio(
 
     words_out: list[dict[str, Any]] = []
     for i, (orig_pos, word_text) in enumerate(spoken_pairs):
-        raw_notes = notes_by_idx.get(i, [])
+        raw_notes = drop_sifa_on_swapped_letters(notes_by_idx.get(i, []))
         mistakes: list[dict[str, Any]] = []
         seen_remarks: set[tuple[str, str]] = set()
 
@@ -565,7 +607,7 @@ def analyze_audio(
         "words": words_out,
     }
     if inspect:
-        add_inspection(words_out, spoken_pairs, ref, heard, probs, times, taf_probs, imam_words)
+        add_inspection(words_out, spoken_pairs, ref, heard, probs, times, taf_probs, imam_words, runner_up, jali_limit)
     if debug:
         result["debug"] = {
             "engine": engine, "heard": heard, "expected": ref.phonemes, "inferenceMs": round(inf_ms),

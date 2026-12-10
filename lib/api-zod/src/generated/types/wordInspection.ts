@@ -5,6 +5,7 @@
  * HURUF Quran recitation practice API
  * OpenAPI spec version: 0.1.0
  */
+import type { WordInspectionHeardRunnerUpItem } from './wordInspectionHeardRunnerUpItem';
 import type { WordInspectionRemarksItem } from './wordInspectionRemarksItem';
 
 /**
@@ -17,5 +18,9 @@ export interface WordInspection {
   heard: string;
   /** The model's confidence (0–1) for each heard sound, in order. */
   heardConfidence: number[];
+  /** Muaalem only. The model's second guess for each heard sound, or null. */
+  heardRunnerUp?: WordInspectionHeardRunnerUpItem[];
+  /** The confidence a letter remark needed to be shown in this analysis. */
+  letterLimit?: number;
   remarks: WordInspectionRemarksItem[];
 }

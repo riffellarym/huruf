@@ -78,8 +78,9 @@ def raw_outputs(audio: np.ndarray, device: str = "cpu") -> tuple[np.ndarray, np.
 
 def decode(
     audio_len: int, ph_probs: np.ndarray, taf_probs: np.ndarray
-) -> tuple[str, list[float], list[float], list[int], np.ndarray]:
-    """Greedy CTC decode into the same tuple as server.hear()."""
+) -> tuple[str, list[float], list[float], list[int], np.ndarray, list]:
+    """Greedy CTC decode into the same tuple as server.hear(), plus, per heard sound, the model's
+    runner-up sound and its probability ((sound, p) or None), for the admin view."""
     tok = _state["tokenizer"]
     id_to_ph = tok.id_to_vocab["phonemes"]
 
@@ -96,6 +97,7 @@ def decode(
     probs: list[float] = []
     times: list[float] = []
     frames: list[int] = []
+    runner_up: list = []
     t = 0
     last_end = 0
     while t < n:
@@ -110,12 +112,19 @@ def decode(
                 probs.append(float(ph_probs[start : t + 1, idx].mean()))
                 times.append((start + 0.5) * step)
                 frames.append(start)
+                # the second most likely sound over these frames (blank and this sound left out)
+                mean = ph_probs[start : t + 1].mean(0)
+                mean[0] = 0.0
+                mean[idx] = 0.0
+                alt = int(mean.argmax())
+                alt_tok = id_to_ph.get(alt, "")
+                runner_up.append((alt_tok, float(mean[alt])) if alt_tok and alt_tok not in SKIP_TOKENS else None)
                 last_end = t + 1
         t += 1
     times.append(last_end * step)
-    return "".join(out), probs, times, frames, taf
+    return "".join(out), probs, times, frames, taf, runner_up
 
 
-def hear(audio: np.ndarray, device: str = "cpu") -> tuple[str, list[float], list[float], list[int], np.ndarray]:
+def hear(audio: np.ndarray, device: str = "cpu") -> tuple[str, list[float], list[float], list[int], np.ndarray, list]:
     ph, taf = raw_outputs(audio, device)
     return decode(len(audio), ph, taf)

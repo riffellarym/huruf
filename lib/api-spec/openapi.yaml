@@ -435,6 +435,20 @@ components:
           items:
             type: number
           description: The model's confidence (0–1) for each heard sound, in order.
+        heardRunnerUp:
+          type: array
+          description: Muaalem only. The model's second guess for each heard sound, or null.
+          items:
+            type: ["object", "null"]
+            properties:
+              sound:
+                type: string
+              confidence:
+                type: number
+            required: [sound, confidence]
+        letterLimit:
+          type: number
+          description: The confidence a letter remark needed to be shown in this analysis.
         remarks:
           type: array
           items:

@@ -24,8 +24,16 @@ from gradio_client import Client
 
 JALI = {"wrong letter", "wrong vowel", "dropped", "added", "skipped word"}
 SIFA = {"tafkhim", "tarqiq"}
-THRESHOLDS = [0.0, 0.3, 0.5, 0.6, 0.65, 0.7, 0.8, 0.9, 0.95]
-CURRENT = {"letters": 0.7, "tajweed": 0.3, "tafkhim": 0.65}
+THRESHOLDS = [0.0, 0.1, 0.15, 0.2, 0.3, 0.5, 0.6, 0.65, 0.7, 0.8, 0.9, 0.95]
+# The analysis service's limits per model (env ANALYSIS_MIN_PROB*, see analysis/server.py).
+CURRENT_BY_ENGINE = {
+    "hisn": {"letters": 0.7, "tajweed": 0.3, "tafkhim": 0.65},
+    "muaalem": {"letters": 0.15, "tajweed": 0.3, "tafkhim": 0.65},
+}
+
+
+def current(engine: str) -> dict:
+    return CURRENT_BY_ENGINE.get(engine, CURRENT_BY_ENGINE["hisn"])
 GROUP_NAMES = {
     "letters": "Letters (wrong/dropped/added/skipped)",
     "tajweed": "Tajweed (madd/ghunnah/qalqalah…)",
@@ -55,7 +63,8 @@ def run_engine(client: Client, key: str, engine: str, first: int, last: int) -> 
 def stats(results: list[dict]) -> dict:
     words = sum(r["words"] for r in results)
     remarks = [m for r in results for m in r["remarks"]]
-    now = [m for m in remarks if m["confidence"] >= CURRENT[group(m["type"])]]
+    lim = current(results[0].get("engine", "hisn") if results else "hisn")
+    now = [m for m in remarks if m["confidence"] >= lim[group(m["type"])]]
     ph_err = sum(r.get("phonemeErrors", 0) for r in results)
     ph_tot = sum(r.get("phonemes", 0) for r in results)
     return {
@@ -90,7 +99,7 @@ def engine_section(engine: str, st: dict) -> list[str]:
         row = []
         for g in GROUP_NAMES:
             n = sum(1 for m in st["remarks"] if group(m["type"]) == g and m["confidence"] >= t)
-            mark = " ←now" if abs(CURRENT[g] - t) < 1e-9 else ""
+            mark = " ←now" if abs(current(engine)[g] - t) < 1e-9 else ""
             row.append(f"{100 * n / max(words, 1):.1f}{mark}")
         lines.append(f"| {t:.2f} | " + " | ".join(row) + " |")
 
