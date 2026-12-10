@@ -666,7 +666,11 @@ export default function KhatmPage() {
                   </p>
                 </div>
                 <Link
-                  href={`/page?page=${target}`}
+                  href={(() => {
+                    const all = summary.days.flatMap((d) => d.pages.map((p) => ({ d, p })));
+                    const hit = all.find(({ p }) => p.page === target && !state.readPages[p.key]) ?? all.find(({ p }) => p.page === target);
+                    return hit ? `/read?day=${hit.d.dayNumber}&at=${target}` : `/page?page=${target}`;
+                  })()}
                   data-testid="link-continue-reading"
                   className={cn("min-h-[44px] px-4 rounded-xl bg-primary text-primary-foreground text-sm font-medium inline-flex items-center gap-2", FOCUS_RING)}
                 >
@@ -779,18 +783,17 @@ export default function KhatmPage() {
               <div className="flex flex-wrap gap-2">
                 {activeDay.pages[0] && (
                   <Link
-                    href={`/page?page=${
-                      activeDay.pages.find((p) => !state.readPages[p.key])?.page ??
-                      activeDay.pages[0].page
-                    }`}
-                    data-testid="link-open-page-mode"
+                    href={`/read?day=${activeDay.dayNumber}`}
+                    data-testid="link-read-day"
                     className={cn(
                       "min-h-[44px] px-4 rounded-xl bg-primary text-primary-foreground text-xs font-medium inline-flex items-center gap-2",
                       FOCUS_RING,
                     )}
                   >
                     <BookOpen className="h-4 w-4 text-accent" aria-hidden />
-                    Open in page mode
+                    {activeDay.readCount > 0 && activeDay.readCount < activeDay.pages.length
+                      ? `Continue (${activeDay.pages.length - activeDay.readCount} left)`
+                      : `Read ${quotaLabel(activeDay.pages.length, activeDay.pages.length)}`}
                   </Link>
                 )}
                 {activeDay.readCount < activeDay.pages.length && (
@@ -854,9 +857,24 @@ export default function KhatmPage() {
                             ` (p. ${split.pages[0].page}${split.pages.length > 1 ? `–${split.pages[split.pages.length - 1].page}` : ""})`}
                         </span>
                       </p>
-                      <p className="text-xs tabular-nums text-muted-foreground">
-                        {split.pages.filter((p) => Boolean(state.readPages[p.key])).length}/{split.pages.length} read
-                      </p>
+                      <div className="flex items-center gap-2">
+                        <p className="text-xs tabular-nums text-muted-foreground">
+                          {split.pages.filter((p) => Boolean(state.readPages[p.key])).length}/{split.pages.length} read
+                        </p>
+                        {split.pages.length > 0 && (
+                          <Link
+                            href={`/read?day=${activeDay.dayNumber}&part=${split.prayer}`}
+                            data-testid={`link-read-${split.prayer}`}
+                            className={cn(
+                              "min-h-[36px] px-3 rounded-lg bg-primary text-primary-foreground text-xs font-medium inline-flex items-center gap-1.5",
+                              FOCUS_RING,
+                            )}
+                          >
+                            <BookOpen className="h-3.5 w-3.5 text-accent" aria-hidden />
+                            Read {quotaLabel(split.pages.length, split.pages.length)}
+                          </Link>
+                        )}
+                      </div>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {split.pages.map((p) => {
@@ -864,7 +882,7 @@ export default function KhatmPage() {
                         return (
                           <div key={p.key} className="inline-flex items-center rounded-xl border border-border bg-card overflow-hidden">
                             <Link
-                              href={`/page?page=${p.page}`}
+                              href={`/read?day=${activeDay.dayNumber}&part=${split.prayer}&at=${p.page}`}
                               className={cn(
                                 "min-h-[40px] px-3 text-xs font-medium inline-flex items-center hover:bg-secondary",
                                 FOCUS_RING,
@@ -908,7 +926,7 @@ export default function KhatmPage() {
                       )}
                     >
                       <Link
-                        href={`/page?page=${p.page}`}
+                        href={`/read?day=${activeDay.dayNumber}&at=${p.page}`}
                         className={cn(
                           "min-h-[40px] px-1.5 flex-1 text-xs font-medium inline-flex items-center text-foreground hover:text-primary",
                           FOCUS_RING,

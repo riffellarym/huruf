@@ -16,6 +16,7 @@ import ChallengesPage from "@/pages/challenges";
 import LessonsPage from "@/pages/lessons";
 import DrillPage from '@/pages/drill';
 import KhatmPage from '@/pages/khatm';
+import ReadPage from '@/pages/read';
 import ReviewPage from '@/pages/review';
 import ReviewsPage from '@/pages/reviews';
 import {
@@ -49,6 +50,7 @@ function Router() {
           <Route path="/letters">{() => <Redirect to={`/lessons/letters${window.location.search}`} replace />}</Route>
           <Route path="/page" component={PageMode} />
           <Route path="/khatm" component={KhatmPage} />
+          <Route path="/read" component={ReadPage} />
           <Route path="/reviews" component={ReviewsPage} />
           <Route path="/review/:id" component={ReviewPage} />
           <Route component={NotFound} />
