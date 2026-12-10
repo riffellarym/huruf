@@ -7,7 +7,7 @@ import {
   type PageStopResult,
   type StopEventInput,
 } from "@/lib/waqf";
-import { analysisEngine } from "@/lib/analysis-model";
+import { analysisHeaders, analysisOptions } from "@/lib/analysis-model";
 
 const SAMPLE_RATE = 16000;
 const FRAME_MS = 20;
@@ -251,12 +251,12 @@ export async function analyseFullPage(params: {
     try {
       const res = await fetch(`${import.meta.env.BASE_URL}api/analyze`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: analysisHeaders(),
         body: JSON.stringify({
           verseKey: segWords[0].verseKey,
           textUthmani,
           audioBase64,
-          engine: analysisEngine(),
+          ...analysisOptions(),
         }),
         signal: segController.signal,
       });

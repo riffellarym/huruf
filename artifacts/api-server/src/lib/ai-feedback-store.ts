@@ -139,6 +139,8 @@ interface Word {
   position: number;
   status: string;
   mistakes: Mistake[];
+  /** Admin view (see the analysis service's inspect mode). */
+  inspect?: { remarks?: Array<{ type: string; shown: boolean; hiddenBy?: string | null }> };
   [k: string]: unknown;
 }
 
@@ -159,6 +161,13 @@ export async function applySuppressions(verseKey: string, result: unknown): Prom
   if (keys.size === 0) return result;
 
   for (const w of words) {
+    // admin view: mark the remarks a confirmed report hides
+    for (const r of w.inspect?.remarks ?? []) {
+      if (r.shown && keys.has(`${w.position}|${r.type}`)) {
+        r.shown = false;
+        r.hiddenBy = "report";
+      }
+    }
     const before = w.mistakes.length;
     w.mistakes = w.mistakes.filter((m) => !keys.has(`${w.position}|${m.type}`));
     if (w.mistakes.length === before) continue;

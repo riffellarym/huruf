@@ -355,6 +355,9 @@ components:
           type: string
           enum: ["muaalem", "hisn"]
           description: The learner's feedback model. muaalem = Accurate (slower), hisn = Fast. Omitted = the analysis service's default.
+        inspect:
+          type: boolean
+          description: Admin only (x-admin-key header). Adds each word's inspect field.
       required:
         - verseKey
         - textUthmani
@@ -410,11 +413,52 @@ components:
         endSec:
           type: ["number", "null"]
           description: Where the word ends in the learner's recording (seconds).
+        inspect:
+          $ref: "#/components/schemas/WordInspection"
       required:
         - position
         - word
         - status
         - mistakes
+    WordInspection:
+      type: object
+      description: Admin view only. What the model heard for this word, and every remark including those the confidence thresholds hide.
+      properties:
+        expected:
+          type: string
+          description: The expected sounds (phonetic script).
+        heard:
+          type: string
+          description: The sounds the model heard.
+        heardConfidence:
+          type: array
+          items:
+            type: number
+          description: The model's confidence (0–1) for each heard sound, in order.
+        remarks:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+              expectedLetter:
+                type: ["string", "null"]
+              heardLetter:
+                type: ["string", "null"]
+              remark:
+                type: string
+              confidence:
+                type: number
+              shown:
+                type: boolean
+                description: false = hidden from learners.
+              hiddenBy:
+                type: ["string", "null"]
+                enum: ["threshold", "report", null]
+                description: Why it is hidden. threshold = the model's confidence is below the limit; report = an admin confirmed a report on this word.
+            required: [type, remark, confidence, shown]
+      required: [expected, heard, heardConfidence, remarks]
     AnalyzeRecitationResult:
       type: object
       properties:

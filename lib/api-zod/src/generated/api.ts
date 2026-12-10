@@ -112,7 +112,8 @@ export const AnalyzeRecitationBody = zod.object({
   "verseKey": zod.string().min(analyzeRecitationBodyVerseKeyMin),
   "textUthmani": zod.string().min(analyzeRecitationBodyTextUthmaniMin),
   "audioBase64": zod.string().min(analyzeRecitationBodyAudioBase64Min),
-  "engine": zod.enum(['muaalem', 'hisn']).optional().describe('The learner\'s feedback model. muaalem = Accurate (slower), hisn = Fast. Omitted = the analysis service\'s default.')
+  "engine": zod.enum(['muaalem', 'hisn']).optional().describe('The learner\'s feedback model. muaalem = Accurate (slower), hisn = Fast. Omitted = the analysis service\'s default.'),
+  "inspect": zod.boolean().optional().describe('Admin only (x-admin-key header). Adds each word\'s inspect field.')
 })
 
 export const AnalyzeRecitationResponse = zod.object({
@@ -129,7 +130,21 @@ export const AnalyzeRecitationResponse = zod.object({
   "remark": zod.string()
 })),
   "startSec": zod.number().nullish().describe('Where the word starts in the learner\'s recording (seconds), for playback.'),
-  "endSec": zod.number().nullish().describe('Where the word ends in the learner\'s recording (seconds).')
+  "endSec": zod.number().nullish().describe('Where the word ends in the learner\'s recording (seconds).'),
+  "inspect": zod.object({
+  "expected": zod.string().describe('The expected sounds (phonetic script).'),
+  "heard": zod.string().describe('The sounds the model heard.'),
+  "heardConfidence": zod.array(zod.number()).describe('The model\'s confidence (0–1) for each heard sound, in order.'),
+  "remarks": zod.array(zod.object({
+  "type": zod.string(),
+  "expectedLetter": zod.string().nullish(),
+  "heardLetter": zod.string().nullish(),
+  "remark": zod.string(),
+  "confidence": zod.number(),
+  "shown": zod.boolean().describe('false = hidden from learners.'),
+  "hiddenBy": zod.union([zod.literal('threshold'),zod.literal('report'),zod.literal(null)]).nullish().describe('Why it is hidden. threshold = the model\'s confidence is below the limit; report = an admin confirmed a report on this word.')
+}))
+}).optional().describe('Admin view only. What the model heard for this word, and every remark including those the confidence thresholds hide.')
 }))
 })
 

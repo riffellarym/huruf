@@ -33,7 +33,7 @@ import { TajweedLegend, tajweedClass } from "@/components/tajweed-text";
 import { categoriesIn, useTajweedColors } from "@/lib/tajweed";
 import { logAnalysis } from "@/lib/mistake-log";
 import { mushafOf } from "@/lib/mushaf";
-import { analysisEngine } from "@/lib/analysis-model";
+import { analysisHeaders, analysisOptions } from "@/lib/analysis-model";
 
 const CONSENT_STORAGE_KEY = "huruf_mic_agreed_v2";
 const ANALYSIS_TIMEOUT_MS = 25_000;
@@ -308,12 +308,12 @@ export default function DrillPage() {
         const audioBase64 = await blobToBase64(rec.blob);
         const res = await fetch(`${import.meta.env.BASE_URL}api/analyze`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: analysisHeaders(),
           body: JSON.stringify({
             verseKey: `${drill.surah}:${drill.ayah_start}`,
             textUthmani: fullTextUthmani,
             audioBase64,
-            engine: analysisEngine(),
+            ...analysisOptions(),
           }),
           signal: controller.signal,
         });

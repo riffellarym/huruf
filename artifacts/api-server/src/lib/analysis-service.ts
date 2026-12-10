@@ -65,8 +65,12 @@ async function analyzeViaSpace(payload: AnalyzePayload): Promise<unknown> {
       body: JSON.stringify({ data }),
       signal,
     });
-  let api = payload.engine ? "analyze_with" : "analyze";
-  let start = await post(api, payload.engine ? [...base, payload.engine] : base);
+  let api = payload.inspect ? "analyze_inspect" : payload.engine ? "analyze_with" : "analyze";
+  let start = await post(api, api === "analyze" ? base : [...base, payload.engine ?? ""]);
+  if (start.status === 404 && api === "analyze_inspect") {
+    api = "analyze_with";
+    start = await post(api, [...base, payload.engine ?? ""]);
+  }
   if (start.status === 404 && api === "analyze_with") {
     api = "analyze";
     start = await post(api, base);
@@ -187,6 +191,8 @@ export interface AnalyzePayload {
   audioBase64: string;
   /** "muaalem" (Accurate) or "hisn" (Fast); undefined = the service's default. */
   engine?: "muaalem" | "hisn";
+  /** Admin view: add what the model heard per word (the route checks the admin key). */
+  inspect?: boolean;
 }
 
 export async function analyzeRecitationViaPython(payload: AnalyzePayload): Promise<unknown> {
