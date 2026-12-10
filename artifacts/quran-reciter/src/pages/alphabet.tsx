@@ -152,13 +152,17 @@ function Section({ title, children, className, testId }: { title: string; childr
 function LetterPage({ l }: { l: AlphabetLetter }) {
   const { playing, play } = usePlayer();
   const [practiceWord, setPracticeWord] = useState(0);
-  useEffect(() => setPracticeWord(0), [l.letter]);
+  useEffect(() => {
+    setPracticeWord(0);
+  }, [l.letter]);
   const forms = letterForms(l.letter);
   const makhraj = getMakhrajById(l.makhrajId);
   const i = ALPHABET.indexOf(l);
   const prev = ALPHABET[i - 1];
   const next = ALPHABET[i + 1];
-  useEffect(() => window.scrollTo({ top: 0 }), [l.letter]);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [l.letter]);
 
   return (
     <main className="max-w-3xl mx-auto px-4 pt-5 pb-24 space-y-4">
