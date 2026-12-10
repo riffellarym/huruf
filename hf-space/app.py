@@ -5,9 +5,10 @@ workflow copies server.py, imam.py, modeling.py, muaalem_backend.py and
 config.json next to this file. HisnLabs runs on CPU (the model is small), so it
 doesn't use any ZeroGPU quota.
 
-The larger Muaalem model (obadx/muaalem-model-v3_2) can be chosen per accuracy
-check, or for the app with the ANALYSIS_ENGINE=muaalem variable. It runs on the
-ZeroGPU GPU when quota allows and falls back to CPU otherwise.
+The app uses the larger Muaalem model (obadx/muaalem-model-v3_2) by default; set the
+ANALYSIS_ENGINE=hisn variable to switch back. Muaalem is loaded at start-up, runs on the
+ZeroGPU GPU when quota allows (CPU otherwise), and if it fails the analysis falls back
+to HisnLabs. The accuracy check can run either model.
 """
 
 import spaces  # must be imported before torch on ZeroGPU
@@ -26,6 +27,15 @@ logger = logging.getLogger("huruf.space")
 
 server.load_model()
 
+if server.DEFAULT_ENGINE == "muaalem":
+    # Load Muaalem (2.4 GB) at start-up, not during a learner's first analysis.
+    try:
+        import muaalem_backend
+
+        muaalem_backend.load()
+    except Exception:  # analyses fall back to HisnLabs if it can't load
+        logger.exception("Muaalem failed to load at start-up")
+
 API_KEY = os.environ.get("ANALYSIS_API_KEY", "")
 
 
@@ -37,17 +47,25 @@ def analyze(verse_key: str, text_uthmani: str, audio_base64: str, api_key: str) 
         req = server.AnalyzeRequest(
             verseKey=verse_key, textUthmani=text_uthmani, audioBase64=audio_base64
         )
+        result = None
         if server.DEFAULT_ENGINE == "muaalem":
             audio = server.decode_wav_base64(req.audioBase64)
-            (raw,), _device = _muaalem_raw([audio])
-            import muaalem_backend
+            try:
+                (raw,), _device = _muaalem_raw([audio], gpu=_muaalem_one_gpu)
+                import muaalem_backend
 
+                result = server.analyze_audio(
+                    audio, req.textUthmani, req.verseKey, engine="muaalem",
+                    heard_override=muaalem_backend.decode(len(audio), *raw),
+                )
+            except HTTPException:
+                raise
+            except Exception:  # keep the app working: fall back to HisnLabs
+                logger.exception("Muaalem analysis failed; using HisnLabs")
+        if result is None:
             result = server.analyze_audio(
-                audio, req.textUthmani, req.verseKey, engine="muaalem",
-                heard_override=muaalem_backend.decode(len(audio), *raw),
+                server.decode_wav_base64(req.audioBase64), req.textUthmani, req.verseKey, engine="hisn"
             )
-        else:
-            result = server.analyze(req)
     except HTTPException as exc:
         raise gr.Error(str(exc.detail))
     return json.dumps(result, ensure_ascii=False)
@@ -95,8 +113,7 @@ def _husary_audio(surah: int, ayah: int):
     raise RuntimeError(f"audio unavailable: {last_err}")
 
 
-@spaces.GPU(duration=120)
-def _muaalem_raw_gpu(audios: list) -> list:
+def _run_muaalem(audios: list) -> list:
     import torch
 
     import muaalem_backend
@@ -105,13 +122,25 @@ def _muaalem_raw_gpu(audios: list) -> list:
     return [muaalem_backend.raw_outputs(a, device=device) for a in audios]
 
 
-def _muaalem_raw(audios: list) -> tuple[list, str]:
+@spaces.GPU(duration=120)
+def _muaalem_raw_gpu(audios: list) -> list:
+    """A whole surah for the accuracy check."""
+    return _run_muaalem(audios)
+
+
+@spaces.GPU(duration=20)
+def _muaalem_one_gpu(audios: list) -> list:
+    """One learner's ayah: a short GPU window, so it uses little of the ZeroGPU quota."""
+    return _run_muaalem(audios)
+
+
+def _muaalem_raw(audios: list, gpu=None) -> tuple[list, str]:
     """Muaalem network outputs for a batch of clips: GPU if the ZeroGPU quota allows, else CPU."""
     import muaalem_backend
 
     muaalem_backend.load()  # download/load on CPU outside the GPU window
     try:
-        return _muaalem_raw_gpu(audios), "gpu"
+        return (gpu or _muaalem_raw_gpu)(audios), "gpu"
     except Exception as exc:  # quota exceeded, no GPU, etc.
         logger.warning("Muaalem GPU run failed (%s); using CPU", str(exc)[:200])
         return [muaalem_backend.raw_outputs(a, device="cpu") for a in audios], "cpu"

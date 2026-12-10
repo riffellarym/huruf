@@ -98,12 +98,17 @@ def engine_section(engine: str, st: dict) -> list[str]:
     for rule, n in Counter(m["rule"] for m in st["now"]).most_common():
         lines.append(f"| {rule} | {n} | {100 * n / max(words, 1):.1f} |")
 
-    lines += ["", "### Words flagged most often (current thresholds)", "", "| Verse | Word | Remarks |", "| --- | --- | --- |"]
+    lines += ["", "### Words flagged most often (current thresholds)", "",
+              "| Verse | Word | Remarks | Expected → heard | What the remark says |", "| --- | --- | --- | --- | --- |"]
     per_word = defaultdict(list)
     for m in st["now"]:
-        per_word[(m["verse"], m["word"])].append(m["type"])
-    for (v, w), ts in sorted(per_word.items(), key=lambda kv: -len(kv[1]))[:15]:
-        lines.append(f"| {v} | {w} | {', '.join(sorted(set(ts)))} |")
+        per_word[(m["verse"], m["word"])].append(m)
+    cell = lambda x: str(x or "∅").replace("|", "/")
+    for (v, w), ms in sorted(per_word.items(), key=lambda kv: -len(kv[1]))[:15]:
+        types = ", ".join(sorted({m["type"] for m in ms}))
+        eh = "; ".join(f"{cell(m.get('expected'))} → {cell(m.get('heard'))}" for m in ms)
+        said = "; ".join(cell(m.get("remark", ""))[:80] for m in ms)
+        lines.append(f"| {v} | {w} | {types} | {eh} | {said} |")
 
     sifa = [m for m in st["now"] if group(m["type"]) == "tafkhim"]
     if sifa:

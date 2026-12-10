@@ -11,6 +11,7 @@ import io
 import json
 import logging
 import os
+import re
 import sys
 import time
 import urllib.request
@@ -52,7 +53,9 @@ SIFA_MIN_PROB = float(os.environ.get("ANALYSIS_SIFA_MIN_PROB", "0.65"))  # tafkh
 # Which model hears the recitation: "hisn" (HisnLabs Tajweed v2, default) or "muaalem"
 # (obadx/muaalem-model-v3_2, larger, see muaalem_backend.py). Each request may override it.
 ENGINES = ("hisn", "muaalem")
-DEFAULT_ENGINE = os.environ.get("ANALYSIS_ENGINE", "hisn")
+# Muaalem v3.2 by default: in the Al-Husary accuracy check it misheard half as often as HisnLabs
+# (0.36% vs 0.78% phonemes) with half the false alarms. ANALYSIS_ENGINE=hisn switches back.
+DEFAULT_ENGINE = os.environ.get("ANALYSIS_ENGINE", "muaalem")
 
 # Standalone Quranic pause/ornament signs that are not spoken words
 PAUSE_SIGNS = set("ۖۗۘۙۚۛۜ۞۩۝")
@@ -295,6 +298,36 @@ def map_mistake_type(rule: str, expected: Any = None) -> str:
     return "wrong letter"
 
 
+# A word ending in ة with a tanween (ةً ةٌ ةٍ, in any of the Uthmani tanween forms).
+_TA_TANWEEN_END = re.compile(
+    "\u0629[\u064B-\u0652\u0670\u06D6-\u06ED\u08F0-\u08F2]*[\u064B-\u064D\u08F0-\u08F2][\u064B-\u0652\u0670\u06D6-\u06ED\u08F0-\u08F2]*$"
+)
+# What Muaalem reports there when the reciter stops: "تَا" (often with a doubled alif).
+_MUAALEM_PAUSAL_TA = re.compile("\u062A\u064E?\u0627+$")
+
+
+def fix_muaalem_pausal_ta(spoken_words: list[str], heard: tuple) -> tuple:
+    """Muaalem quirk: stopping on ةً at the end of an ayah is said with ه (حَامِيَهْ), which the
+    reference expects, but Muaalem reports تَا (حَامِيَتَا), as if it were an alif tanween. On
+    Al-Husary that made "added تَا, ا instead of ه" a quarter of Muaalem's false alarms. When the
+    ayah's last word ends in ة with a tanween and the heard script ends in تَا, read it as ه."""
+    text, probs, times, frames, taf = heard
+    if not spoken_words or not _TA_TANWEEN_END.search(spoken_words[-1]):
+        return heard
+    m = _MUAALEM_PAUSAL_TA.search(text)
+    # one heard character per sound, so the per-sound lists can be cut in step
+    if not m or len(probs) != len(text) or len(frames) != len(text) or len(times) != len(text) + 1:
+        return heard
+    i = m.start()
+    return (
+        text[:i] + "\u0647",
+        probs[:i] + [min(probs[i:])],
+        times[: i + 1] + times[len(text):],
+        frames[: i + 1],
+        taf,
+    )
+
+
 def stringify_letter(val: Any) -> str | None:
     if val is None or val == "":
         return None
@@ -364,6 +397,10 @@ def analyze_audio(
     else:
         heard, probs, times, ph_frames, taf_probs = hear(audio, riwaya="hafs")
     inf_ms = (time.perf_counter() - t_inf0) * 1000
+    if engine == "muaalem":
+        heard, probs, times, ph_frames, taf_probs = fix_muaalem_pausal_ta(
+            spoken_words, (heard, probs, times, ph_frames, taf_probs)
+        )
 
     ref = imam.recited(spoken_words, heard, riwaya="hafs")
     heard_sifat = heard_sifat_groups(heard, taf_probs, SIFA_MIN_PROB if sifa_min_prob is None else sifa_min_prob)
