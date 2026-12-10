@@ -26,6 +26,7 @@ export * from './verseWord';
 export * from './wordAnalysis';
 export * from './wordAnalysisStatus';
 export * from './wordInspection';
+export * from './wordInspectionHeardRunnerUpItem';
 export * from './wordInspectionRemarksItem';
 export * from './wordInspectionRemarksItemHiddenBy';
 export * from './wordSegment';

@@ -171,6 +171,14 @@ export const WordInspectionRemarksItemHiddenBy = {
   report: 'report',
 } as const;
 
+/**
+ * @nullable
+ */
+export type WordInspectionHeardRunnerUpItem = {
+  sound: string;
+  confidence: number;
+} | null;
+
 export type WordInspectionRemarksItem = {
   type: string;
   /** @nullable */
@@ -198,6 +206,10 @@ export interface WordInspection {
   heard: string;
   /** The model's confidence (0–1) for each heard sound, in order. */
   heardConfidence: number[];
+  /** Muaalem only. The model's second guess for each heard sound, or null. */
+  heardRunnerUp?: WordInspectionHeardRunnerUpItem[];
+  /** The confidence a letter remark needed to be shown in this analysis. */
+  letterLimit?: number;
   remarks: WordInspectionRemarksItem[];
 }
 

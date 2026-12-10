@@ -135,6 +135,11 @@ export const AnalyzeRecitationResponse = zod.object({
   "expected": zod.string().describe('The expected sounds (phonetic script).'),
   "heard": zod.string().describe('The sounds the model heard.'),
   "heardConfidence": zod.array(zod.number()).describe('The model\'s confidence (0–1) for each heard sound, in order.'),
+  "heardRunnerUp": zod.array(zod.object({
+  "sound": zod.string(),
+  "confidence": zod.number()
+}).nullable()).optional().describe('Muaalem only. The model\'s second guess for each heard sound, or null.'),
+  "letterLimit": zod.number().optional().describe('The confidence a letter remark needed to be shown in this analysis.'),
   "remarks": zod.array(zod.object({
   "type": zod.string(),
   "expectedLetter": zod.string().nullish(),

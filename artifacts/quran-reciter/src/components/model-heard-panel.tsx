@@ -2,7 +2,7 @@ import type { AnalyzeRecitationResult, WordAnalysis } from "@workspace/api-clien
 import { cn } from "@/lib/utils";
 import { hasAdminKey } from "@/lib/analysis-model";
 
-// The app's confidence limits (analysis service env): below these a remark is hidden.
+// Default confidence limit for letter remarks (the analysis sends the one it used).
 const LIMIT_LETTERS = 0.7;
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -12,6 +12,7 @@ export function WordHeard({ w, compact = false }: { w: WordAnalysis; compact?: b
   const ins = w.inspect;
   if (!ins) return null;
   const sounds = [...ins.heard];
+  const limit = ins.letterLimit ?? LIMIT_LETTERS;
   return (
     <div className="space-y-1.5" data-testid={`heard-word-${w.position}`}>
       {!compact && (
@@ -29,19 +30,31 @@ export function WordHeard({ w, compact = false }: { w: WordAnalysis; compact?: b
           {sounds.length === 0 && <span className="text-muted-foreground">nothing</span>}
           {sounds.map((c, i) => {
             const p = ins.heardConfidence[i] ?? 1;
+            const alt = ins.heardRunnerUp?.[i];
             return (
               <span
                 key={i}
                 className={cn(
                   "inline-flex flex-col items-center rounded-md border px-1 leading-tight",
-                  p < LIMIT_LETTERS ? "border-amber-500/60 bg-amber-400/15" : "bg-background",
+                  p < limit ? "border-amber-500/60 bg-amber-400/15" : "bg-background",
                 )}
-                title={`confidence ${pct(p)}`}
+                title={`confidence ${pct(p)}${alt ? `; second guess ${alt.sound} ${pct(alt.confidence)}` : ""}`}
               >
                 <span className="text-base">{c}</span>
                 <span className="text-[9px] text-muted-foreground" dir="ltr">
                   {pct(p)}
                 </span>
+                {alt && alt.confidence >= 0.01 && (
+                  <span
+                    className="mt-0.5 flex w-full flex-col items-center border-t pt-0.5 leading-none text-sky-800"
+                    title="the model's second guess"
+                  >
+                    <span className="text-xs">{alt.sound}</span>
+                    <span className="text-[8px] pb-0.5" dir="ltr">
+                      {pct(alt.confidence)}
+                    </span>
+                  </span>
+                )}
               </span>
             );
           })}
@@ -108,8 +121,9 @@ export function ModelHeardPanel({ analysis }: { analysis: AnalyzeRecitationResul
         What the model heard (admin)
       </summary>
       <p className="mt-2 text-[11px] text-muted-foreground">
-        Each heard sound with the model&apos;s confidence. Amber sounds are below the {pct(LIMIT_LETTERS)} limit for
-        letter remarks. Hidden remarks are not shown to learners.
+        Each heard sound with the model&apos;s confidence; in blue underneath, its second guess (Accurate only, when at
+        least 1%). Amber sounds are below the limit for letter remarks (
+        {pct(words[0]?.inspect?.letterLimit ?? LIMIT_LETTERS)} in this analysis). Hidden remarks are not shown to learners.
       </p>
       <div className="mt-3 divide-y">
         {words.map((w) => (
