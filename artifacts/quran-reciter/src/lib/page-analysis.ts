@@ -7,6 +7,7 @@ import {
   type PageStopResult,
   type StopEventInput,
 } from "@/lib/waqf";
+import { analysisEngine } from "@/lib/analysis-model";
 
 const SAMPLE_RATE = 16000;
 const FRAME_MS = 20;
@@ -255,6 +256,7 @@ export async function analyseFullPage(params: {
           verseKey: segWords[0].verseKey,
           textUthmani,
           audioBase64,
+          engine: analysisEngine(),
         }),
         signal: segController.signal,
       });

@@ -5,6 +5,7 @@
  * HURUF Quran recitation practice API
  * OpenAPI spec version: 0.1.0
  */
+import type { AnalyzeRecitationInputEngine } from './analyzeRecitationInputEngine';
 
 export interface AnalyzeRecitationInput {
   /** @minLength 1 */
@@ -13,4 +14,6 @@ export interface AnalyzeRecitationInput {
   textUthmani: string;
   /** @minLength 1 */
   audioBase64: string;
+  /** The learner's feedback model. muaalem = Accurate (slower), hisn = Fast. Omitted = the analysis service's default. */
+  engine?: AnalyzeRecitationInputEngine;
 }

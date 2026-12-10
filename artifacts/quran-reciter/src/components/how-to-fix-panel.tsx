@@ -34,6 +34,7 @@ import { cn } from "@/lib/utils";
 import { logAnalysis } from "@/lib/mistake-log";
 import { ReportAiFeedback } from "@/components/report-ai-feedback";
 import { mushafOf } from "@/lib/mushaf";
+import { analysisEngine } from "@/lib/analysis-model";
 
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
@@ -270,6 +271,7 @@ export function HowToFixPanel({
             verseKey,
             textUthmani: word.textUthmani,
             audioBase64,
+            engine: analysisEngine(),
           }),
           signal: controller.signal,
         });

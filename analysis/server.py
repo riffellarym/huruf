@@ -127,6 +127,8 @@ class AnalyzeRequest(BaseModel):
     verseKey: str = Field(..., min_length=1)
     textUthmani: str = Field(..., min_length=1)
     audioBase64: str = Field(..., min_length=1)
+    # "muaalem" (accurate) or "hisn" (fast); None = DEFAULT_ENGINE
+    engine: str | None = None
 
 
 def decode_wav_base64(audio_b64: str) -> np.ndarray:
@@ -348,7 +350,7 @@ def health() -> dict[str, Any]:
 
 @app.post("/analyze")
 def analyze(req: AnalyzeRequest) -> dict[str, Any]:
-    return analyze_audio(decode_wav_base64(req.audioBase64), req.textUthmani, req.verseKey)
+    return analyze_audio(decode_wav_base64(req.audioBase64), req.textUthmani, req.verseKey, engine=req.engine)
 
 
 def analyze_audio(

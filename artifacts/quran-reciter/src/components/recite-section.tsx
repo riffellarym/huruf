@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { logAnalysis } from "@/lib/mistake-log";
 import { TeacherReviewPanel } from "@/components/teacher-review-panel";
 import { toMushaf } from "@/lib/mushaf";
+import { analysisEngine } from "@/lib/analysis-model";
 
 const CONSENT_STORAGE_KEY = "huruf_mic_agreed_v2";
 const METER_BARS = 14;
@@ -153,6 +154,7 @@ export function ReciteSection({
             verseKey: record.verseKey,
             textUthmani,
             audioBase64,
+            engine: analysisEngine(),
           }),
           signal: controller.signal,
         });

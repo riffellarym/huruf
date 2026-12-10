@@ -27,28 +27,40 @@ logger = logging.getLogger("huruf.space")
 
 server.load_model()
 
-if server.DEFAULT_ENGINE == "muaalem":
-    # Load Muaalem (2.4 GB) at start-up, not during a learner's first analysis.
-    try:
-        import muaalem_backend
+# Load Muaalem (2.4 GB) at start-up, not during a learner's first analysis. Learners can
+# pick either model, so it is loaded even when HisnLabs is the default.
+try:
+    import muaalem_backend
 
-        muaalem_backend.load()
-    except Exception:  # analyses fall back to HisnLabs if it can't load
-        logger.exception("Muaalem failed to load at start-up")
+    muaalem_backend.load()
+except Exception:  # analyses fall back to HisnLabs if it can't load
+    logger.exception("Muaalem failed to load at start-up")
 
 API_KEY = os.environ.get("ANALYSIS_API_KEY", "")
 
 
 def analyze(verse_key: str, text_uthmani: str, audio_base64: str, api_key: str) -> str:
-    """Analyse one recitation (16 kHz mono WAV, base64) against its Uthmani text."""
+    """Analyse one recitation (16 kHz mono WAV, base64) against its Uthmani text, with the
+    Space's default model."""
+    return _analyze(verse_key, text_uthmani, audio_base64, api_key, server.DEFAULT_ENGINE)
+
+
+def analyze_with(verse_key: str, text_uthmani: str, audio_base64: str, api_key: str, engine: str) -> str:
+    """The same, with the model the learner chose ("muaalem" or "hisn"; empty = the default)."""
+    return _analyze(verse_key, text_uthmani, audio_base64, api_key, engine or server.DEFAULT_ENGINE)
+
+
+def _analyze(verse_key: str, text_uthmani: str, audio_base64: str, api_key: str, engine: str) -> str:
     if API_KEY and api_key != API_KEY:
         raise gr.Error("Unauthorized")
+    if engine not in server.ENGINES:
+        raise gr.Error(f"Unknown model: {engine}")
     try:
         req = server.AnalyzeRequest(
             verseKey=verse_key, textUthmani=text_uthmani, audioBase64=audio_base64
         )
         result = None
-        if server.DEFAULT_ENGINE == "muaalem":
+        if engine == "muaalem":
             audio = server.decode_wav_base64(req.audioBase64)
             try:
                 (raw,), _device = _muaalem_raw([audio], gpu=_muaalem_one_gpu)
@@ -254,6 +266,13 @@ with gr.Blocks(title="HURUF analysis") as demo:
         inputs=[verse_key, text_uthmani, audio_base64, api_key],
         outputs=output,
         api_name="analyze",
+    )
+    analyze_engine = gr.Dropdown(choices=list(server.ENGINES), value=server.DEFAULT_ENGINE, label="Model")
+    gr.Button("Analyse with this model").click(
+        analyze_with,
+        inputs=[verse_key, text_uthmani, audio_base64, api_key, analyze_engine],
+        outputs=output,
+        api_name="analyze_with",
     )
     gr.Button("GPU check").click(gpu_check, outputs=output, api_name="gpu_check")
     with gr.Accordion("Accuracy check (admin)", open=False):
