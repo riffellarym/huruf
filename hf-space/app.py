@@ -50,7 +50,15 @@ def analyze_with(verse_key: str, text_uthmani: str, audio_base64: str, api_key: 
     return _analyze(verse_key, text_uthmani, audio_base64, api_key, engine or server.DEFAULT_ENGINE)
 
 
-def _analyze(verse_key: str, text_uthmani: str, audio_base64: str, api_key: str, engine: str) -> str:
+def analyze_inspect(verse_key: str, text_uthmani: str, audio_base64: str, api_key: str, engine: str) -> str:
+    """Admin view: the same analysis plus, per word, what the model heard and every remark,
+    including those hidden by the confidence thresholds."""
+    return _analyze(verse_key, text_uthmani, audio_base64, api_key, engine or server.DEFAULT_ENGINE, inspect=True)
+
+
+def _analyze(
+    verse_key: str, text_uthmani: str, audio_base64: str, api_key: str, engine: str, inspect: bool = False
+) -> str:
     if API_KEY and api_key != API_KEY:
         raise gr.Error("Unauthorized")
     if engine not in server.ENGINES:
@@ -68,7 +76,7 @@ def _analyze(verse_key: str, text_uthmani: str, audio_base64: str, api_key: str,
 
                 result = server.analyze_audio(
                     audio, req.textUthmani, req.verseKey, engine="muaalem",
-                    heard_override=muaalem_backend.decode(len(audio), *raw),
+                    heard_override=muaalem_backend.decode(len(audio), *raw), inspect=inspect,
                 )
             except HTTPException:
                 raise
@@ -76,7 +84,8 @@ def _analyze(verse_key: str, text_uthmani: str, audio_base64: str, api_key: str,
                 logger.exception("Muaalem analysis failed; using HisnLabs")
         if result is None:
             result = server.analyze_audio(
-                server.decode_wav_base64(req.audioBase64), req.textUthmani, req.verseKey, engine="hisn"
+                server.decode_wav_base64(req.audioBase64), req.textUthmani, req.verseKey, engine="hisn",
+                inspect=inspect,
             )
     except HTTPException as exc:
         raise gr.Error(str(exc.detail))
@@ -273,6 +282,12 @@ with gr.Blocks(title="HURUF analysis") as demo:
         inputs=[verse_key, text_uthmani, audio_base64, api_key, analyze_engine],
         outputs=output,
         api_name="analyze_with",
+    )
+    gr.Button("Analyse and show what was heard (admin)").click(
+        analyze_inspect,
+        inputs=[verse_key, text_uthmani, audio_base64, api_key, analyze_engine],
+        outputs=output,
+        api_name="analyze_inspect",
     )
     gr.Button("GPU check").click(gpu_check, outputs=output, api_name="gpu_check")
     with gr.Accordion("Accuracy check (admin)", open=False):

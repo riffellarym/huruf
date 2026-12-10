@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 import { logAnalysis } from "@/lib/mistake-log";
 import { TeacherReviewPanel } from "@/components/teacher-review-panel";
 import { toMushaf } from "@/lib/mushaf";
-import { analysisEngine } from "@/lib/analysis-model";
+import { analysisHeaders, analysisOptions } from "@/lib/analysis-model";
 
 const CONSENT_STORAGE_KEY = "huruf_mic_agreed_v2";
 const METER_BARS = 14;
@@ -149,12 +149,12 @@ export function ReciteSection({
         const audioBase64 = await blobToBase64(record.blob);
         const res = await fetch(`${import.meta.env.BASE_URL}api/analyze`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: analysisHeaders(),
           body: JSON.stringify({
             verseKey: record.verseKey,
             textUthmani,
             audioBase64,
-            engine: analysisEngine(),
+            ...analysisOptions(),
           }),
           signal: controller.signal,
         });

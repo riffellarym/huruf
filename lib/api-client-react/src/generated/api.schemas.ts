@@ -120,6 +120,8 @@ export interface AnalyzeRecitationInput {
   audioBase64: string;
   /** The learner's feedback model. muaalem = Accurate (slower), hisn = Fast. Omitted = the analysis service's default. */
   engine?: AnalyzeRecitationInputEngine;
+  /** Admin only (x-admin-key header). Adds each word's inspect field. */
+  inspect?: boolean;
 }
 
 export type RecitationMistakeType = typeof RecitationMistakeType[keyof typeof RecitationMistakeType];
@@ -157,6 +159,48 @@ export const WordAnalysisStatus = {
   missed: 'missed',
 } as const;
 
+/**
+ * Why it is hidden. threshold = the model's confidence is below the limit; report = an admin confirmed a report on this word.
+ * @nullable
+ */
+export type WordInspectionRemarksItemHiddenBy = typeof WordInspectionRemarksItemHiddenBy[keyof typeof WordInspectionRemarksItemHiddenBy] | null;
+
+
+export const WordInspectionRemarksItemHiddenBy = {
+  threshold: 'threshold',
+  report: 'report',
+} as const;
+
+export type WordInspectionRemarksItem = {
+  type: string;
+  /** @nullable */
+  expectedLetter?: string | null;
+  /** @nullable */
+  heardLetter?: string | null;
+  remark: string;
+  confidence: number;
+  /** false = hidden from learners. */
+  shown: boolean;
+  /**
+     * Why it is hidden. threshold = the model's confidence is below the limit; report = an admin confirmed a report on this word.
+     * @nullable
+     */
+  hiddenBy?: WordInspectionRemarksItemHiddenBy;
+};
+
+/**
+ * Admin view only. What the model heard for this word, and every remark including those the confidence thresholds hide.
+ */
+export interface WordInspection {
+  /** The expected sounds (phonetic script). */
+  expected: string;
+  /** The sounds the model heard. */
+  heard: string;
+  /** The model's confidence (0–1) for each heard sound, in order. */
+  heardConfidence: number[];
+  remarks: WordInspectionRemarksItem[];
+}
+
 export interface WordAnalysis {
   position: number;
   word: string;
@@ -172,6 +216,7 @@ export interface WordAnalysis {
      * @nullable
      */
   endSec?: number | null;
+  inspect?: WordInspection;
 }
 
 export type AnalyzeRecitationResultStatus = typeof AnalyzeRecitationResultStatus[keyof typeof AnalyzeRecitationResultStatus];
