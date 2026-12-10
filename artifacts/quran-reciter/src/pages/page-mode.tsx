@@ -698,7 +698,7 @@ export default function PageMode() {
                 );
               })()
             ) : result.stops.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No pauses of 400 ms or more were detected.</p>
+              <p className="text-sm text-muted-foreground">No pauses of 0.6 s or more were detected.</p>
             ) : (
               <div className="space-y-2" data-testid="stops-summary">
                 <div className="flex flex-wrap gap-2 text-xs">
@@ -756,7 +756,7 @@ export default function PageMode() {
                     Recite full page
                   </h2>
                   <p className="text-[11px] text-muted-foreground">
-                    Up to 3 min · splits at pauses (&ge; 400 ms)
+                    Up to 3 min · splits at pauses (&ge; 0.6 s)
                   </p>
                 </div>
                 {lastRecording && !recording && (
