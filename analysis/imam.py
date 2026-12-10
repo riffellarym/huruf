@@ -16,7 +16,8 @@ import Levenshtein
 from quran_transcript import quran_phonetizer, MoshafAttributes
 
 LONG = {'ا': 'alif', 'ۥ': 'waw', 'ۦ': 'yaa'}
-ONSET = 3  # symbols at the start of a breath where "another letter / dropped sound" is not judged
+ONSET = 3  # symbols at the start of a breath where dropped / added sounds and hamza or vowel changes are not judged
+ONSET_MIN_PROB = 0.5  # another consonant there is judged, if the model is at least this sure
 HARAKAT = set('َُِ')
 NASAL = set('نم')
 SIFAT = ['hams_or_jahr', 'shidda_or_rakhawa', 'tafkheem_or_taqeeq', 'itbaq', 'safeer', 'qalqla', 'tikraar', 'tafashie',
@@ -331,7 +332,8 @@ def listen(ref, heard, heard_sifat=None, langs=('ar', 'en', 'fr'), heard_probs=N
         return float(min(seg)) if seg else 1.0
 
     def add(w, rule, sev, exp, got, kind, **k):
-        if unsure(*span[0]): return
+        # a clear mistake (jali) is held to min_prob_jali, the rest to min_prob
+        if unsure(*span[0], jali_thr if sev == 'jali' else None): return
         notes[w].append({'rule': rule, 'severity': sev, 'expected': exp, 'heard': got, 'pos': pos[0],
                          'conf': conf(*span[0]),
                          'msg': {l: _msg(kind, l, **{a: v[l] if isinstance(v, dict) else v for a, v in k.items()}) for l in langs}})
@@ -393,7 +395,16 @@ def listen(ref, heard, heard_sifat=None, langs=('ar', 'en', 'fr'), heard_probs=N
                 add(u.word, 'shadda', 'jali', 2, 1, 'shadda_missing', letter=u.char)
 
     # whatever the rules did not explain: other letters, other vowels, dropped or added sounds (clear mistakes)
+    ops = []
     for tag, i1, i2, j1, j2 in Levenshtein.opcodes(ref.phonemes, heard):
+        # a change that runs across the end of the onset is split there, so what follows is judged
+        # normally (ٱهْدِنَا said حذ: ه is in the onset, د is not)
+        if tag == 'replace' and i1 < ONSET < i2 and i2 - i1 == j2 - j1:
+            k = ONSET - i1
+            ops += [(tag, i1, ONSET, j1, j1 + k), (tag, ONSET, i2, j1 + k, j2)]
+        else:
+            ops.append((tag, i1, i2, j1, j2))
+    for tag, i1, i2, j1, j2 in ops:
         if tag == 'equal': continue
         exp, got = ref.phonemes[i1:i2], heard[j1:j2]
         if i2 > i1 and all(covered[i1:i2]) and (not got or set(got) <= set(exp) | set(LONG) | {'ڇ', 'ں', '۾', 'ن', 'م'}):
@@ -404,7 +415,13 @@ def listen(ref, heard, heard_sifat=None, langs=('ar', 'en', 'fr'), heard_probs=N
             continue  # a hamza Warsh drops (naql, ibdal) heard anyway: the models learned Hafs first; not judged
         w = next((k for k, (a, z) in enumerate(ref.spans) if a <= i1 < z), len(ref.words) - 1)
         pos[0], span[0] = i1, (j1, j2)
-        if i1 < ONSET: continue  # the first sounds of a breath: often clipped or attacked by the recording, not the reciter
+        if i1 < ONSET:
+            # the first sounds of a breath are often clipped or attacked by the recording, not the reciter:
+            # dropped/added sounds and a hamza or vowel there are not judged. Another consonant is a real
+            # mistake (ح for the ه of ٱهْدِنَا), judged when the model is fairly sure.
+            own = heard_probs[j1:j2] if heard_probs else []
+            if tag != 'replace' or set(strip_len(exp)) <= {'ء'} | HARAKAT or (own and min(own) < max(jali_thr, ONSET_MIN_PROB)):
+                continue
         e_core, g_core = strip_len(exp), strip_len(got)
         if e_core == g_core: continue  # only lengths differ
         if unsure(j1, j2, jali_thr): continue
