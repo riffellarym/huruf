@@ -1,0 +1,1306 @@
+[
+ {
+  "letter": "ا",
+  "nameAr": "ألف",
+  "nameEn": "Alif",
+  "translit": "ā",
+  "level": "easy",
+  "makhrajId": 1,
+  "english": "Like the long “a” in “father”.",
+  "steps": [
+   "Open your mouth and let the voice flow out for 2 counts.",
+   "Nothing touches: no tongue, no lips. The sound comes from the open space of the mouth and throat."
+  ],
+  "feel": "Put a hand on your chest and say “aaa”: you feel the voice, but nothing in your mouth closes.",
+  "confusedWith": [],
+  "name": {
+   "verseKey": "2:1",
+   "text": "الٓمٓ",
+   "audio": "wbw/002_001_001.mp3",
+   "label": "Alif Lām Mīm: listen for Alif"
+  },
+  "words": [
+   {
+    "verseKey": "101:11",
+    "position": 1,
+    "text": "نَارٌ",
+    "audio": "wbw/101_011_001.mp3"
+   },
+   {
+    "verseKey": "36:20",
+    "position": 7,
+    "text": "قَالَ",
+    "audio": "wbw/036_020_007.mp3"
+   },
+   {
+    "verseKey": "36:12",
+    "position": 6,
+    "text": "مَا",
+    "audio": "wbw/036_012_006.mp3"
+   }
+  ],
+  "ayat": [
+   "78:13",
+   "78:28"
+  ]
+ },
+ {
+  "letter": "ء",
+  "nameAr": "همزة",
+  "nameEn": "Hamzah",
+  "translit": "ʾ (hamza)",
+  "level": "care",
+  "makhrajId": 2,
+  "english": "The catch in the middle of “uh-oh”.",
+  "steps": [
+   "Close your throat completely for a moment, deep down at its base.",
+   "Release it suddenly into the vowel: ʾa, ʾi, ʾu."
+  ],
+  "feel": "Fingers on the base of your throat: say “uh-oh” and feel the click as the throat shuts and opens.",
+  "confusedWith": [
+   "ع",
+   "ه"
+  ],
+  "name": null,
+  "words": [
+   {
+    "verseKey": "104:3",
+    "position": 2,
+    "text": "أَنَّ",
+    "audio": "wbw/104_003_002.mp3"
+   },
+   {
+    "verseKey": "36:10",
+    "position": 4,
+    "text": "أَمْ",
+    "audio": "wbw/036_010_004.mp3"
+   },
+   {
+    "verseKey": "36:13",
+    "position": 6,
+    "text": "إِذْ",
+    "audio": "wbw/036_013_006.mp3"
+   }
+  ],
+  "ayat": [
+   "80:2",
+   "81:8"
+  ]
+ },
+ {
+  "letter": "ب",
+  "nameAr": "باء",
+  "nameEn": "Bāʾ",
+  "translit": "b",
+  "level": "easy",
+  "makhrajId": 16,
+  "english": "Like “b” in “bed”.",
+  "steps": [
+   "Press both lips together firmly.",
+   "Open them with voice, and no puff of air."
+  ],
+  "feel": "Hold a tissue in front of your lips: it should barely move. If it flaps, you are adding an English puff.",
+  "confusedWith": [
+   "م"
+  ],
+  "name": null,
+  "words": [
+   {
+    "verseKey": "36:19",
+    "position": 6,
+    "text": "بَلْ",
+    "audio": "wbw/036_019_008.mp3"
+   },
+   {
+    "verseKey": "36:30",
+    "position": 10,
+    "text": "بِهِۦ",
+    "audio": "wbw/036_030_011.mp3"
+   },
+   {
+    "verseKey": "113:1",
+    "position": 3,
+    "text": "بِرَبِّ",
+    "audio": "wbw/113_001_003.mp3"
+   }
+  ],
+  "ayat": [
+   "78:28",
+   "84:24"
+  ]
+ },
+ {
+  "letter": "ت",
+  "nameAr": "تاء",
+  "nameEn": "Tāʾ",
+  "translit": "t",
+  "level": "easy",
+  "makhrajId": 12,
+  "english": "Like “t” in “tea”, but softer.",
+  "steps": [
+   "Touch the tip of your tongue to the back of your upper front teeth (not the ridge behind them).",
+   "Release with a light breath."
+  ],
+  "feel": "Hand in front of your mouth: you feel a small, light puff. Keep it light; a strong burst is English.",
+  "confusedWith": [
+   "ط"
+  ],
+  "name": null,
+  "words": [
+   {
+    "verseKey": "89:6",
+    "position": 2,
+    "text": "تَرَ",
+    "audio": "wbw/089_006_002.mp3"
+   },
+   {
+    "verseKey": "111:1",
+    "position": 1,
+    "text": "تَبَّتْ",
+    "audio": "wbw/111_001_001.mp3"
+   },
+   {
+    "verseKey": "36:23",
+    "position": 10,
+    "text": "تُغْنِ",
+    "audio": "wbw/036_023_010.mp3"
+   }
+  ],
+  "ayat": [
+   "78:19",
+   "84:4"
+  ]
+ },
+ {
+  "letter": "ث",
+  "nameAr": "ثاء",
+  "nameEn": "Thāʾ",
+  "translit": "th",
+  "level": "care",
+  "makhrajId": 14,
+  "english": "Like “th” in “think”.",
+  "steps": [
+   "Put the tip of your tongue between your teeth, touching the edge of the upper front teeth.",
+   "Push air out gently, without voice."
+  ],
+  "feel": "Mirror: you should see your tongue tip. Fingers on your throat feel no buzz.",
+  "confusedWith": [
+   "س",
+   "ذ"
+  ],
+  "name": null,
+  "words": [
+   {
+    "verseKey": "67:4",
+    "position": 1,
+    "text": "ثُمَّ",
+    "audio": "wbw/067_004_001.mp3"
+   },
+   {
+    "verseKey": "83:36",
+    "position": 2,
+    "text": "ثُوِّبَ",
+    "audio": "wbw/083_036_002.mp3"
+   },
+   {
+    "verseKey": "101:6",
+    "position": 3,
+    "text": "ثَقُلَتْ",
+    "audio": "wbw/101_006_003.mp3"
+   }
+  ],
+  "ayat": [
+   "89:26",
+   "101:4"
+  ]
+ },
+ {
+  "letter": "ج",
+  "nameAr": "جيم",
+  "nameEn": "Jīm",
+  "translit": "j",
+  "level": "easy",
+  "makhrajId": 7,
+  "english": "Like “j” in “jam”.",
+  "steps": [
+   "Raise the middle of your tongue to the roof of your mouth.",
+   "Release it with voice into the vowel."
+  ],
+  "feel": "Say “ja”: you feel the middle of the tongue press up and let go, not the tip.",
+  "confusedWith": [
+   "ش",
+   "ي"
+  ],
+  "name": null,
+  "words": [
+   {
+    "verseKey": "104:2",
+    "position": 2,
+    "text": "جَمَعَ",
+    "audio": "wbw/104_002_002.mp3"
+   },
+   {
+    "verseKey": "110:1",
+    "position": 2,
+    "text": "جَآءَ",
+    "audio": "wbw/110_001_002.mp3"
+   },
+   {
+    "verseKey": "36:28",
+    "position": 8,
+    "text": "جُندٍۢ",
+    "audio": "wbw/036_028_009.mp3"
+   }
+  ],
+  "ayat": [
+   "55:6",
+   "78:13"
+  ]
+ },
+ {
+  "letter": "ح",
+  "nameAr": "حاء",
+  "nameEn": "Ḥāʾ",
+  "translit": "ḥ",
+  "level": "new",
+  "makhrajId": 3,
+  "english": "No English sound. Think of fogging up glasses with your breath, but squeezed from the middle of your throat.",
+  "steps": [
+   "Narrow the middle of your throat, as if gently squeezing it.",
+   "Push a smooth stream of breath through it, without voice and without scraping."
+  ],
+  "feel": "Hand on the front of your neck: you feel a squeeze in the middle of the throat. It's breathier and stronger than “h”, and smoother than “kh”.",
+  "confusedWith": [
+   "ه",
+   "خ",
+   "ع"
+  ],
+  "name": {
+   "verseKey": "40:1",
+   "text": "حمٓ",
+   "audio": "wbw/040_001_001.mp3",
+   "label": "Ḥā Mīm: listen for Ḥā"
+  },
+  "words": [
+   {
+    "verseKey": "36:7",
+    "position": 2,
+    "text": "حَقَّ",
+    "audio": "wbw/036_007_002.mp3"
+   },
+   {
+    "verseKey": "90:2",
+    "position": 2,
+    "text": "حِلٌّۢ",
+    "audio": "wbw/090_002_002.mp3"
+   },
+   {
+    "verseKey": "111:5",
+    "position": 3,
+    "text": "حَبْلٌۭ",
+    "audio": "wbw/111_005_003.mp3"
+   }
+  ],
+  "ayat": [
+   "111:4",
+   "81:5"
+  ]
+ },
+ {
+  "letter": "خ",
+  "nameAr": "خاء",
+  "nameEn": "Khāʾ",
+  "translit": "kh",
+  "level": "care",
+  "makhrajId": 4,
+  "english": "Like “ch” in Scottish “loch” or German “Bach”.",
+  "steps": [
+   "Raise the back of your tongue close to the soft palate, at the top of the throat.",
+   "Push air through so it rubs lightly, without voice."
+  ],
+  "feel": "Hand on your throat, just under the jaw: the sound is felt high up, near the back of the mouth, with a light scrape.",
+  "confusedWith": [
+   "ح",
+   "غ",
+   "ك"
+  ],
+  "name": null,
+  "words": [
+   {
+    "verseKey": "101:8",
+    "position": 3,
+    "text": "خَفَّتْ",
+    "audio": "wbw/101_008_003.mp3"
+   },
+   {
+    "verseKey": "103:2",
+    "position": 4,
+    "text": "خُسْرٍ",
+    "audio": "wbw/103_002_004.mp3"
+   },
+   {
+    "verseKey": "106:4",
+    "position": 7,
+    "text": "خَوْفٍۭ",
+    "audio": "wbw/106_004_007.mp3"
+   }
+  ],
+  "ayat": [
+   "87:17",
+   "55:14"
+  ]
+ },
+ {
+  "letter": "د",
+  "nameAr": "دال",
+  "nameEn": "Dāl",
+  "translit": "d",
+  "level": "easy",
+  "makhrajId": 12,
+  "english": "Like “d” in “day”.",
+  "steps": [
+   "Touch the tip of your tongue to the back of your upper front teeth.",
+   "Release with voice."
+  ],
+  "feel": "Fingers on your throat feel a buzz. The tongue touches the teeth, not the ridge behind them.",
+  "confusedWith": [
+   "ض",
+   "ذ"
+  ],
+  "name": null,
+  "words": [
+   {
+    "verseKey": "109:6",
+    "position": 4,
+    "text": "دِينِ",
+    "audio": "wbw/109_006_004.mp3"
+   },
+   {
+    "verseKey": "36:74",
+    "position": 3,
+    "text": "دُونِ",
+    "audio": "wbw/036_074_003.mp3"
+   },
+   {
+    "verseKey": "55:54",
+    "position": 9,
+    "text": "دَانٍۢ",
+    "audio": "wbw/055_054_010.mp3"
+   }
+  ],
+  "ayat": [
+   "104:9",
+   "85:14"
+  ]
+ },
+ {
+  "letter": "ذ",
+  "nameAr": "ذال",
+  "nameEn": "Dhāl",
+  "translit": "dh",
+  "level": "care",
+  "makhrajId": 14,
+  "english": "Like “th” in “this”.",
+  "steps": [
+   "Put the tip of your tongue between your teeth, touching the edge of the upper front teeth.",
+   "Add voice while air flows out."
+  ],
+  "feel": "Mirror: tongue tip visible. Fingers on your throat feel a buzz (ث has none).",
+  "confusedWith": [
+   "ز",
+   "د",
+   "ظ"
+  ],
+  "name": null,
+  "words": [
+   {
+    "verseKey": "55:12",
+    "position": 2,
+    "text": "ذُو",
+    "audio": "wbw/055_012_002.mp3"
+   },
+   {
+    "verseKey": "55:78",
+    "position": 4,
+    "text": "ذِى",
+    "audio": "wbw/055_078_004.mp3"
+   },
+   {
+    "verseKey": "90:15",
+    "position": 2,
+    "text": "ذَا",
+    "audio": "wbw/090_015_002.mp3"
+   }
+  ],
+  "ayat": [
+   "78:28",
+   "83:10"
+  ]
+ },
+ {
+  "letter": "ر",
+  "nameAr": "راء",
+  "nameEn": "Rāʾ",
+  "translit": "r",
+  "level": "care",
+  "makhrajId": 11,
+  "english": "Not the English r. Like the quick tap in Spanish “pero”, or the “tt” in American “butter”.",
+  "steps": [
+   "Lift the tip of your tongue to the ridge behind your upper teeth.",
+   "Tap it once, quickly. Don't roll it several times, and don't curl the tongue back like the English r."
+  ],
+  "feel": "Say “butter” fast: the tap you feel in the middle is close to ر.",
+  "confusedWith": [
+   "ل"
+  ],
+  "name": {
+   "verseKey": "10:1",
+   "text": "الٓر",
+   "audio": "wbw/010_001_001.mp3",
+   "label": "Alif Lām Rā: listen for Rā"
+  },
+  "words": [
+   {
+    "verseKey": "106:3",
+    "position": 2,
+    "text": "رَبَّ",
+    "audio": "wbw/106_003_002.mp3"
+   },
+   {
+    "verseKey": "36:20",
+    "position": 5,
+    "text": "رَجُلٌۭ",
+    "audio": "wbw/036_020_005.mp3"
+   },
+   {
+    "verseKey": "79:28",
+    "position": 1,
+    "text": "رَفَعَ",
+    "audio": "wbw/079_028_001.mp3"
+   }
+  ],
+  "ayat": [
+   "55:17",
+   "88:13"
+  ]
+ },
+ {
+  "letter": "ز",
+  "nameAr": "زاي",
+  "nameEn": "Zāy",
+  "translit": "z",
+  "level": "easy",
+  "makhrajId": 13,
+  "english": "Like “z” in “zoo”.",
+  "steps": [
+   "Bring the tip of your tongue close behind the lower front teeth, teeth nearly closed.",
+   "Push air through with voice: a buzzing whistle."
+  ],
+  "feel": "Fingers on your throat feel a buzz; without it you are saying س.",
+  "confusedWith": [
+   "س",
+   "ذ"
+  ],
+  "name": null,
+  "words": [
+   {
+    "verseKey": "102:2",
+    "position": 2,
+    "text": "زُرْتُمُ",
+    "audio": "wbw/102_002_002.mp3"
+   },
+   {
+    "verseKey": "67:27",
+    "position": 3,
+    "text": "زُلْفَةًۭ",
+    "audio": "wbw/067_027_003.mp3"
+   },
+   {
+    "verseKey": "67:5",
+    "position": 2,
+    "text": "زَيَّنَّا",
+    "audio": "wbw/067_005_002.mp3"
+   }
+  ],
+  "ayat": [
+   "99:1",
+   "36:5"
+  ]
+ },
+ {
+  "letter": "س",
+  "nameAr": "سين",
+  "nameEn": "Sīn",
+  "translit": "s",
+  "level": "easy",
+  "makhrajId": 13,
+  "english": "Like “s” in “sun”.",
+  "steps": [
+   "Tongue tip close behind the lower front teeth, teeth nearly closed.",
+   "Push air through without voice: a clean whistle."
+  ],
+  "feel": "No buzz on your throat. Keep the back of the tongue low, or it turns into ص.",
+  "confusedWith": [
+   "ص",
+   "ث",
+   "ز"
+  ],
+  "name": {
+   "verseKey": "36:1",
+   "text": "يسٓ",
+   "audio": "wbw/036_001_001.mp3",
+   "label": "Yā Sīn: listen for Sīn"
+  },
+  "words": [
+   {
+    "verseKey": "102:3",
+    "position": 2,
+    "text": "سَوْفَ",
+    "audio": "wbw/102_003_002.mp3"
+   },
+   {
+    "verseKey": "36:58",
+    "position": 1,
+    "text": "سَلَـٰمٌۭ",
+    "audio": "wbw/036_058_001.mp3"
+   },
+   {
+    "verseKey": "36:9",
+    "position": 5,
+    "text": "سَدًّۭا",
+    "audio": "wbw/036_009_005.mp3"
+   }
+  ],
+  "ayat": [
+   "84:8",
+   "114:4"
+  ]
+ },
+ {
+  "letter": "ش",
+  "nameAr": "شين",
+  "nameEn": "Shīn",
+  "translit": "sh",
+  "level": "easy",
+  "makhrajId": 7,
+  "english": "Like “sh” in “shoe”.",
+  "steps": [
+   "Raise the middle of your tongue toward the roof of your mouth.",
+   "Let the air spread out across the whole mouth."
+  ],
+  "feel": "Hold a hand in front of your mouth: the air feels wide and spread, not a thin stream.",
+  "confusedWith": [
+   "س",
+   "ج"
+  ],
+  "name": null,
+  "words": [
+   {
+    "verseKey": "113:2",
+    "position": 2,
+    "text": "شَرِّ",
+    "audio": "wbw/113_002_002.mp3"
+   },
+   {
+    "verseKey": "36:12",
+    "position": 10,
+    "text": "شَىْءٍ",
+    "audio": "wbw/036_012_011.mp3"
+   },
+   {
+    "verseKey": "36:55",
+    "position": 6,
+    "text": "شُغُلٍۢ",
+    "audio": "wbw/036_055_006.mp3"
+   }
+  ],
+  "ayat": [
+   "81:5",
+   "80:22"
+  ]
+ },
+ {
+  "letter": "ص",
+  "nameAr": "صاد",
+  "nameEn": "Ṣād",
+  "translit": "ṣ (heavy s)",
+  "level": "new",
+  "makhrajId": 13,
+  "english": "No exact English sound: a heavy, full “s”, a bit like the s in “sod” said with a deep voice.",
+  "steps": [
+   "Make س, then raise the back of your tongue toward the roof of your mouth.",
+   "Keep the lips slightly rounded so the whole mouth feels full."
+  ],
+  "feel": "Say س then ص back to back: with ص you feel the back of the tongue lift and the sound get deeper.",
+  "confusedWith": [
+   "س"
+  ],
+  "name": {
+   "verseKey": "38:1",
+   "text": "صٓ",
+   "audio": "wbw/038_001_001.mp3",
+   "label": "Ṣād"
+  },
+  "words": [
+   {
+    "verseKey": "1:7",
+    "position": 1,
+    "text": "صِرَٰطَ",
+    "audio": "wbw/001_007_001.mp3"
+   },
+   {
+    "verseKey": "78:38",
+    "position": 5,
+    "text": "صَفًّۭا",
+    "audio": "wbw/078_038_005.mp3"
+   },
+   {
+    "verseKey": "80:13",
+    "position": 2,
+    "text": "صُحُفٍۢ",
+    "audio": "wbw/080_013_002.mp3"
+   }
+  ],
+  "ayat": [
+   "100:10",
+   "80:25"
+  ]
+ },
+ {
+  "letter": "ض",
+  "nameAr": "ضاد",
+  "nameEn": "Ḍād",
+  "translit": "ḍ (heavy d)",
+  "level": "new",
+  "makhrajId": 8,
+  "english": "No English sound. It's the letter Arabic is famous for.",
+  "steps": [
+   "Press the side of your tongue (left, right or both) against your upper back teeth.",
+   "Raise the back of the tongue, and release with voice. The sound is full and heavy."
+  ],
+  "feel": "Feel the side of your tongue pressing on your upper molars. If only the tip touches, you are saying د.",
+  "confusedWith": [
+   "د",
+   "ظ"
+  ],
+  "name": null,
+  "words": [
+   {
+    "verseKey": "36:24",
+    "position": 4,
+    "text": "ضَلَـٰلٍۢ",
+    "audio": "wbw/036_024_004.mp3"
+   },
+   {
+    "verseKey": "100:1",
+    "position": 2,
+    "text": "ضَبْحًۭا",
+    "audio": "wbw/100_001_002.mp3"
+   },
+   {
+    "verseKey": "88:6",
+    "position": 6,
+    "text": "ضَرِيعٍۢ",
+    "audio": "wbw/088_006_006.mp3"
+   }
+  ],
+  "ayat": [
+   "55:10",
+   "89:28"
+  ]
+ },
+ {
+  "letter": "ط",
+  "nameAr": "طاء",
+  "nameEn": "Ṭāʾ",
+  "translit": "ṭ (heavy t)",
+  "level": "new",
+  "makhrajId": 12,
+  "english": "No English sound: a heavy, full “t”.",
+  "steps": [
+   "Tongue tip on the back of the upper front teeth, as for ت.",
+   "Raise the back of the tongue, press firmly, and release with no puff."
+  ],
+  "feel": "Hand in front of your mouth: ت gives a light puff, ط gives none. The mouth feels full.",
+  "confusedWith": [
+   "ت"
+  ],
+  "name": {
+   "verseKey": "20:1",
+   "text": "طه",
+   "audio": "wbw/020_001_001.mp3",
+   "label": "Ṭā Hā: listen for Ṭā"
+  },
+  "words": [
+   {
+    "verseKey": "79:16",
+    "position": 6,
+    "text": "طُوًى",
+    "audio": "wbw/079_016_006.mp3"
+   },
+   {
+    "verseKey": "79:17",
+    "position": 5,
+    "text": "طَغَىٰ",
+    "audio": "wbw/079_017_005.mp3"
+   },
+   {
+    "verseKey": "84:19",
+    "position": 4,
+    "text": "طَبَقٍۢ",
+    "audio": "wbw/084_019_004.mp3"
+   }
+  ],
+  "ayat": [
+   "84:19",
+   "36:66"
+  ]
+ },
+ {
+  "letter": "ظ",
+  "nameAr": "ظاء",
+  "nameEn": "Ẓāʾ",
+  "translit": "ẓ (heavy dh)",
+  "level": "new",
+  "makhrajId": 14,
+  "english": "No exact English sound: the “th” of “this”, said heavy and full.",
+  "steps": [
+   "Tongue tip between the teeth, as for ذ.",
+   "Raise the back of the tongue and add voice."
+  ],
+  "feel": "Mirror: tongue tip visible, and the mouth looks fuller than for ذ. Buzz on your throat.",
+  "confusedWith": [
+   "ذ",
+   "ض",
+   "ز"
+  ],
+  "name": null,
+  "words": [
+   {
+    "verseKey": "84:14",
+    "position": 2,
+    "text": "ظَنَّ",
+    "audio": "wbw/084_014_002.mp3"
+   },
+   {
+    "verseKey": "36:56",
+    "position": 4,
+    "text": "ظِلَـٰلٍ",
+    "audio": "wbw/036_056_004.mp3"
+   },
+   {
+    "verseKey": "84:10",
+    "position": 6,
+    "text": "ظَهْرِهِۦ",
+    "audio": "wbw/084_010_006.mp3"
+   }
+  ],
+  "ayat": [
+   "84:14",
+   "84:10"
+  ]
+ },
+ {
+  "letter": "ع",
+  "nameAr": "عين",
+  "nameEn": "ʿAyn",
+  "translit": "ʿ (ʿayn)",
+  "level": "new",
+  "makhrajId": 3,
+  "english": "No English sound. A voiced squeeze in the middle of the throat, like the start of a gag.",
+  "steps": [
+   "Squeeze the middle of your throat, as for ح.",
+   "Add voice while squeezing: the sound is tight and strained, not a clean stop like ء."
+  ],
+  "feel": "Hand on the front of your neck: you feel the throat tighten and buzz. Try saying “a” while gently pushing your chin down.",
+  "confusedWith": [
+   "ء",
+   "ح",
+   "غ"
+  ],
+  "name": {
+   "verseKey": "42:2",
+   "text": "عٓسٓقٓ",
+   "audio": "wbw/042_002_001.mp3",
+   "label": "ʿAyn Sīn Qāf: listen for ʿAyn"
+  },
+  "words": [
+   {
+    "verseKey": "55:39",
+    "position": 4,
+    "text": "عَن",
+    "audio": "wbw/055_039_004.mp3"
+   },
+   {
+    "verseKey": "78:1",
+    "position": 1,
+    "text": "عَمَّ",
+    "audio": "wbw/078_001_001.mp3"
+   },
+   {
+    "verseKey": "102:5",
+    "position": 4,
+    "text": "عِلْمَ",
+    "audio": "wbw/102_005_004.mp3"
+   }
+  ],
+  "ayat": [
+   "105:5",
+   "78:11"
+  ]
+ },
+ {
+  "letter": "غ",
+  "nameAr": "غين",
+  "nameEn": "Ghayn",
+  "translit": "gh",
+  "level": "care",
+  "makhrajId": 4,
+  "english": "Like a soft gargle, or the r in French “Paris”.",
+  "steps": [
+   "Raise the back of your tongue close to the soft palate, as for خ.",
+   "Add voice: the gargle sound."
+  ],
+  "feel": "Fingers under your jaw feel a buzz high up; without it you are saying خ.",
+  "confusedWith": [
+   "خ",
+   "ق",
+   "ع"
+  ],
+  "name": null,
+  "words": [
+   {
+    "verseKey": "1:7",
+    "position": 5,
+    "text": "غَيْرِ",
+    "audio": "wbw/001_007_005.mp3"
+   },
+   {
+    "verseKey": "36:27",
+    "position": 2,
+    "text": "غَفَرَ",
+    "audio": "wbw/036_027_002.mp3"
+   },
+   {
+    "verseKey": "82:6",
+    "position": 4,
+    "text": "غَرَّكَ",
+    "audio": "wbw/082_006_004.mp3"
+   }
+  ],
+  "ayat": [
+   "1:7",
+   "67:12"
+  ]
+ },
+ {
+  "letter": "ف",
+  "nameAr": "فاء",
+  "nameEn": "Fāʾ",
+  "translit": "f",
+  "level": "easy",
+  "makhrajId": 15,
+  "english": "Like “f” in “fun”.",
+  "steps": [
+   "Rest the edges of your upper front teeth on the inner part of your lower lip.",
+   "Push air out gently."
+  ],
+  "feel": "Mirror: upper teeth on lower lip. Hand in front: a soft stream of air.",
+  "confusedWith": [
+   "ث"
+  ],
+  "name": null,
+  "words": [
+   {
+    "verseKey": "36:40",
+    "position": 13,
+    "text": "فِى",
+    "audio": "wbw/036_040_014.mp3"
+   },
+   {
+    "verseKey": "90:13",
+    "position": 1,
+    "text": "فَكُّ",
+    "audio": "wbw/090_013_001.mp3"
+   },
+   {
+    "verseKey": "101:7",
+    "position": 1,
+    "text": "فَهُوَ",
+    "audio": "wbw/101_007_001.mp3"
+   }
+  ],
+  "ayat": [
+   "89:12",
+   "94:7"
+  ]
+ },
+ {
+  "letter": "ق",
+  "nameAr": "قاف",
+  "nameEn": "Qāf",
+  "translit": "q",
+  "level": "new",
+  "makhrajId": 5,
+  "english": "Like “k”, but from much deeper: the back of the tongue against the very back of the mouth.",
+  "steps": [
+   "Raise the furthest back part of your tongue against the soft palate, near the uvula.",
+   "Release it with a deep, full sound."
+  ],
+  "feel": "Hand under your chin, near the throat: ق is felt further back and lower than ك. Say “caw” like a crow, from deep inside.",
+  "confusedWith": [
+   "ك",
+   "غ"
+  ],
+  "name": {
+   "verseKey": "50:1",
+   "text": "قٓ",
+   "audio": "wbw/050_001_001.mp3",
+   "label": "Qāf"
+  },
+  "words": [
+   {
+    "verseKey": "36:79",
+    "position": 1,
+    "text": "قُلْ",
+    "audio": "wbw/036_079_001.mp3"
+   },
+   {
+    "verseKey": "67:9",
+    "position": 3,
+    "text": "قَدْ",
+    "audio": "wbw/067_009_003.mp3"
+   },
+   {
+    "verseKey": "36:19",
+    "position": 8,
+    "text": "قَوْمٌۭ",
+    "audio": "wbw/036_019_010.mp3"
+   }
+  ],
+  "ayat": [
+   "80:26",
+   "84:16"
+  ]
+ },
+ {
+  "letter": "ك",
+  "nameAr": "كاف",
+  "nameEn": "Kāf",
+  "translit": "k",
+  "level": "easy",
+  "makhrajId": 6,
+  "english": "Like “k” in “kite”.",
+  "steps": [
+   "Raise the back of your tongue (a little in front of where ق is made) to the roof of your mouth.",
+   "Release with a light breath."
+  ],
+  "feel": "Say ك then ق: ك is felt further forward in the mouth and sounds lighter.",
+  "confusedWith": [
+   "ق"
+  ],
+  "name": {
+   "verseKey": "19:1",
+   "text": "كٓهيعٓصٓ",
+   "audio": "wbw/019_001_001.mp3",
+   "label": "Kāf Hā Yā ʿAyn Ṣād: listen for Kāf"
+  },
+  "words": [
+   {
+    "verseKey": "36:31",
+    "position": 3,
+    "text": "كَمْ",
+    "audio": "wbw/036_031_003.mp3"
+   },
+   {
+    "verseKey": "36:32",
+    "position": 2,
+    "text": "كُلٌّۭ",
+    "audio": "wbw/036_032_002.mp3"
+   },
+   {
+    "verseKey": "36:82",
+    "position": 9,
+    "text": "كُن",
+    "audio": "wbw/036_082_009.mp3"
+   }
+  ],
+  "ayat": [
+   "94:4",
+   "82:7"
+  ]
+ },
+ {
+  "letter": "ل",
+  "nameAr": "لام",
+  "nameEn": "Lām",
+  "translit": "l",
+  "level": "easy",
+  "makhrajId": 9,
+  "english": "Like “l” in “love” (light), not the dark l of “ball”.",
+  "steps": [
+   "Touch the tip of your tongue to the ridge behind your upper front teeth.",
+   "Let the voice flow around the sides of the tongue."
+  ],
+  "feel": "Hold the l and breathe in: the cool air passes along the sides of your tongue. In “Allah” after a or u it is heavy; elsewhere it stays light.",
+  "confusedWith": [
+   "ر",
+   "ن"
+  ],
+  "name": {
+   "verseKey": "2:1",
+   "text": "الٓمٓ",
+   "audio": "wbw/002_001_001.mp3",
+   "label": "Alif Lām Mīm: listen for Lām"
+  },
+  "words": [
+   {
+    "verseKey": "36:10",
+    "position": 5,
+    "text": "لَمْ",
+    "audio": "wbw/036_010_005.mp3"
+   },
+   {
+    "verseKey": "36:22",
+    "position": 2,
+    "text": "لِىَ",
+    "audio": "wbw/036_022_002.mp3"
+   },
+   {
+    "verseKey": "36:22",
+    "position": 3,
+    "text": "لَآ",
+    "audio": "wbw/036_022_003.mp3"
+   }
+  ],
+  "ayat": [
+   "78:10",
+   "96:4"
+  ]
+ },
+ {
+  "letter": "م",
+  "nameAr": "ميم",
+  "nameEn": "Mīm",
+  "translit": "m",
+  "level": "easy",
+  "makhrajId": 16,
+  "english": "Like “m” in “moon”.",
+  "steps": [
+   "Close both lips softly.",
+   "Hum through your nose."
+  ],
+  "feel": "Pinch your nose while saying مّ: the sound stops, because it comes out through the nose.",
+  "confusedWith": [
+   "ب",
+   "ن"
+  ],
+  "name": {
+   "verseKey": "40:1",
+   "text": "حمٓ",
+   "audio": "wbw/040_001_001.mp3",
+   "label": "Ḥā Mīm: listen for Mīm"
+  },
+  "words": [
+   {
+    "verseKey": "36:11",
+    "position": 3,
+    "text": "مَنِ",
+    "audio": "wbw/036_011_003.mp3"
+   },
+   {
+    "verseKey": "36:12",
+    "position": 6,
+    "text": "مَا",
+    "audio": "wbw/036_012_006.mp3"
+   }
+  ],
+  "ayat": [
+   "79:33",
+   "80:32"
+  ]
+ },
+ {
+  "letter": "ن",
+  "nameAr": "نون",
+  "nameEn": "Nūn",
+  "translit": "n",
+  "level": "easy",
+  "makhrajId": 10,
+  "english": "Like “n” in “noon”.",
+  "steps": [
+   "Touch the tip of your tongue to the ridge behind your upper front teeth.",
+   "Let the sound come out through your nose."
+  ],
+  "feel": "Pinch your nose while saying نّ: the sound stops. That nasal sound is the ghunnah.",
+  "confusedWith": [
+   "م",
+   "ل"
+  ],
+  "name": {
+   "verseKey": "68:1",
+   "text": "نٓ",
+   "audio": "wbw/068_001_001.mp3",
+   "label": "Nūn"
+  },
+  "words": [
+   {
+    "verseKey": "101:11",
+    "position": 1,
+    "text": "نَارٌ",
+    "audio": "wbw/101_011_001.mp3"
+   },
+   {
+    "verseKey": "110:1",
+    "position": 3,
+    "text": "نَصْرُ",
+    "audio": "wbw/110_001_003.mp3"
+   },
+   {
+    "verseKey": "36:12",
+    "position": 2,
+    "text": "نَحْنُ",
+    "audio": "wbw/036_012_002.mp3"
+   }
+  ],
+  "ayat": [
+   "55:62",
+   "55:66"
+  ]
+ },
+ {
+  "letter": "ه",
+  "nameAr": "هاء",
+  "nameEn": "Hāʾ",
+  "translit": "h",
+  "level": "easy",
+  "makhrajId": 2,
+  "english": "Like “h” in “hat”. Always pronounced, even at the end of a word.",
+  "steps": [
+   "Open the throat at its deepest point.",
+   "Breathe out gently, without any squeeze."
+  ],
+  "feel": "Breathe on your hand: soft, warm air. Fingers on the throat feel no squeeze. A squeeze turns it into ح.",
+  "confusedWith": [
+   "ح",
+   "ء"
+  ],
+  "name": {
+   "verseKey": "20:1",
+   "text": "طه",
+   "audio": "wbw/020_001_001.mp3",
+   "label": "Ṭā Hā: listen for Hā"
+  },
+  "words": [
+   {
+    "verseKey": "36:29",
+    "position": 7,
+    "text": "هُمْ",
+    "audio": "wbw/036_029_007.mp3"
+   },
+   {
+    "verseKey": "36:69",
+    "position": 8,
+    "text": "هُوَ",
+    "audio": "wbw/036_069_009.mp3"
+   },
+   {
+    "verseKey": "55:60",
+    "position": 1,
+    "text": "هَلْ",
+    "audio": "wbw/055_060_001.mp3"
+   }
+  ],
+  "ayat": [
+   "91:8",
+   "91:14"
+  ]
+ },
+ {
+  "letter": "و",
+  "nameAr": "واو",
+  "nameEn": "Wāw",
+  "translit": "w",
+  "level": "easy",
+  "makhrajId": 16,
+  "english": "Like “w” in “wet”; as a long vowel, like “oo” in “moon”.",
+  "steps": [
+   "Round your lips, without closing them.",
+   "Voice it: short for و as a consonant, 2 counts as a long vowel."
+  ],
+  "feel": "Mirror: rounded lips, a small opening in the middle.",
+  "confusedWith": [],
+  "name": null,
+  "words": [
+   {
+    "verseKey": "109:6",
+    "position": 3,
+    "text": "وَلِىَ",
+    "audio": "wbw/109_006_003.mp3"
+   },
+   {
+    "verseKey": "111:1",
+    "position": 5,
+    "text": "وَتَبَّ",
+    "audio": "wbw/111_001_005.mp3"
+   },
+   {
+    "verseKey": "113:3",
+    "position": 5,
+    "text": "وَقَبَ",
+    "audio": "wbw/113_003_005.mp3"
+   }
+  ],
+  "ayat": [
+   "85:14",
+   "90:3"
+  ]
+ },
+ {
+  "letter": "ي",
+  "nameAr": "ياء",
+  "nameEn": "Yāʾ",
+  "translit": "y",
+  "level": "easy",
+  "makhrajId": 7,
+  "english": "Like “y” in “yes”; as a long vowel, like “ee” in “see”.",
+  "steps": [
+   "Raise the middle of your tongue toward the roof of your mouth.",
+   "Voice it: short as a consonant, 2 counts as a long vowel."
+  ],
+  "feel": "Say “yes”: you feel the middle of the tongue rise, close to where ج and ش are made.",
+  "confusedWith": [
+   "ج"
+  ],
+  "name": {
+   "verseKey": "36:1",
+   "text": "يسٓ",
+   "audio": "wbw/036_001_001.mp3",
+   "label": "Yā Sīn: listen for Yā"
+  },
+  "words": [
+   {
+    "verseKey": "36:77",
+    "position": 2,
+    "text": "يَرَ",
+    "audio": "wbw/036_077_002.mp3"
+   },
+   {
+    "verseKey": "107:2",
+    "position": 3,
+    "text": "يَدُعُّ",
+    "audio": "wbw/107_002_003.mp3"
+   },
+   {
+    "verseKey": "107:3",
+    "position": 2,
+    "text": "يَحُضُّ",
+    "audio": "wbw/107_003_002.mp3"
+   }
+  ],
+  "ayat": [
+   "83:11",
+   "89:24"
+  ]
+ }
+]
