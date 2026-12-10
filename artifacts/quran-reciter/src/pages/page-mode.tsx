@@ -27,7 +27,7 @@ import {
   type PageStopResult,
   type WaqfSignKind,
 } from "@/lib/waqf";
-import { ReportAiFeedback } from "@/components/report-ai-feedback";
+import { StopRemarkCard } from "@/components/stop-remark-card";
 import { analyseFullPage, type PageAnalysisResult } from "@/lib/page-analysis";
 import { cn } from "@/lib/utils";
 import { TajweedLegend, TajweedText } from "@/components/tajweed-text";
@@ -495,9 +495,24 @@ export default function PageMode() {
                         <span
                           key={w.id}
                           onClick={stop ? () => setSelectedStopId(stop.id) : undefined}
+                          {...(stop
+                            ? {
+                                role: "button",
+                                tabIndex: 0,
+                                "aria-label": `${stop.badge}: open the stop remark`,
+                                "aria-haspopup": "dialog" as const,
+                                onKeyDown: (e: React.KeyboardEvent) => {
+                                  if (e.key === "Enter" || e.key === " ") {
+                                    e.preventDefault();
+                                    setSelectedStopId(stop.id);
+                                  }
+                                },
+                                "data-testid": `word-stop-${w.id}`,
+                              }
+                            : {})}
                           className={cn(
                             "relative inline-flex items-baseline gap-1 rounded-lg px-1.5 py-0.5 font-quran text-[28px] sm:text-[32px] leading-[1.95] transition-colors",
-                            stop && "cursor-pointer",
+                            stop && "cursor-pointer hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent",
                             stop?.id === selectedStopId && "ring-2 ring-accent",
                             wordResult?.status === "wrong" || wordResult?.status === "missed"
                               ? "bg-rose-500/20"
@@ -554,77 +569,34 @@ export default function PageMode() {
 
             {result.failedSegments > 0 && (
               <p className="text-xs text-amber-800 bg-amber-500/10 rounded-xl px-3 py-2">
-                {result.failedSegments} segment(s) could not be analysed; waqf stops are still shown below.
+                {result.failedSegments} segment(s) could not be analysed; the stops found are still marked on the page.
               </p>
             )}
 
             {result.stops.length === 0 ? (
               <p className="text-sm text-muted-foreground">No pauses of 400 ms or more were detected.</p>
             ) : (
-              <div className="space-y-2.5">
-                {result.stops.map((stop) => (
-                  <div
-                    key={stop.id}
-                    className={cn(
-                      "rounded-xl border p-3.5 space-y-1.5 transition-colors",
-                      stop.id === selectedStopId
-                        ? "border-accent bg-accent/10"
-                        : "border-border bg-background/70",
-                    )}
-                    data-testid={`stop-item-${stop.wordId}`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={cn(
-                            "text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full",
-                            stop.color === "green"
-                              ? "bg-emerald-600/15 text-emerald-900"
-                              : stop.color === "amber"
-                                ? "bg-amber-500/20 text-amber-900"
-                                : "bg-rose-600/15 text-rose-900",
-                          )}
-                        >
-                          {stop.badge}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          {stop.verseKey} · Line {stop.lineNumber}
-                        </span>
-                      </div>
-                      <span dir="rtl" className="font-quran text-2xl text-primary leading-none">
-                        {toMushaf(stop.wordText)}
+              <div className="space-y-2" data-testid="stops-summary">
+                <div className="flex flex-wrap gap-2 text-xs">
+                  {(
+                    [
+                      ["green", "good", "bg-emerald-600/15 text-emerald-900"],
+                      ["amber", "note", "bg-amber-500/20 text-amber-900"],
+                      ["red", "to fix", "bg-rose-600/15 text-rose-900"],
+                    ] as const
+                  ).map(([color, label, cls]) => {
+                    const n = result.stops.filter((x) => x.color === color).length;
+                    return n > 0 ? (
+                      <span key={color} className={cn("rounded-full px-2.5 py-1 font-semibold", cls)}>
+                        {n} {label}
                       </span>
-                    </div>
-
-                    <p className="text-sm text-foreground/90 leading-relaxed">{stop.explanation}</p>
-
-                    {stop.qabihSource && (
-                      <p className="text-[11px] text-muted-foreground">Source: {stop.qabihSource}</p>
-                    )}
-
-                    {stop.ibtida && (
-                      <p
-                        className={cn(
-                          "text-xs rounded-lg px-2.5 py-1.5 mt-1",
-                          stop.ibtida.ok
-                            ? "bg-emerald-600/10 text-emerald-900"
-                            : "bg-amber-500/15 text-amber-950 font-medium",
-                        )}
-                      >
-                        {stop.ibtida.message}
-                      </p>
-                    )}
-
-                    <ReportAiFeedback
-                      className="text-muted-foreground"
-                      verseKey={stop.verseKey}
-                      wordPosition={stop.wordPosition}
-                      word={stop.wordText}
-                      mistakeType={stop.ibtida && !stop.ibtida.ok ? "ibtida" : "waqf"}
-                      remark={stop.ibtida && !stop.ibtida.ok ? `${stop.explanation} ${stop.ibtida.message}` : stop.explanation}
-                    />
-                  </div>
-                ))}
+                    ) : null;
+                  })}
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Tap a word marked <span className="font-semibold">Stop</span> on the page to see what the stop and the
+                  restart after it were like.
+                </p>
               </div>
             )}
 
@@ -636,6 +608,11 @@ export default function PageMode() {
             </p>
           </section>
         )}
+
+          {(() => {
+            const sel = result?.stops.find((x) => x.id === selectedStopId);
+            return sel ? <StopRemarkCard stop={sel} onClose={() => setSelectedStopId(null)} /> : null;
+          })()}
 
           <footer className="pt-2 pb-2 text-center text-xs text-muted-foreground">
             Quran text and audio: Quran Foundation
