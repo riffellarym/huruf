@@ -18,6 +18,7 @@ import LessonsPage from "@/pages/lessons";
 import DrillPage from '@/pages/drill';
 import KhatmPage from '@/pages/khatm';
 import AlphabetPage from '@/pages/alphabet';
+import LetterPairPage from '@/pages/letter-pairs';
 import ReadPage from '@/pages/read';
 import ReviewPage from '@/pages/review';
 import ReviewsPage from '@/pages/reviews';
@@ -54,6 +55,7 @@ function Router() {
           <Route path="/page" component={PageMode} />
           <Route path="/khatm" component={KhatmPage} />
           <Route path="/alphabet" component={AlphabetPage} />
+          <Route path="/alphabet/compare/:pair" component={LetterPairPage} />
           <Route path="/alphabet/:letter" component={AlphabetPage} />
           <Route path="/read" component={ReadPage} />
           <Route path="/reviews" component={ReviewsPage} />

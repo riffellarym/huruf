@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useParams } from "wouter";
+import { Link, useParams, useSearch } from "wouter";
 import { ArrowLeft, ChevronLeft, ChevronRight, Hand, Languages, Mic, Pause, Play, Volume2 } from "lucide-react";
 import { getGetVerseQueryKey, useGetVerse } from "@workspace/api-client-react";
 import { MakhrajDiagram } from "@/components/makhraj-diagram";
@@ -17,6 +17,9 @@ import {
 } from "@/lib/alphabet";
 import { mushafOf, toMushaf } from "@/lib/mushaf";
 import { useNearScreen } from "@/lib/use-near-screen";
+import { pairOf, pairId } from "@/lib/letter-pairs";
+import { PairsGrid } from "@/pages/letter-pairs";
+import { LetterPractice } from "@/components/letter-practice";
 import { cn } from "@/lib/utils";
 
 const FOCUS_RING =
@@ -148,6 +151,8 @@ function Section({ title, children, className, testId }: { title: string; childr
 
 function LetterPage({ l }: { l: AlphabetLetter }) {
   const { playing, play } = usePlayer();
+  const [practiceWord, setPracticeWord] = useState(0);
+  useEffect(() => setPracticeWord(0), [l.letter]);
   const forms = letterForms(l.letter);
   const makhraj = getMakhrajById(l.makhrajId);
   const i = ALPHABET.indexOf(l);
@@ -312,14 +317,19 @@ function LetterPage({ l }: { l: AlphabetLetter }) {
               return (
                 <li key={c}>
                   <Link
-                    href={`/alphabet/${encodeURIComponent(c)}`}
+                    href={(() => {
+                      const pr = pairOf(l.letter, c);
+                      return pr ? `/alphabet/compare/${encodeURIComponent(pairId(pr))}` : `/alphabet/${encodeURIComponent(c)}`;
+                    })()}
                     className={cn("min-h-[52px] rounded-2xl border border-border bg-background px-3 inline-flex items-center gap-2.5 hover:bg-secondary", FOCUS_RING)}
                   >
                     <span className="font-quran text-[28px] leading-none">{c}</span>
                     {o && (
                       <span className="text-xs">
                         {o.nameEn}
-                        <span className="block text-[10px] text-muted-foreground">{LEVEL_LABEL[o.level]}</span>
+                        <span className="block text-[10px] text-muted-foreground">
+                          {pairOf(l.letter, c) ? "Compare the two" : LEVEL_LABEL[o.level]}
+                        </span>
                       </span>
                     )}
                   </Link>
@@ -329,6 +339,17 @@ function LetterPage({ l }: { l: AlphabetLetter }) {
           </ul>
         </Section>
       )}
+
+      {/* Practise the letter */}
+      <Section title={`Practise ${l.nameEn}`} testId="section-practice">
+        <p className="text-xs text-muted-foreground">Pick a word, listen, then say it. You'll only hear about what went wrong on {l.letter}.</p>
+        <LetterPractice
+          letter={l.letter}
+          words={l.words.map((w) => ({ verseKey: w.verseKey, position: w.position, text: w.text, audio: w.audio }))}
+          selected={practiceWord}
+          onSelect={setPracticeWord}
+        />
+      </Section>
 
       {/* In the Quran */}
       <Section title={`${l.nameEn} in the Quran`} testId="section-ayat">
@@ -343,6 +364,8 @@ function LetterPage({ l }: { l: AlphabetLetter }) {
 }
 
 function AlphabetIndex() {
+  const search = useSearch();
+  const [tab, setTab] = useState<"letters" | "pairs">(() => (new URLSearchParams(search).get("tab") === "pairs" ? "pairs" : "letters"));
   const [level, setLevel] = useState<LetterLevel | "all">("all");
   const shown = ALPHABET.filter((l) => level === "all" || l.level === level);
   const count = (lv: LetterLevel) => ALPHABET.filter((l) => l.level === lv).length;
@@ -357,6 +380,39 @@ function AlphabetIndex() {
         </p>
       </header>
 
+      <div role="tablist" aria-label="Alphabet sections" className="grid grid-cols-2 gap-1 rounded-2xl bg-muted p-1" data-testid="alphabet-tabs">
+        {(
+          [
+            ["letters", "Letters"],
+            ["pairs", "Similar letters"],
+          ] as const
+        ).map(([t, label]) => (
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            aria-selected={tab === t}
+            onClick={() => {
+              setTab(t);
+              window.history.replaceState(null, "", t === "pairs" ? "?tab=pairs" : window.location.pathname);
+            }}
+            data-testid={`tab-${t}`}
+            className={cn("min-h-[44px] rounded-xl text-sm font-medium", tab === t ? "bg-card shadow-sm" : "text-muted-foreground", FOCUS_RING)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "pairs" ? (
+        <>
+          <p className="text-sm text-muted-foreground">
+            Letters that are easy to mix up: where each comes from, how their qualities differ, short ayat with both, and practice with feedback on each letter.
+          </p>
+          <PairsGrid />
+        </>
+      ) : (
+      <>
       <div role="radiogroup" aria-label="Filter by difficulty" className="flex flex-wrap gap-2" data-testid="filter-level">
         {(["all", "easy", "care", "new"] as const).map((lv) => (
           <button
@@ -395,6 +451,8 @@ function AlphabetIndex() {
           </li>
         ))}
       </ul>
+      </>
+      )}
     </main>
   );
 }
