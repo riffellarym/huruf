@@ -1,5 +1,6 @@
 import type { AnalyzeRecitationResult, WordAnalysis } from "@workspace/api-client-react";
 import { cn } from "@/lib/utils";
+import { hasAdminKey } from "@/lib/analysis-model";
 
 // The app's confidence limits (analysis service env): below these a remark is hidden.
 const LIMIT_LETTERS = 0.7;
@@ -89,7 +90,18 @@ export function WordHeard({ w, compact = false }: { w: WordAnalysis; compact?: b
 /** Admin view under the recitation: what the model heard for every word of the last analysis. */
 export function ModelHeardPanel({ analysis }: { analysis: AnalyzeRecitationResult | null }) {
   const words = analysis?.words.filter((w) => w.inspect) ?? [];
-  if (words.length === 0) return null;
+  if (!hasAdminKey()) return null;
+  if (words.length === 0) {
+    // Admin view is on but there is nothing to show: say which case it is.
+    return (
+      <p className="rounded-xl border border-dashed px-3 py-2 text-[11px] text-muted-foreground" data-testid="status-admin-view">
+        <span className="font-semibold text-foreground">Admin view on.</span>{" "}
+        {analysis
+          ? "The last analysis came back without the admin data (the server did not accept the key, or the request was made before signing in)."
+          : "Record to see what the model heard for every word."}
+      </p>
+    );
+  }
   return (
     <details className="rounded-2xl border border-dashed bg-card/80 p-4" data-testid="panel-model-heard" open>
       <summary className="cursor-pointer text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">

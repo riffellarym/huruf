@@ -236,7 +236,13 @@ router.post("/analyze", async (req, res): Promise<void> => {
   }
 
   req.log.info(
-    { verseKey: parsed.data.verseKey, audioBytesB64: parsed.data.audioBase64.length, engine: parsed.data.engine ?? "default" },
+    {
+      verseKey: parsed.data.verseKey,
+      audioBytesB64: parsed.data.audioBase64.length,
+      engine: parsed.data.engine ?? "default",
+      // admin view: asked for, and whether the key was accepted
+      inspect: parsed.data.inspect === true ? (isAdmin(req.header("x-admin-key")) ? "yes" : "key rejected") : "no",
+    },
     "Forwarding recitation audio to internal Python analysis service",
   );
 

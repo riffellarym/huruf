@@ -45,6 +45,11 @@ function adminKey(): string {
   }
 }
 
+/** True when this tab has the admin key (signed in on the AI reports page). */
+export function hasAdminKey(): boolean {
+  return adminKey() !== "";
+}
+
 /** Extra fields for POST /api/analyze: the chosen model, and on an admin's device the
  * "what the model heard" view (the server checks the key). */
 export function analysisOptions(): { engine: "muaalem" | "hisn"; inspect?: true } {
