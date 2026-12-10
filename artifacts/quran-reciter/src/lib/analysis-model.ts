@@ -33,11 +33,13 @@ export function analysisEngine(): "muaalem" | "hisn" {
   return ANALYSIS_MODELS[getAnalysisModel()].engine;
 }
 
-const ADMIN_KEY = "huruf.adminKey"; // saved by the AI reports page when an admin signs in
+// Saved by the AI reports page when an admin signs in. It keeps it in sessionStorage (this
+// tab only), so sign in there and keep practising in the same tab.
+const ADMIN_KEY = "huruf.adminKey";
 
 function adminKey(): string {
   try {
-    return localStorage.getItem(ADMIN_KEY) ?? "";
+    return sessionStorage.getItem(ADMIN_KEY) || localStorage.getItem(ADMIN_KEY) || "";
   } catch {
     return "";
   }
