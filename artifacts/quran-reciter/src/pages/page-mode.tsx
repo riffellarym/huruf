@@ -13,7 +13,22 @@ import {
   Loader2,
   FlaskConical,
   RefreshCw,
+  Bookmark,
+  Check,
+  Moon,
 } from "lucide-react";
+import { Link } from "wouter";
+import {
+  computeKhatmSchedule,
+  getLocalTodayIso,
+  loadKhatmState,
+  quotaLabel,
+  roundToMark,
+  saveKhatmState,
+  togglePageInPlan,
+  type KhatmState,
+} from "@/lib/khatm-store";
+import { syncPushTodayCompleted } from "@/lib/push-client";
 import {
   startWavRecording,
   type ActiveRecorder,
@@ -77,6 +92,26 @@ export default function PageMode() {
     const p = Number(new URLSearchParams(window.location.search).get("page"));
     return Number.isInteger(p) && p >= 1 && p <= 604 ? p : 1;
   });
+
+  // Ramadan plan: today's quota, mark this page read, bookmark it
+  const [khatm, setKhatm] = useState<KhatmState | null>(null);
+  useEffect(() => {
+    void loadKhatmState().then(setKhatm);
+  }, []);
+  const khatmToday = useMemo(
+    () => (khatm?.plan ? computeKhatmSchedule(khatm.plan, khatm.readPages, []) : null),
+    [khatm],
+  );
+  const saveKhatm = (next: KhatmState) => {
+    setKhatm(next);
+    void saveKhatmState(next);
+    const plan = next.plan;
+    if (plan?.remindersEnabled && plan.pushEndpoint) {
+      const s = computeKhatmSchedule(plan, next.readPages, []);
+      const done = s.todaySchedule.pages.every((p) => Boolean(next.readPages[p.key]));
+      void syncPushTodayCompleted(plan.pushEndpoint, done ? getLocalTodayIso() : null);
+    }
+  };
 
   const pageQ = useQuery({
     queryKey: ["mushaf-page", pageNumber],
@@ -414,6 +449,74 @@ export default function PageMode() {
             ))}
           </div>
         </section>
+
+        {/* Ramadan plan bar */}
+        {khatm?.plan && khatmToday && (() => {
+          const plan = khatm.plan;
+          const today = khatmToday.todaySchedule;
+          const pageRead = roundToMark(plan, khatm.readPages, pageNumber) === null;
+          const inToday = today.pages.some((p) => p.page === pageNumber);
+          const bookmarked = khatm.bookmark?.page === pageNumber;
+          return (
+            <section className="rise rounded-2xl border border-accent/40 bg-secondary/50 p-3 space-y-2.5" data-testid="section-plan-bar">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                <Link href="/khatm" className={cn("inline-flex items-center gap-1.5 font-medium text-primary hover:underline underline-offset-2", FOCUS_RING)}>
+                  <Moon className="h-4 w-4" aria-hidden />
+                  Ramadan plan · Day {today.dayNumber}
+                </Link>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  Today's quota: {quotaLabel(today.pages.length, today.pages.length)} ({today.pageRangeLabel.replace("Pages ", "p. ").replace("Page ", "p. ")}) · {today.readCount} read
+                </span>
+              </div>
+              <div className="h-1.5 rounded-full bg-muted overflow-hidden" aria-hidden>
+                <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${today.pages.length ? Math.round((today.readCount / today.pages.length) * 100) : 0}%` }} />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  aria-pressed={pageRead}
+                  onClick={() => saveKhatm({ ...khatm, readPages: togglePageInPlan(plan, khatm.readPages, pageNumber) })}
+                  data-testid="button-plan-mark-read"
+                  className={cn(
+                    "min-h-[40px] px-3.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 transition-colors",
+                    pageRead ? "bg-emerald-700 text-white" : "bg-primary text-primary-foreground",
+                    FOCUS_RING,
+                  )}
+                >
+                  <Check className="h-4 w-4" aria-hidden />
+                  {pageRead ? `Page ${pageNumber} read` : `Mark page ${pageNumber} read`}
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={bookmarked}
+                  onClick={() => saveKhatm({ ...khatm, bookmark: bookmarked ? null : { page: pageNumber, savedAt: Date.now() } })}
+                  data-testid="button-plan-bookmark"
+                  className={cn(
+                    "min-h-[40px] px-3.5 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5",
+                    bookmarked ? "border-accent bg-accent/20 text-foreground" : "border-border bg-background/70 text-foreground",
+                    FOCUS_RING,
+                  )}
+                >
+                  <Bookmark className={cn("h-4 w-4", bookmarked && "fill-accent text-primary")} aria-hidden />
+                  {bookmarked ? "Bookmarked" : "Bookmark this page"}
+                </button>
+                {khatm.bookmark && !bookmarked && (
+                  <button
+                    type="button"
+                    onClick={() => setPageNumber(khatm.bookmark!.page)}
+                    data-testid="button-go-bookmark"
+                    className={cn("min-h-[40px] px-2 text-xs text-primary underline underline-offset-2", FOCUS_RING)}
+                  >
+                    Go to bookmark (p. {khatm.bookmark.page})
+                  </button>
+                )}
+                {!inToday && today.pages.length > 0 && (
+                  <span className="text-xs text-muted-foreground">Not in today's pages</span>
+                )}
+              </div>
+            </section>
+          );
+        })()}
 
         {/* Mushaf page rendered line by line */}
         <section
