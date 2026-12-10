@@ -1,5 +1,5 @@
 torch
-transformers>=4.55
+transformers>=4.55,<5.16  # quran-muaalem 0.2.2 needs _HIDDEN_STATES_START_POSITION, removed in 5.16.0
 safetensors>=0.4
 faster-whisper>=1.2.1
 levenshtein>=0.25
