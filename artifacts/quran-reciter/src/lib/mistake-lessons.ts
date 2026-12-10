@@ -15,7 +15,7 @@ const NOON_RULE = /ikhf|iqlab|idgh|izh|إخفاء|إقلاب|إدغام|إظها
 // Only "shafawi" marks a meem rule: remarks like iqlab mention a mim but are noon rules.
 const MEEM_RULE = /shafaw|شفو/i;
 
-const baseLetter = (s: string | null | undefined) => (s ?? "").replace(/[^ء-ي]/g, "").charAt(0);
+const baseLetter = (s: string | null | undefined) => (s ?? "").replace(/[^\u0621-\u064A]/g, "").charAt(0);
 
 /** The lesson(s) to review for a mistake, most relevant first. */
 export function lessonsForMistake(m: MistakeLike): LessonLink[] {
