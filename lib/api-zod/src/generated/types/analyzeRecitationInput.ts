@@ -18,4 +18,6 @@ export interface AnalyzeRecitationInput {
   engine?: AnalyzeRecitationInputEngine;
   /** Admin only (x-admin-key header). Adds each word's inspect field. */
   inspect?: boolean;
+  /** A single word practised on its own. It is judged in its connected form (final vowel and tanween said), as in the word-by-word reference recordings, instead of as a stop. */
+  wordMode?: boolean;
 }

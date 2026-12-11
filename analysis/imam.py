@@ -12,6 +12,7 @@
 # missing letter) is a clear mistake (لحن جلي); length, ghunnah, qalqalah and tafkhim are the fine points (لحن خفي).
 # Lengths are judged with ±1 count of tolerance: the teacher model itself is right within ±1 count 95.5 % of the time.
 from dataclasses import dataclass, field
+import re
 import Levenshtein
 from quran_transcript import quran_phonetizer, MoshafAttributes
 
@@ -163,6 +164,46 @@ def expected(words, moshaf=None, riwaya='hafs'):
     return Ref(list(words), ph, spans, units, o.sifat, list(range(len(words))), [], [0], [len(words) - 1], riwaya)
 
 
+# Said after the last word to get its connected form: ح keeps a tanween or nun clear (izhar) and a long
+# vowel natural (no hamza, so no madd munfasil); the word itself is then cut off again.
+CONNECT_AFTER = 'حَقٌّ'
+
+
+def expected_connected(words, moshaf=None, riwaya='hafs'):
+    """expected(), but the last word keeps its connected (wasl) form: its final vowel and tanween are said,
+    as in word-by-word recordings, instead of its pausal form."""
+    # waqf signs and a maddah on the last letter (a madd munfasil before the next word's hamza) only describe
+    # how the word joins its ayah; drop them
+    words = list(words)
+    words[-1] = re.sub('[\u06D6-\u06DC]', '', words[-1])
+    words[-1] = re.sub('\u0653(?=[^\u0621-\u064A\u0671]*$)', '', words[-1])
+    full = expected(words + [CONNECT_AFTER], moshaf, riwaya)
+    n = len(words)
+    cut = full.spans[n - 1][1]
+    # the small meem of an iqlab / idgham (ۢ ۭ) passes through into the script: take it out again (the
+    # phonetizer needs it in the text) and shift the positions after it
+    gone = [i for i, c in enumerate(full.phonemes[:cut]) if c in '\u06E2\u06ED']
+    at = lambda i: i - sum(1 for g in gone if g < i)
+    ph = ''.join(c for i, c in enumerate(full.phonemes[:cut]) if i not in gone)
+    spans = [(at(a), at(b)) for a, b in full.spans[:n]]
+    units = [Unit(at(u.s), at(u.e), u.kind, u.word, u.golden, u.allowed, u.rule, u.char)
+             for u in full.units if u.word < n and u.e <= cut]
+    sifat, total = [], 0
+    for x in full.sifat:
+        if total >= cut: break
+        total += len(x.phonemes)
+        clean = ''.join(c for c in x.phonemes if c not in '\u06E2\u06ED')
+        if clean != x.phonemes:
+            try: x = x.model_copy(update={'phonemes': clean})
+            except AttributeError:
+                try:
+                    import dataclasses
+                    x = dataclasses.replace(x, phonemes=clean)
+                except Exception: pass
+        if x.phonemes: sifat.append(x)
+    return Ref(words, ph, spans, units, sifat, list(range(n)), [], [0], [n - 1], riwaya)
+
+
 def _join(parts):
     """one Ref out of several breaths: (Ref, first passage index) pairs, in the order recited"""
     words, ph, spans, units, sifat, index = [], '', [], [], [], []
@@ -179,15 +220,19 @@ def _join(parts):
                parts[0][0].riwaya if parts else 'hafs')
 
 
-def recited(words, heard, moshaf=None, back=4, margin=3, riwaya='hafs'):
+def recited(words, heard, moshaf=None, back=4, margin=3, riwaya='hafs', connected_end=False):
     """The passage as the reciter actually delivered it: where they stopped (waqf: the word takes its pausal form,
     tanween → alif or silence, ة → ه, silat al-ha' dropped...) and where they started again (ibtida: often a few words
     back). Each breath is judged against its own reference, so a correct stop is not taken for a mistake.
-    Greedy search: split a breath wherever it brings the expected script clearly closer to what was heard."""
+    Greedy search: split a breath wherever it brings the expected script clearly closer to what was heard.
+    connected_end: the last word is said in its connected form (a single word practised on its own, like the
+    word-by-word reference recordings), not as a stop."""
     heard = heard.replace(' ', '')
     cache = {}
     def ref(a, b):
-        if (a, b) not in cache: cache[(a, b)] = expected(words[a:b], moshaf, riwaya)
+        if (a, b) not in cache:
+            make = expected_connected if connected_end and b == len(words) else expected
+            cache[(a, b)] = make(words[a:b], moshaf, riwaya)
         return cache[(a, b)]
     def cost(phr): return Levenshtein.distance(''.join(ref(a, b).phonemes for a, b in phr), heard)
     phr = [(0, len(words))]

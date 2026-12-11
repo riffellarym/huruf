@@ -272,6 +272,8 @@ export function HowToFixPanel({
             verseKey,
             textUthmani: word.textUthmani,
             audioBase64,
+            // one word on its own, like its word-by-word reference: judged in its connected form
+            wordMode: true,
             ...analysisOptions(),
           }),
           signal: controller.signal,

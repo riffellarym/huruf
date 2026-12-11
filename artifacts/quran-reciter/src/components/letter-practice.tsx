@@ -127,7 +127,7 @@ export function LetterPractice({
       const res = await fetch(`${import.meta.env.BASE_URL}api/analyze`, {
         method: "POST",
         headers: analysisHeaders(),
-        body: JSON.stringify({ verseKey: word.verseKey, textUthmani: word.text, audioBase64: await blobToBase64(blob), ...analysisOptions() }),
+        body: JSON.stringify({ verseKey: word.verseKey, textUthmani: word.text, audioBase64: await blobToBase64(blob), wordMode: true, ...analysisOptions() }),
         signal: controller.signal,
       });
       if (!res.ok) throw new Error(String(res.status));

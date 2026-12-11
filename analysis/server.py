@@ -135,6 +135,8 @@ class AnalyzeRequest(BaseModel):
     engine: str | None = None
     # admin view: what the model heard per word, with hidden remarks
     inspect: bool = False
+    # a single word practised on its own: judge its connected form (as in word-by-word recordings)
+    wordMode: bool = False
 
 
 def decode_wav_base64(audio_b64: str) -> np.ndarray:
@@ -447,7 +449,10 @@ def health() -> dict[str, Any]:
 
 @app.post("/analyze")
 def analyze(req: AnalyzeRequest) -> dict[str, Any]:
-    return analyze_audio(decode_wav_base64(req.audioBase64), req.textUthmani, req.verseKey, engine=req.engine, inspect=req.inspect)
+    return analyze_audio(
+        decode_wav_base64(req.audioBase64), req.textUthmani, req.verseKey, engine=req.engine, inspect=req.inspect,
+        word_mode=req.wordMode,
+    )
 
 
 def analyze_audio(
@@ -461,6 +466,7 @@ def analyze_audio(
     heard_override: tuple | None = None,
     debug: bool = False,
     inspect: bool = False,
+    word_mode: bool = False,
 ) -> dict[str, Any]:
     """Analyse 16 kHz mono float audio against its Uthmani text. Thresholds default to the env settings.
 
@@ -501,12 +507,12 @@ def analyze_audio(
     else:
         heard, probs, times, ph_frames, taf_probs = hear(audio, riwaya="hafs")
     inf_ms = (time.perf_counter() - t_inf0) * 1000
-    if engine == "muaalem":
+    if engine == "muaalem" and not word_mode:
         heard, probs, times, ph_frames, taf_probs, runner_up = fix_muaalem_pausal_ta(
             spoken_words, (heard, probs, times, ph_frames, taf_probs, runner_up)
         )
 
-    ref = imam.recited(spoken_words, heard, riwaya="hafs")
+    ref = imam.recited(spoken_words, heard, riwaya="hafs", connected_end=word_mode)
     jali_limit = (
         min_prob_jali if min_prob_jali is not None
         else MIN_PROB_JALI_MUAALEM if engine == "muaalem" else MIN_PROB_JALI

@@ -56,8 +56,15 @@ def analyze_inspect(verse_key: str, text_uthmani: str, audio_base64: str, api_ke
     return _analyze(verse_key, text_uthmani, audio_base64, api_key, engine or server.DEFAULT_ENGINE, inspect=True)
 
 
+def analyze_word(verse_key: str, text_uthmani: str, audio_base64: str, api_key: str, engine: str) -> str:
+    """A single word practised on its own: judged in its connected form (its final vowel and tanween said),
+    the way the word-by-word reference recordings say it."""
+    return _analyze(verse_key, text_uthmani, audio_base64, api_key, engine or server.DEFAULT_ENGINE, word_mode=True)
+
+
 def _analyze(
-    verse_key: str, text_uthmani: str, audio_base64: str, api_key: str, engine: str, inspect: bool = False
+    verse_key: str, text_uthmani: str, audio_base64: str, api_key: str, engine: str, inspect: bool = False,
+    word_mode: bool = False,
 ) -> str:
     if API_KEY and api_key != API_KEY:
         raise gr.Error("Unauthorized")
@@ -76,7 +83,7 @@ def _analyze(
 
                 result = server.analyze_audio(
                     audio, req.textUthmani, req.verseKey, engine="muaalem",
-                    heard_override=muaalem_backend.decode(len(audio), *raw), inspect=inspect,
+                    heard_override=muaalem_backend.decode(len(audio), *raw), inspect=inspect, word_mode=word_mode,
                 )
             except HTTPException:
                 raise
@@ -85,7 +92,7 @@ def _analyze(
         if result is None:
             result = server.analyze_audio(
                 server.decode_wav_base64(req.audioBase64), req.textUthmani, req.verseKey, engine="hisn",
-                inspect=inspect,
+                inspect=inspect, word_mode=word_mode,
             )
     except HTTPException as exc:
         raise gr.Error(str(exc.detail))
@@ -288,6 +295,12 @@ with gr.Blocks(title="HURUF analysis") as demo:
         inputs=[verse_key, text_uthmani, audio_base64, api_key, analyze_engine],
         outputs=output,
         api_name="analyze_inspect",
+    )
+    gr.Button("Analyse a single word (connected form)").click(
+        analyze_word,
+        inputs=[verse_key, text_uthmani, audio_base64, api_key, analyze_engine],
+        outputs=output,
+        api_name="analyze_word",
     )
     gr.Button("GPU check").click(gpu_check, outputs=output, api_name="gpu_check")
     with gr.Accordion("Accuracy check (admin)", open=False):
