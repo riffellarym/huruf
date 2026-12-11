@@ -205,7 +205,8 @@ function letterQuestions(letters: AlphabetLetter[]): QuizQuestion[] {
       ...options({ label: l.nameEn }, near.map((x) => ({ label: x.nameEn }))),
       explain: `${l.letter} is ${l.nameEn} (${l.nameAr}), sound: ${l.translit}.`,
     });
-    if (l.letter !== "ا" && l.words[0]) {
+    // not ا (never starts a word) or ء (أَنَّ sounds like it starts with a vowel)
+    if (l.letter !== "ا" && l.letter !== "ء" && l.words[0]) {
       qs.push({
         id: `listen-${l.letter}`,
         prompt: "Listen. Which letter does this word start with?",
