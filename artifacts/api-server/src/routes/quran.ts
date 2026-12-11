@@ -252,6 +252,7 @@ router.post("/analyze", async (req, res): Promise<void> => {
       textUthmani: parsed.data.textUthmani,
       audioBase64: parsed.data.audioBase64,
       engine: parsed.data.engine,
+      wordMode: parsed.data.wordMode === true,
       // the admin view of what the model heard: only with a valid admin key
       inspect: parsed.data.inspect === true && isAdmin(req.header("x-admin-key")),
     });

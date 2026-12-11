@@ -113,7 +113,8 @@ export const AnalyzeRecitationBody = zod.object({
   "textUthmani": zod.string().min(analyzeRecitationBodyTextUthmaniMin),
   "audioBase64": zod.string().min(analyzeRecitationBodyAudioBase64Min),
   "engine": zod.enum(['muaalem', 'hisn']).optional().describe('The learner\'s feedback model. muaalem = Accurate (slower), hisn = Fast. Omitted = the analysis service\'s default.'),
-  "inspect": zod.boolean().optional().describe('Admin only (x-admin-key header). Adds each word\'s inspect field.')
+  "inspect": zod.boolean().optional().describe('Admin only (x-admin-key header). Adds each word\'s inspect field.'),
+  "wordMode": zod.boolean().optional().describe('A single word practised on its own. It is judged in its connected form (final vowel and tanween said), as in the word-by-word reference recordings, instead of as a stop.')
 })
 
 export const AnalyzeRecitationResponse = zod.object({

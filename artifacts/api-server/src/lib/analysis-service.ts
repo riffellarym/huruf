@@ -65,8 +65,13 @@ async function analyzeViaSpace(payload: AnalyzePayload): Promise<unknown> {
       body: JSON.stringify({ data }),
       signal,
     });
-  let api = payload.inspect ? "analyze_inspect" : payload.engine ? "analyze_with" : "analyze";
+  let api = payload.wordMode ? "analyze_word" : payload.inspect ? "analyze_inspect" : payload.engine ? "analyze_with" : "analyze";
   let start = await post(api, api === "analyze" ? base : [...base, payload.engine ?? ""]);
+  if (start.status === 404 && api === "analyze_word") {
+    // a Space without word mode yet: judge the word as before
+    api = "analyze_with";
+    start = await post(api, [...base, payload.engine ?? ""]);
+  }
   if (start.status === 404 && api === "analyze_inspect") {
     api = "analyze_with";
     start = await post(api, [...base, payload.engine ?? ""]);
@@ -193,6 +198,8 @@ export interface AnalyzePayload {
   engine?: "muaalem" | "hisn";
   /** Admin view: add what the model heard per word (the route checks the admin key). */
   inspect?: boolean;
+  /** A single word on its own, judged in its connected form (like the word-by-word references). */
+  wordMode?: boolean;
 }
 
 export async function analyzeRecitationViaPython(payload: AnalyzePayload): Promise<unknown> {
