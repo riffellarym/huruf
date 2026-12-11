@@ -6,7 +6,7 @@
   "mark": "َ",
   "group": "short",
   "looks": "A small slanted line above the letter.",
-  "sound": "A short “a”, as in “cat”. After a heavy letter, such as ص or ط, it sounds deeper, closer to the “u” in “but”.",
+  "sound": "A short “a”: the a of “father”, said quickly. Keep it open and clear, never flattened like the a in “cat”. After a heavy letter, such as ص or ط, it sounds fuller and deeper.",
   "mouth": "Open your mouth a little, jaw dropping slightly. One count only.",
   "mushaf": "Same in every Mushaf.",
   "chars": [
@@ -40,8 +40,8 @@
   "mark": "ِ",
   "group": "short",
   "looks": "A small slanted line below the letter.",
-  "sound": "A short “i”, as in “sit”.",
-  "mouth": "Lower jaw slightly, lips spread a little, as if starting a small smile. One count only.",
+  "sound": "A short “ee”: the ee of “see”, said quickly. Keep it clean and tight, not the relaxed i of “sit”.",
+  "mouth": "Lower your jaw slightly and spread your lips a little, like a small smile. One count only.",
   "mushaf": "Same in every Mushaf.",
   "chars": [
    "ِ"
@@ -74,8 +74,8 @@
   "mark": "ُ",
   "group": "short",
   "looks": "A small waw shape above the letter.",
-  "sound": "A short “u”, as in “put”.",
-  "mouth": "Round your lips, as if about to whistle. One count only. Don't turn it into “o”.",
+  "sound": "A short “oo”: the oo of “food”, said quickly, lips rounded. Not the relaxed u of “put”, and never an “o”.",
+  "mouth": "Round your lips well, as if about to whistle. One count only. Don't let it drift into “o”.",
   "mushaf": "Same in every Mushaf.",
   "chars": [
    "ُ"
@@ -155,12 +155,6 @@
     "position": 1,
     "text": "رَّبِّ",
     "audio": "wbw/078_037_001.mp3"
-   },
-   {
-    "verseKey": "104:1",
-    "position": 2,
-    "text": "لِّكُلِّ",
-    "audio": "wbw/104_001_002.mp3"
    },
    {
     "verseKey": "78:36",
