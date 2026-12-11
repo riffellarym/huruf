@@ -15,4 +15,4 @@ jobs:
           HF_SPACE: ${{ vars.HF_SPACE }}
           ANALYSIS_API_KEY: ${{ secrets.ANALYSIS_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: python scripts/probe_candidates.py
+        run: python scripts/probe_mudud.py
