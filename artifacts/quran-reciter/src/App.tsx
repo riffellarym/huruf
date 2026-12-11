@@ -23,6 +23,9 @@ import LetterPairPage from '@/pages/letter-pairs';
 import ReadPage from '@/pages/read';
 import ReviewPage from '@/pages/review';
 import ReviewsPage from '@/pages/reviews';
+import AccountPage from '@/pages/account';
+import TeacherPage from '@/pages/teacher';
+import { SyncRunner } from '@/lib/auth';
 import {
   Redirect,
   Route,
@@ -38,6 +41,7 @@ function Router() {
     // Keep a shared shell (sidebar, navbar) outside the boundary so it
     // survives a page crash.
     <AppShell>
+      <SyncRunner />
       <RoutedErrorBoundary>
         <Switch>
           <Route path="/" component={Practice} />
@@ -62,6 +66,8 @@ function Router() {
           <Route path="/read" component={ReadPage} />
           <Route path="/reviews" component={ReviewsPage} />
           <Route path="/review/:id" component={ReviewPage} />
+          <Route path="/account" component={AccountPage} />
+          <Route path="/teacher" component={TeacherPage} />
           <Route component={NotFound} />
         </Switch>
       </RoutedErrorBoundary>

@@ -14,7 +14,10 @@ import {
   Target,
   FlaskConical,
   GraduationCap,
+  School,
+  UserCircle2,
 } from "lucide-react";
+import { ROLE_LABEL, useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { AnalysisModelSetting } from "@/components/analysis-model-setting";
 
@@ -103,6 +106,41 @@ const NAV_ITEMS: NavItem[] = [
     match: (loc) => loc === "/reviews" || loc.startsWith("/review/"),
   },
 ];
+
+function AccountLinks({ location }: { location: string }) {
+  const { user, accountsEnabled } = useAuth();
+  if (!accountsEnabled) return null;
+  const isTeacher = user?.role === "teacher" || user?.role === "admin";
+  const row = (href: string, label: string, hint: string, Icon: typeof BookOpen, testid: string) => {
+    const active = location === href;
+    return (
+      <Link
+        href={href}
+        aria-current={active ? "page" : undefined}
+        data-testid={testid}
+        className={cn(
+          "min-h-[48px] px-3.5 py-2 rounded-2xl flex items-center gap-3 transition-colors",
+          active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary/80",
+          FOCUS_RING,
+        )}
+      >
+        <Icon className={cn("h-5 w-5 shrink-0", active ? "text-accent" : "text-primary/80")} aria-hidden />
+        <span className="min-w-0">
+          <span className="block text-sm font-medium leading-tight truncate">{label}</span>
+          <span className={cn("block text-[11px] truncate", active ? "text-primary-foreground/75" : "text-muted-foreground")}>{hint}</span>
+        </span>
+      </Link>
+    );
+  };
+  return (
+    <div className="px-3 pt-3 pb-1 border-t border-border/70 space-y-1">
+      {user
+        ? row("/account", user.name, `${ROLE_LABEL[user.role]} · progress saved`, UserCircle2, "nav-account")
+        : row("/account", "Sign in", "Save your progress to an account", UserCircle2, "nav-account")}
+      {isTeacher && row("/teacher", "My classes", "Your students' progress", School, "nav-teacher")}
+    </div>
+  );
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [location] = useLocation();
@@ -221,6 +259,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           );
         })}
       </nav>
+
+      <AccountLinks location={location} />
 
       <div className="px-5 pt-4 border-t border-border/70">
         <AnalysisModelSetting />

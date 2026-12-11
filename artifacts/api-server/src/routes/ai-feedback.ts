@@ -59,7 +59,7 @@ router.post("/ai-feedback", async (req, res): Promise<void> => {
 
 // Admin only (ADMIN_KEY): list and decide reports
 router.get("/ai-feedback", async (req, res): Promise<void> => {
-  if (!isAdmin(req.header("x-admin-key"))) {
+  if (!(isAdmin(req.header("x-admin-key")) || req.user?.role === "admin")) {
     res.status(403).json({ error: "Admin key required.", code: "FORBIDDEN" });
     return;
   }
@@ -76,7 +76,7 @@ router.get("/ai-feedback", async (req, res): Promise<void> => {
 
 router.post("/ai-feedback/:id/status", async (req, res): Promise<void> => {
   const b = (req.body ?? {}) as Record<string, unknown>;
-  if (!isAdmin(req.header("x-admin-key"))) {
+  if (!(isAdmin(req.header("x-admin-key")) || req.user?.role === "admin")) {
     res.status(403).json({ error: "Admin key required.", code: "FORBIDDEN" });
     return;
   }
