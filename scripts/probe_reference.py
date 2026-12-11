@@ -17,6 +17,20 @@ token = os.environ.get("HF_TOKEN") or None
 try: c = Client(os.environ["HF_SPACE"], token=token)
 except TypeError: c = Client(os.environ["HF_SPACE"], hf_token=token)
 key = os.environ["ANALYSIS_API_KEY"]
+import time
+for attempt in range(40):  # wait for the Space to have the word-mode endpoint
+    try:
+        c = Client(os.environ["HF_SPACE"], token=token) if True else None
+        if "/analyze_word" in str(c.view_api(return_format="dict", print_info=False)):
+            break
+    except TypeError:
+        c = Client(os.environ["HF_SPACE"], hf_token=token)
+        if "/analyze_word" in str(c.view_api(return_format="dict", print_info=False)): break
+    except Exception as e:
+        print("waiting for the Space:", e)
+    time.sleep(30)
+else:
+    raise SystemExit("Space has no analyze_word endpoint")
 out = []
 for tag, w in items:
     k = (w["verseKey"], w["position"])
@@ -31,7 +45,7 @@ for tag, w in items:
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "/tmp/w.mp3", "-ar", "16000", "-ac", "1", "/tmp/w.wav"], check=True)
     b64 = base64.b64encode(open("/tmp/w.wav", "rb").read()).decode()
     try:
-        r = json.loads(c.predict(w["verseKey"], w["text"], b64, key, "muaalem", api_name="/analyze_inspect"))
+        r = json.loads(c.predict(w["verseKey"], w["text"], b64, key, "muaalem", api_name="/analyze_word"))
     except Exception as e:
         print("ERR", tag, w["text"], e); continue
     ws = r.get("words", [])
