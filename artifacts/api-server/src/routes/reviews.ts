@@ -1,9 +1,11 @@
 import { Router, type IRouter } from "express";
+import { teachersOfLearner } from "../lib/accounts";
 import {
   REVIEW_TTL_DAYS,
   createReview,
   getReview,
   getReviewAudio,
+  markRequestSeen,
   reviewsConfigured,
   saveTeacherReview,
   type TeacherStatus,
@@ -50,8 +52,29 @@ router.post("/reviews", async (req, res): Promise<void> => {
     return;
   }
 
+  // signed in: the request can go straight to a teacher of one of their classes, or to any HURUF teacher
+  let teacherId: number | null = null;
+  let openToAll = false;
+  const sendTo = typeof b["sendTo"] === "string" ? (b["sendTo"] as string) : "";
+  if (sendTo && !req.user) {
+    res.status(401).json({ error: "Sign in to send this to a teacher.", code: "SIGN_IN" });
+    return;
+  }
+  if (sendTo === "any") openToAll = true;
+  else if (sendTo.startsWith("teacher:")) {
+    const id = Number(sendTo.slice(8));
+    if (!(await teachersOfLearner(req.user!.id)).some((t) => t.id === id)) {
+      res.status(400).json({ error: "You can send requests to the teachers of your classes.", code: "BAD_TEACHER" });
+      return;
+    }
+    teacherId = id;
+  }
+
   try {
     const created = await createReview({
+      learnerId: req.user?.id ?? null,
+      teacherId,
+      openToAll,
       verseKey,
       textUthmani,
       words,
@@ -83,6 +106,7 @@ router.get("/reviews/:id", async (req, res): Promise<void> => {
       res.status(404).json({ error: "This review link has expired or doesn't exist.", code: "NOT_FOUND" });
       return;
     }
+    if (req.user && review.review) await markRequestSeen(id, req.user.id);
     res.json(review);
   } catch (err) {
     req.log.error({ err: err instanceof Error ? err.message : String(err) }, "Loading review failed");
@@ -133,11 +157,17 @@ router.put("/reviews/:id/review", async (req, res): Promise<void> => {
     return;
   }
   try {
-    const result = await saveTeacherReview(id, key, {
-      reviewerName: str(b["reviewerName"], 80),
-      overall: str(b["overall"], 2000) ?? "",
-      words,
-    });
+    const teacher = req.user && (req.user.role === "teacher" || req.user.role === "admin") ? req.user : null;
+    const result = await saveTeacherReview(
+      id,
+      key,
+      {
+        reviewerName: str(b["reviewerName"], 80) ?? teacher?.name ?? null,
+        overall: str(b["overall"], 2000) ?? "",
+        words,
+      },
+      teacher?.id ?? null,
+    );
     if (result === "ok") res.json({ ok: true });
     else if (result === "forbidden") res.status(403).json({ error: "This teacher link isn't valid.", code: "FORBIDDEN" });
     else if (result === "not_found") res.status(404).json({ error: "This review link has expired.", code: "NOT_FOUND" });

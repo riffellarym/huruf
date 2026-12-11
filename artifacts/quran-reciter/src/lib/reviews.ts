@@ -31,6 +31,7 @@ export interface PublicReview {
   learnerNote: string | null;
   createdAt: string;
   expiresAt: string;
+  audioExpired?: boolean;
   review: TeacherReview | null;
 }
 
@@ -108,6 +109,8 @@ export async function createReview(input: {
   audioBase64: string;
   aiResult: unknown;
   learnerNote: string;
+  /** signed in: "teacher:<id>" or "any" sends it to a teacher's inbox */
+  sendTo?: string;
 }): Promise<MyReview> {
   const res = await fetch(api("reviews"), {
     method: "POST",

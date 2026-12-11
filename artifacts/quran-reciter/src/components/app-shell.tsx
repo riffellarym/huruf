@@ -16,8 +16,11 @@ import {
   GraduationCap,
   School,
   UserCircle2,
+  MessageCircle,
+  ClipboardList,
 } from "lucide-react";
 import { ROLE_LABEL, useAuth } from "@/lib/auth";
+import { useInboxCounts } from "@/lib/inbox";
 import { cn } from "@/lib/utils";
 import { AnalysisModelSetting } from "@/components/analysis-model-setting";
 
@@ -31,6 +34,22 @@ interface NavItem {
   icon: typeof BookOpen;
   badge?: string;
   match: (location: string) => boolean;
+}
+
+function CountBadge({ n, active }: { n: number; active?: boolean }) {
+  if (!n) return null;
+  return (
+    <span
+      className={cn(
+        "ml-auto min-w-5 h-5 px-1.5 rounded-full text-[11px] font-semibold grid place-items-center shrink-0",
+        active ? "bg-accent text-accent-foreground" : "bg-accent text-accent-foreground",
+      )}
+      aria-label={`${n} new`}
+      data-testid="nav-count"
+    >
+      {n > 99 ? "99+" : n}
+    </span>
+  );
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -100,19 +119,20 @@ const NAV_ITEMS: NavItem[] = [
   },
   {
     href: "/reviews",
-    label: "Teacher reviews",
-    description: "Corrections from your teacher",
+    label: "My corrections",
+    description: "Answers from your teachers",
     icon: GraduationCap,
-    match: (loc) => loc === "/reviews" || loc.startsWith("/review/"),
+    match: (loc) => loc === "/reviews" || (loc.startsWith("/review/") && !window.location.search.includes("k=")),
   },
 ];
 
 function AccountLinks({ location }: { location: string }) {
   const { user, accountsEnabled } = useAuth();
+  const counts = useInboxCounts();
   if (!accountsEnabled) return null;
   const isTeacher = user?.role === "teacher" || user?.role === "admin";
-  const row = (href: string, label: string, hint: string, Icon: typeof BookOpen, testid: string) => {
-    const active = location === href;
+  const row = (href: string, label: string, hint: string, Icon: typeof BookOpen, testid: string, count = 0) => {
+    const active = location === href || (href === "/messages" && location.startsWith("/messages/"));
     return (
       <Link
         href={href}
@@ -129,6 +149,7 @@ function AccountLinks({ location }: { location: string }) {
           <span className="block text-sm font-medium leading-tight truncate">{label}</span>
           <span className={cn("block text-[11px] truncate", active ? "text-primary-foreground/75" : "text-muted-foreground")}>{hint}</span>
         </span>
+        <CountBadge n={count} active={active} />
       </Link>
     );
   };
@@ -137,6 +158,8 @@ function AccountLinks({ location }: { location: string }) {
       {user
         ? row("/account", user.name, `${ROLE_LABEL[user.role]} · progress saved`, UserCircle2, "nav-account")
         : row("/account", "Sign in", "Save your progress to an account", UserCircle2, "nav-account")}
+      {user && row("/messages", "Messages", "Your teacher and classmates", MessageCircle, "nav-messages", counts.messages)}
+      {isTeacher && row("/teacher/requests", "Correction requests", "Recordings to check", ClipboardList, "nav-requests", counts.waitingRequests)}
       {isTeacher && row("/teacher", "My classes", "Your students' progress", School, "nav-teacher")}
     </div>
   );
@@ -145,6 +168,7 @@ function AccountLinks({ location }: { location: string }) {
 export function AppShell({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const counts = useInboxCounts();
 
   // Close mobile drawer whenever route changes
   useEffect(() => {
@@ -255,6 +279,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   {item.description}
                 </p>
               </div>
+              {item.href === "/reviews" && <CountBadge n={counts.newAnswers} active={active} />}
             </Link>
           );
         })}

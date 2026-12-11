@@ -25,6 +25,8 @@ import ReviewPage from '@/pages/review';
 import ReviewsPage from '@/pages/reviews';
 import AccountPage from '@/pages/account';
 import TeacherPage from '@/pages/teacher';
+import TeacherRequestsPage from '@/pages/teacher-requests';
+import MessagesPage from '@/pages/messages';
 import { SyncRunner } from '@/lib/auth';
 import {
   Redirect,
@@ -68,6 +70,9 @@ function Router() {
           <Route path="/review/:id" component={ReviewPage} />
           <Route path="/account" component={AccountPage} />
           <Route path="/teacher" component={TeacherPage} />
+          <Route path="/teacher/requests" component={TeacherRequestsPage} />
+          <Route path="/messages" component={MessagesPage} />
+          <Route path="/messages/:userId" component={MessagesPage} />
           <Route component={NotFound} />
         </Switch>
       </RoutedErrorBoundary>

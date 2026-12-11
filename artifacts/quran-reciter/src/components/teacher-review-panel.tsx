@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { Check, Copy, GraduationCap, Loader2, Share2, AlertCircle } from "lucide-react";
 import type { AnalyzeRecitationResult } from "@workspace/api-client-react";
+import { useQuery } from "@tanstack/react-query";
+import { apiJson, useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import {
   createReview,
@@ -66,6 +68,17 @@ export function TeacherReviewPanel({ verseKey, textUthmani, recording, analysis 
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<MyReview | null>(null);
   const [existing, setExisting] = useState<MyReview[]>([]);
+  const { user } = useAuth();
+  const teachersQ = useQuery({
+    queryKey: ["my-teachers", user?.id],
+    queryFn: () => apiJson<{ teachers: Array<{ id: number; name: string; className: string }> }>("corrections/teachers"),
+    enabled: Boolean(user),
+  });
+  const teachers = teachersQ.data?.teachers ?? [];
+  // "teacher:<id>", "any" (any HURUF teacher) or "link" (a link to send yourself)
+  const [sendTo, setSendTo] = useState<string>("");
+  const target = sendTo || (!user ? "link" : teachers[0] ? `teacher:${teachers[0].id}` : "any");
+  const [sentTo, setSentTo] = useState<string | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -78,6 +91,7 @@ export function TeacherReviewPanel({ verseKey, textUthmani, recording, analysis 
   useEffect(() => {
     setExisting(loadMyReviews().filter((r) => r.verseKey === verseKey));
     setCreated(null);
+    setSentTo(null);
     setOpen(false);
   }, [verseKey]);
 
@@ -103,7 +117,11 @@ export function TeacherReviewPanel({ verseKey, textUthmani, recording, analysis 
         audioBase64,
         aiResult: analysis ?? null,
         learnerNote: note.trim(),
+        ...(target !== "link" ? { sendTo: target } : {}),
       });
+      setSentTo(
+        target === "link" ? null : target === "any" ? "any HURUF teacher" : (teachers.find((t) => `teacher:${t.id}` === target)?.name ?? "your teacher"),
+      );
       setCreated(mine);
       setExisting(loadMyReviews().filter((r) => r.verseKey === verseKey));
     } catch (err) {
@@ -145,12 +163,51 @@ export function TeacherReviewPanel({ verseKey, textUthmani, recording, analysis 
       {open && !created && (
         <div className="space-y-3">
           <p className="text-sm font-medium">Ask a teacher to review this recording</p>
-          <p className="text-xs text-muted-foreground">
-            You'll get a private link to send to your teacher. They can listen, mark words and write corrections, and
-            you'll see them here. No account needed.
-          </p>
+          {user ? (
+            <fieldset className="space-y-1.5" data-testid="send-to">
+              <legend className="text-xs font-medium">Send it to</legend>
+              {[
+                ...teachers.map((t) => ({ v: `teacher:${t.id}`, label: t.name, hint: `Your teacher in ${t.className}` })),
+                { v: "any", label: "Any HURUF teacher", hint: "The first available teacher answers" },
+                { v: "link", label: "Get a link", hint: "Send it yourself to someone outside HURUF" },
+              ].map((o) => (
+                <label
+                  key={o.v}
+                  className={cn(
+                    "flex items-start gap-2.5 rounded-xl border px-3 py-2 text-sm cursor-pointer",
+                    target === o.v ? "border-primary/50 bg-primary/5" : "border-border bg-background",
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="send-to"
+                    value={o.v}
+                    checked={target === o.v}
+                    onChange={() => setSendTo(o.v)}
+                    className="mt-1 accent-[hsl(var(--primary))]"
+                    data-testid={`send-to-${o.v.replace(":", "-")}`}
+                  />
+                  <span>
+                    <span className="block font-medium">{o.label}</span>
+                    <span className="block text-[11px] text-muted-foreground">{o.hint}</span>
+                  </span>
+                </label>
+              ))}
+              {teachers.length === 0 && (
+                <p className="text-[11px] text-muted-foreground">
+                  To send it to your own teacher, join their class with the code they give you (Account page).
+                </p>
+              )}
+            </fieldset>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              You'll get a private link to send to your teacher. They can listen, mark words and write corrections, and
+              you'll see them here. No account needed.{" "}
+              <Link href="/account" className="text-primary underline underline-offset-2">Sign in</Link> to send it straight to your teacher instead.
+            </p>
+          )}
           <label className="block text-xs font-medium" htmlFor="review-note">
-            Message for your teacher (optional)
+            Your question for the teacher (optional)
           </label>
           <textarea
             id="review-note"
@@ -171,7 +228,7 @@ export function TeacherReviewPanel({ verseKey, textUthmani, recording, analysis 
               data-testid="checkbox-review-consent"
             />
             <span>
-              I agree to upload this recording. It's kept for 14 days so my teacher can listen, and anyone with the link
+              I agree to upload this recording. It's kept for 14 days so a teacher can listen, and anyone with its link
               can hear it. If you're under 18, ask a parent or guardian first.
             </span>
           </label>
@@ -192,7 +249,7 @@ export function TeacherReviewPanel({ verseKey, textUthmani, recording, analysis 
               )}
             >
               {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-              Create review link
+              {target === "link" ? "Create review link" : "Send to teacher"}
             </button>
             <button
               type="button"
@@ -205,7 +262,19 @@ export function TeacherReviewPanel({ verseKey, textUthmani, recording, analysis 
         </div>
       )}
 
-      {created && links && (
+      {created && sentTo && (
+        <div className="space-y-1.5" data-testid="panel-review-sent">
+          <p className="text-sm font-medium text-emerald-800 flex items-center gap-2">
+            <Check className="h-4 w-4" aria-hidden /> Sent to {sentTo}
+          </p>
+          <p className="text-xs text-muted-foreground">Their corrections will appear in My corrections, and you'll see a badge in the menu.</p>
+          <Link href="/reviews" className="inline-flex text-xs font-medium text-primary underline underline-offset-2" data-testid="link-my-corrections">
+            Open My corrections
+          </Link>
+        </div>
+      )}
+
+      {created && links && !sentTo && (
         <div className="space-y-3" data-testid="panel-review-links">
           <p className="text-sm font-medium text-emerald-800">Review link ready</p>
           <div className="space-y-1.5">

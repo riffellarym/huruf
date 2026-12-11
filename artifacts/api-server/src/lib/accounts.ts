@@ -364,3 +364,16 @@ export async function classStudents(classId: number, viewer: User) {
   }
   return { id: cls[0].id as number, name: cls[0].name as string, code: cls[0].code as string, students };
 }
+
+/** Teachers of the classes a learner is in (whom they can send a correction request to). */
+export async function teachersOfLearner(learnerId: number): Promise<Array<{ id: number; name: string; className: string }>> {
+  const pool = await getPool();
+  if (!pool) return [];
+  const { rows } = await pool.query(
+    `SELECT DISTINCT ON (u.id) u.id, u.name, c.name AS class_name FROM class_members m
+       JOIN classes c ON c.id = m.class_id JOIN users u ON u.id = c.teacher_id
+      WHERE m.user_id = $1 AND u.id <> $1 ORDER BY u.id, c.created_at`,
+    [learnerId],
+  );
+  return rows.map((r) => ({ id: r.id as number, name: r.name as string, className: r.class_name as string }));
+}
