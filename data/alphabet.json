@@ -64,12 +64,6 @@
   "name": null,
   "words": [
    {
-    "verseKey": "104:3",
-    "position": 2,
-    "text": "أَنَّ",
-    "audio": "wbw/104_003_002.mp3"
-   },
-   {
     "verseKey": "36:10",
     "position": 4,
     "text": "أَمْ",
@@ -112,12 +106,6 @@
     "audio": "wbw/036_019_006.mp3"
    },
    {
-    "verseKey": "36:30",
-    "position": 10,
-    "text": "بِهِۦ",
-    "audio": "wbw/036_030_010.mp3"
-   },
-   {
     "verseKey": "113:1",
     "position": 3,
     "text": "بِرَبِّ",
@@ -158,12 +146,6 @@
     "position": 1,
     "text": "تَبَّتْ",
     "audio": "wbw/111_001_001.mp3"
-   },
-   {
-    "verseKey": "36:23",
-    "position": 10,
-    "text": "تُغْنِ",
-    "audio": "wbw/036_023_010.mp3"
    }
   ],
   "ayat": [
@@ -244,12 +226,6 @@
     "position": 2,
     "text": "جَآءَ",
     "audio": "wbw/110_001_002.mp3"
-   },
-   {
-    "verseKey": "36:28",
-    "position": 8,
-    "text": "جُندٍۢ",
-    "audio": "wbw/036_028_008.mp3"
    }
   ],
   "ayat": [
@@ -337,12 +313,6 @@
     "position": 4,
     "text": "خُسْرٍ",
     "audio": "wbw/103_002_004.mp3"
-   },
-   {
-    "verseKey": "106:4",
-    "position": 7,
-    "text": "خَوْفٍۭ",
-    "audio": "wbw/106_004_007.mp3"
    }
   ],
   "ayat": [
@@ -370,22 +340,22 @@
   "name": null,
   "words": [
    {
-    "verseKey": "109:6",
-    "position": 4,
-    "text": "دِينِ",
-    "audio": "wbw/109_006_004.mp3"
-   },
-   {
     "verseKey": "36:74",
     "position": 3,
     "text": "دُونِ",
     "audio": "wbw/036_074_003.mp3"
    },
    {
-    "verseKey": "55:54",
-    "position": 9,
-    "text": "دَانٍۢ",
-    "audio": "wbw/055_054_009.mp3"
+    "verseKey": "98:5",
+    "position": 15,
+    "text": "دِينُ",
+    "audio": "wbw/098_005_015.mp3"
+   },
+   {
+    "verseKey": "109:6",
+    "position": 2,
+    "text": "دِينُكُمْ",
+    "audio": "wbw/109_006_002.mp3"
    }
   ],
   "ayat": [
@@ -643,12 +613,6 @@
   },
   "words": [
    {
-    "verseKey": "1:7",
-    "position": 1,
-    "text": "صِرَٰطَ",
-    "audio": "wbw/001_007_001.mp3"
-   },
-   {
     "verseKey": "78:38",
     "position": 5,
     "text": "صَفًّۭا",
@@ -686,22 +650,10 @@
   "name": null,
   "words": [
    {
-    "verseKey": "36:24",
-    "position": 4,
-    "text": "ضَلَـٰلٍۢ",
-    "audio": "wbw/036_024_004.mp3"
-   },
-   {
     "verseKey": "100:1",
     "position": 2,
     "text": "ضَبْحًۭا",
     "audio": "wbw/100_001_002.mp3"
-   },
-   {
-    "verseKey": "88:6",
-    "position": 6,
-    "text": "ضَرِيعٍۢ",
-    "audio": "wbw/088_006_006.mp3"
    }
   ],
   "ayat": [
@@ -783,12 +735,6 @@
     "audio": "wbw/084_014_002.mp3"
    },
    {
-    "verseKey": "36:56",
-    "position": 4,
-    "text": "ظِلَـٰلٍ",
-    "audio": "wbw/036_056_004.mp3"
-   },
-   {
     "verseKey": "84:10",
     "position": 6,
     "text": "ظَهْرِهِۦ",
@@ -830,12 +776,6 @@
     "position": 4,
     "text": "عَن",
     "audio": "wbw/055_039_004.mp3"
-   },
-   {
-    "verseKey": "78:1",
-    "position": 1,
-    "text": "عَمَّ",
-    "audio": "wbw/078_001_001.mp3"
    },
    {
     "verseKey": "102:5",
@@ -1006,12 +946,6 @@
    "label": "Kāf Hā Yā ʿAyn Ṣād: listen for Kāf"
   },
   "words": [
-   {
-    "verseKey": "36:31",
-    "position": 3,
-    "text": "كَمْ",
-    "audio": "wbw/036_031_003.mp3"
-   },
    {
     "verseKey": "36:32",
     "position": 2,
@@ -1199,16 +1133,16 @@
     "audio": "wbw/036_029_007.mp3"
    },
    {
-    "verseKey": "36:69",
-    "position": 8,
-    "text": "هُوَ",
-    "audio": "wbw/036_069_008.mp3"
+    "verseKey": "83:17",
+    "position": 3,
+    "text": "هَـٰذَا",
+    "audio": "wbw/083_017_003.mp3"
    },
    {
-    "verseKey": "55:60",
+    "verseKey": "36:63",
     "position": 1,
-    "text": "هَلْ",
-    "audio": "wbw/055_060_001.mp3"
+    "text": "هَـٰذِهِۦ",
+    "audio": "wbw/036_063_001.mp3"
    }
   ],
   "ayat": [
@@ -1233,22 +1167,22 @@
   "name": null,
   "words": [
    {
-    "verseKey": "109:6",
-    "position": 3,
-    "text": "وَلِىَ",
-    "audio": "wbw/109_006_003.mp3"
-   },
-   {
     "verseKey": "111:1",
     "position": 5,
     "text": "وَتَبَّ",
     "audio": "wbw/111_001_005.mp3"
    },
    {
-    "verseKey": "113:3",
-    "position": 5,
-    "text": "وَقَبَ",
-    "audio": "wbw/113_003_005.mp3"
+    "verseKey": "1:5",
+    "position": 3,
+    "text": "وَإِيَّاكَ",
+    "audio": "wbw/001_005_003.mp3"
+   },
+   {
+    "verseKey": "1:7",
+    "position": 8,
+    "text": "وَلَا",
+    "audio": "wbw/001_007_008.mp3"
    }
   ],
   "ayat": [
