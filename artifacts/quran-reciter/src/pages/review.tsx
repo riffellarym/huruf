@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useRoute } from "wouter";
 import { AlertCircle, Check, GraduationCap, Loader2, Sparkles } from "lucide-react";
+import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { ReportAiFeedback } from "@/components/report-ai-feedback";
 import {
@@ -56,7 +57,8 @@ function TeacherForm({ review, teacherKey }: { review: PublicReview; teacherKey:
   });
   const [selected, setSelected] = useState<number | null>(null);
   const [overall, setOverall] = useState(review.review?.overall ?? "");
-  const [name, setName] = useState(review.review?.reviewerName ?? "");
+  const { user } = useAuth();
+  const [name, setName] = useState(review.review?.reviewerName ?? (user?.role === "teacher" || user?.role === "admin" ? user.name : ""));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -244,6 +246,11 @@ function TeacherForm({ review, teacherKey }: { review: PublicReview; teacherKey:
         {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : saved ? <Check className="h-4 w-4" aria-hidden /> : null}
         {saved ? "Corrections sent. You can still edit them." : review.review ? "Update corrections" : "Send corrections"}
       </button>
+      {saved && (user?.role === "teacher" || user?.role === "admin") && (
+        <Link href="/teacher/requests" className="block text-center text-xs font-medium text-primary underline underline-offset-2" data-testid="link-back-requests">
+          Back to correction requests
+        </Link>
+      )}
     </section>
   );
 }
@@ -358,7 +365,11 @@ export default function ReviewPage() {
               <p className="font-quran text-3xl leading-loose text-right" dir="rtl" data-testid="text-review-ayah">
                 {toMushaf(q.data.textUthmani)}
               </p>
-              <audio controls preload="metadata" src={reviewAudioUrl(id)} className="w-full" data-testid="audio-review" />
+              {q.data.audioExpired ? (
+                <p className="text-xs text-muted-foreground">The recording was removed after 14 days. The corrections stay here.</p>
+              ) : (
+                <audio controls preload="metadata" src={reviewAudioUrl(id)} className="w-full" data-testid="audio-review" />
+              )}
               {q.data.learnerNote && (
                 <p className="text-sm rounded-xl bg-muted px-3 py-2">
                   <span className="text-xs font-medium block text-muted-foreground">Message from the learner</span>
