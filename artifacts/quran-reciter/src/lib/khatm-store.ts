@@ -1,3 +1,5 @@
+import { khatmChanged, registerKhatm } from "@/lib/progress-sync";
+
 export interface HizbBoundary {
   hizb: number;
   juz: number;
@@ -119,7 +121,7 @@ export async function loadKhatmState(): Promise<KhatmState> {
   }
 }
 
-export async function saveKhatmState(state: KhatmState): Promise<void> {
+async function writeKhatmState(state: KhatmState): Promise<void> {
   try {
     const db = await openDb();
     await new Promise<void>((resolve, reject) => {
@@ -132,6 +134,20 @@ export async function saveKhatmState(state: KhatmState): Promise<void> {
     // ignore storage errors
   }
 }
+
+export async function saveKhatmState(state: KhatmState): Promise<void> {
+  await writeKhatmState(state);
+  khatmChanged();
+}
+
+// the plan is kept in the account too (see progress-sync)
+registerKhatm({
+  load: async () => {
+    const s = await loadKhatmState();
+    return s.plan || Object.keys(s.readPages).length || s.bookmark ? s : undefined;
+  },
+  save: (v) => writeKhatmState(v as KhatmState),
+});
 
 /** The khatm round a Mushaf page counts toward when it is read now: the first round where it is
  * still unread (null when it is read in every round). */

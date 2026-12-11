@@ -2,12 +2,16 @@ import fs from "node:fs";
 import path from "node:path";
 import express, { type Express } from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
+import authRouter, { attachUser } from "./routes/auth";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import aiFeedbackRouter from "./routes/ai-feedback";
 import { logger } from "./lib/logger";
 
 const app: Express = express();
+// Render (and most hosts) put a proxy in front: trust it so secure cookies and req.protocol work
+app.set("trust proxy", 1);
 
 app.use(
   pinoHttp({
@@ -31,7 +35,11 @@ app.use(
 app.use(cors());
 app.use(express.json({ limit: "15mb" }));
 app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
 
+// who is signed in (req.user), for every API call
+app.use("/api", attachUser);
+app.use("/api", authRouter);
 app.use("/api", router);
 app.use("/api", aiFeedbackRouter);
 

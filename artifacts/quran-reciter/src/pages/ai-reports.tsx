@@ -9,11 +9,12 @@ import {
   type ReportStatus,
 } from "@/lib/ai-feedback";
 import { toMushaf } from "@/lib/mushaf";
+import { useAuth } from "@/lib/auth";
 
 const FOCUS_RING = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 const KEY_STORAGE = "huruf.adminKey";
 
-/** Admin page (not in the menu): open /ai-reports and enter ADMIN_KEY. */
+/** Admin page: open with an admin account (Account page), or enter ADMIN_KEY. */
 export default function AiReportsPage() {
   const [key, setKey] = useState(() => {
     try {
@@ -23,13 +24,16 @@ export default function AiReportsPage() {
     }
   });
   const [draftKey, setDraftKey] = useState("");
+  const { user, loading: authLoading } = useAuth();
+  const isAdmin = user?.role === "admin";
+  const allowed = Boolean(key) || isAdmin;
   const [filter, setFilter] = useState<ReportStatus | "all">("new");
   const [reports, setReports] = useState<FeedbackReport[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    if (!key) return;
+    if (!allowed) return;
     setLoading(true);
     setError(null);
     try {
@@ -40,7 +44,7 @@ export default function AiReportsPage() {
     } finally {
       setLoading(false);
     }
-  }, [key, filter]);
+  }, [key, filter, allowed]);
 
   useEffect(() => {
     void load();
@@ -67,7 +71,9 @@ export default function AiReportsPage() {
           </p>
         </header>
 
-        {!key ? (
+        {authLoading ? (
+          <Loader2 className="h-5 w-5 animate-spin text-primary" aria-hidden />
+        ) : !allowed ? (
           <form
             className="rounded-2xl border bg-card/80 p-4 space-y-2"
             onSubmit={(e) => {

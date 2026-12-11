@@ -241,7 +241,7 @@ router.post("/analyze", async (req, res): Promise<void> => {
       audioBytesB64: parsed.data.audioBase64.length,
       engine: parsed.data.engine ?? "default",
       // admin view: asked for, and whether the key was accepted
-      inspect: parsed.data.inspect === true ? (isAdmin(req.header("x-admin-key")) ? "yes" : "key rejected") : "no",
+      inspect: parsed.data.inspect === true ? ((isAdmin(req.header("x-admin-key")) || req.user?.role === "admin") ? "yes" : "key rejected") : "no",
     },
     "Forwarding recitation audio to internal Python analysis service",
   );
@@ -254,7 +254,7 @@ router.post("/analyze", async (req, res): Promise<void> => {
       engine: parsed.data.engine,
       wordMode: parsed.data.wordMode === true,
       // the admin view of what the model heard: only with a valid admin key
-      inspect: parsed.data.inspect === true && isAdmin(req.header("x-admin-key")),
+      inspect: parsed.data.inspect === true && (isAdmin(req.header("x-admin-key")) || req.user?.role === "admin"),
     });
     res.json(AnalyzeRecitationResponse.parse(rawResult));
   } catch (err) {
