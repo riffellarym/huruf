@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useSearch } from "wouter";
+import { FoundationTrackView } from "@/components/foundation-track";
+import { FOUNDATION_TRACKS, trackById } from "@/lib/foundation-tracks";
 import { Award, Check, Lock, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -127,6 +129,9 @@ function LevelCard({ level, progress, onUnlock }: { level: TrackLevel; progress:
 
 export default function TrackPage() {
   const [progress, setProgress] = useState<TrackProgress>(loadProgress);
+  const search = useSearch();
+  const [tab, setTab] = useState<string>(() => trackById(new URLSearchParams(search).get("t") ?? "")?.id ?? "ayat");
+  const foundation = trackById(tab);
 
   return (
     <div className="flex-1 flex flex-col">
@@ -135,11 +140,36 @@ export default function TrackPage() {
           <h1 className="text-xl font-semibold flex items-center gap-2">
             <Award className="h-5 w-5 text-primary" aria-hidden /> Learning track
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Learn step by step: first fix clear mistakes (اللحن الجلي), then the tajweed (اللحن الخفي). Tap an ayah to
-            practise it; the app only comments on what your level checks.
-          </p>
         </header>
+
+        {/* Which track */}
+        <div role="tablist" aria-label="Tracks" className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-2xl bg-muted p-1" data-testid="track-tabs">
+          {[{ id: "ayat", title: "Ayat" }, ...FOUNDATION_TRACKS].map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.id}
+              onClick={() => {
+                setTab(t.id);
+                window.history.replaceState(null, "", t.id === "ayat" ? window.location.pathname : `?t=${t.id}`);
+              }}
+              data-testid={`track-tab-${t.id}`}
+              className={cn("min-h-[44px] rounded-xl text-sm font-medium", tab === t.id ? "bg-card shadow-sm" : "text-muted-foreground", FOCUS_RING)}
+            >
+              {t.title}
+            </button>
+          ))}
+        </div>
+
+        {foundation ? (
+          <FoundationTrackView track={foundation} />
+        ) : (
+        <>
+        <p className="text-sm text-muted-foreground">
+          Learn step by step: first fix clear mistakes (اللحن الجلي), then the tajweed (اللحن الخفي). Tap an ayah to
+          practise it; the app only comments on what your level checks.
+        </p>
 
         <LevelCard level={1} progress={progress} onUnlock={() => setProgress(unlockLevel2())} />
         <LevelCard level={2} progress={progress} onUnlock={() => setProgress(unlockLevel2())} />
@@ -158,6 +188,8 @@ export default function TrackPage() {
         >
           <RotateCcw className="h-3 w-3" aria-hidden /> Reset progress
         </button>
+        </>
+        )}
       </main>
     </div>
   );

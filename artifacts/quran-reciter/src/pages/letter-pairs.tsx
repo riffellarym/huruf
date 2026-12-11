@@ -34,9 +34,9 @@ export function PairsGrid() {
               className={cn("block rounded-2xl border bg-card/90 p-3 hover:border-accent hover:bg-secondary/60 transition-colors", FOCUS_RING)}
             >
               <span className="flex items-center justify-center gap-3" dir="rtl">
-                <span className={cn("font-quran text-[38px] leading-[1.4]", COLOUR_A)}>{p.a}</span>
+                <span className={cn("font-letter text-[38px] leading-[1.4]", COLOUR_A)}>{p.a}</span>
                 <ArrowLeftRight className="h-4 w-4 text-muted-foreground" aria-hidden />
-                <span className={cn("font-quran text-[38px] leading-[1.4]", COLOUR_B)}>{p.b}</span>
+                <span className={cn("font-letter text-[38px] leading-[1.4]", COLOUR_B)}>{p.b}</span>
               </span>
               <span className="block text-center text-[11px] text-muted-foreground">
                 {a?.nameEn} / {b?.nameEn}
@@ -169,7 +169,7 @@ function ComparePage({ pair }: { pair: LetterPair }) {
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3" dir="rtl">
           {[A, B].map((L, k) => (
             <Link key={L.letter} href={`/alphabet/${encodeURIComponent(L.letter)}`} className={cn("text-center rounded-2xl p-2 hover:bg-primary-foreground/10", FOCUS_RING)} style={{ order: k === 0 ? 0 : 2 }}>
-              <span className={cn("block font-quran text-[80px] leading-[1.3]", k === 0 ? "text-[hsl(35_95%_70%)]" : "text-[hsl(200_90%_75%)]")}>{L.letter}</span>
+              <span className={cn("block font-letter text-[80px] leading-[1.3]", k === 0 ? "text-[hsl(35_95%_70%)]" : "text-[hsl(200_90%_75%)]")}>{L.letter}</span>
               <span dir="ltr" className="block font-serif text-lg">{L.nameEn}</span>
               <span dir="ltr" className="block text-xs text-primary-foreground/70">{L.translit} · {LEVEL_LABEL[L.level]}</span>
             </Link>
@@ -307,7 +307,7 @@ function ComparePage({ pair }: { pair: LetterPair }) {
               className={cn("min-h-[48px] rounded-xl inline-flex items-center justify-center gap-2 text-sm font-medium", target === l ? "bg-card shadow-sm" : "text-muted-foreground", FOCUS_RING)}
             >
               <span className={cn("h-2.5 w-2.5 rounded-full", k === 0 ? BG_A : BG_B)} aria-hidden />
-              <span className="font-quran text-2xl leading-none">{l}</span>
+              <span className="font-letter text-2xl leading-none">{l}</span>
               <span dir="ltr">{letterBySlug(l)?.nameEn}</span>
             </button>
           ))}

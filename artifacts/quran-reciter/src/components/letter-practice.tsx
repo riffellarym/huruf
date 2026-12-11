@@ -44,7 +44,10 @@ export function LetterPractice({
   highlight,
   check,
   subject,
+  onResult,
 }: {
+  /** Called after each analysed attempt, with how many issues were found */
+  onResult?: (issues: number) => void;
   /** What is being practised: a letter (default), or something else with `highlight` and `check` */
   letter: string;
   highlight?: (text: string) => Array<{ text: string; hit: boolean }>;
@@ -135,7 +138,9 @@ export function LetterPractice({
         return;
       }
       const all = data.words.flatMap((w) => w.mistakes);
-      setResult({ kind: "ok", issues: check ? check(all) : mistakesOnLetter(all, letter, partner) });
+      const issues = check ? check(all) : mistakesOnLetter(all, letter, partner);
+      setResult({ kind: "ok", issues });
+      onResult?.(issues.length);
     } catch {
       setResult({ kind: "error", message: "Couldn't analyse this attempt. Try again." });
     } finally {

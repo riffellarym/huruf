@@ -73,7 +73,7 @@ export function HarakatSection() {
                   FOCUS_RING,
                 )}
               >
-                <span className="block font-quran text-[34px] leading-[1.7]" lang="ar">{toMushaf(onLetter(letter, x))}</span>
+                <span className="block font-letter text-[34px] leading-[1.7]" lang="ar">{onLetter(letter, x)}</span>
                 <span className="block text-[10px] text-muted-foreground leading-tight" dir="ltr">{x.nameEn}</span>
               </button>
             </li>
@@ -100,7 +100,7 @@ export function HarakatSection() {
                   FOCUS_RING,
                 )}
               >
-                <span className="font-quran text-lg leading-none" dir="rtl">{toMushaf(onLetter("ب", x))}</span>
+                <span className="font-letter text-lg leading-none" dir="rtl">{onLetter("ب", x)}</span>
                 {x.nameEn}
               </button>
             ))}
@@ -111,7 +111,7 @@ export function HarakatSection() {
       {/* The mark */}
       <section className="rounded-3xl border bg-card/90 overflow-hidden" data-testid={`haraka-panel-${h.id}`}>
         <header className="quran-card text-primary-foreground p-5 flex flex-wrap items-center gap-5">
-          <span className="font-quran text-[84px] leading-[1.4] px-2" dir="rtl" lang="ar">{toMushaf(onLetter(letter, h))}</span>
+          <span className="font-letter text-[84px] leading-[1.4] px-2" dir="rtl" lang="ar">{onLetter(letter, h)}</span>
           <div className="flex-1 min-w-[180px] space-y-1">
             <h2 className="font-serif text-2xl">{h.nameEn}</h2>
             <p className="font-quran text-xl text-primary-foreground/80" dir="rtl" lang="ar">{toMushaf(h.nameAr)}</p>
