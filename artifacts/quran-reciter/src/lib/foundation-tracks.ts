@@ -4,9 +4,12 @@ import { ALPHABET, letterBySlug, letterForms, type AlphabetLetter } from "@/lib/
 import { HARAKAT, markHaraka, onLetter, type Haraka } from "@/lib/harakat";
 import { PAIRS, SIFAT, SIFA_ROWS, EXTRA_SIFA, pairById, pairId, type LetterPair } from "@/lib/letter-pairs";
 import { MAKHARIJ, getMakhrajById } from "@/lib/makharij";
+import type { RecitationMistake } from "@workspace/api-client-react";
 import { toMushaf } from "@/lib/mushaf";
+import { MADD_TYPES, countsLabel, maddById, maddMistakes, markMadd, type MaddType } from "@/lib/mudud";
+import { vowelMistakes } from "@/lib/harakat";
 
-export type FoundationTrackId = "letters" | "harakat" | "pairs";
+export type FoundationTrackId = "letters" | "harakat" | "mudud" | "pairs";
 
 export interface FoundationLevel {
   id: string;
@@ -49,6 +52,17 @@ export const FOUNDATION_TRACKS: FoundationTrack[] = [
     ],
   },
   {
+    id: "mudud",
+    title: "Mudud",
+    description: "Every kind of madd and how many counts it lasts, then short vowels against long ones.",
+    levels: [
+      { id: "m1", title: "Two counts", subtitle: "Natural madd, badal, ʿiwad, small ṣila", items: ["tabii", "badal", "iwad", "sila_sughra"] },
+      { id: "m2", title: "Before a hamza", subtitle: "Muttaṣil, munfaṣil, big ṣila: 4 or 5", items: ["muttasil", "munfasil", "sila_kubra"] },
+      { id: "m3", title: "Before a sukun", subtitle: "ʿĀriḍ and līn (2, 4, 6), lāzim (6)", items: ["arid", "lin", "lazim_kalimi", "lazim_harfi"] },
+      { id: "m4", title: "Short or long?", subtitle: "Harakat against mudud", items: ["fatha", "long_a", "kasra", "long_i", "damma", "long_u"] },
+    ],
+  },
+  {
     id: "pairs",
     title: "Similar letters",
     description: "Letters that are easy to mix up, in three groups.",
@@ -67,7 +81,13 @@ export const trackById = (id: string | undefined) => FOUNDATION_TRACKS.find((t) 
 export interface PracticeItem {
   key: string;
   /** what the feedback is about */
-  kind: "letter" | "haraka";
+  kind: "letter" | "haraka" | "madd";
+  /** for anything but a letter: what to colour, what to check, how feedback names it */
+  highlight?: (text: string) => Array<{ text: string; hit: boolean }>;
+  check?: (mistakes: RecitationMistake[]) => Array<{ type: string; headline: string; remark: string }>;
+  subject?: string;
+  /** the label on its button */
+  badge?: string;
   letter: string;
   partner?: string;
   haraka?: Haraka;
@@ -86,11 +106,24 @@ const letterItem = (l: AlphabetLetter, partner?: string, keyPrefix = ""): Practi
 
 export function practiceItems(track: FoundationTrackId, level: FoundationLevel): PracticeItem[] {
   if (track === "letters") return level.items.map((x) => letterItem(letterBySlug(x)!));
-  if (track === "harakat")
-    return level.items.map((id) => {
-      const h = HARAKAT.find((x) => x.id === id)!;
-      return { key: id, kind: "haraka", letter: h.mark, haraka: h, title: h.nameEn, words: h.words };
-    });
+  const harakaItem = (id: string): PracticeItem => {
+    const h = HARAKAT.find((x) => x.id === id)!;
+    return {
+      key: id, kind: "haraka", letter: h.mark, haraka: h, title: h.nameEn, words: h.words,
+      highlight: (t) => markHaraka(t, h), check: vowelMistakes, subject: "the vowels", badge: onLetter("ب", h),
+    };
+  };
+  if (track === "harakat") return level.items.map(harakaItem);
+  if (track === "mudud") {
+    if (level.id === "m4") return level.items.map(harakaItem);
+    return level.items
+      .map((id) => maddById(id)!)
+      .filter((m) => m.practice)
+      .map((m) => ({
+        key: m.id, kind: "madd", letter: "ا", title: `${m.nameEn}: ${countsLabel(m.counts)}`, words: [m.practice!],
+        highlight: markMadd, check: maddMistakes, subject: "the madd", badge: m.nameAr.replace(/^المد\s|^مد\s/, ""),
+      }));
+  }
   return level.items.flatMap((id) => {
     const p = pairById(id)!;
     return [letterItem(letterBySlug(p.a)!, p.b, `${id}:`), letterItem(letterBySlug(p.b)!, p.a, `${id}:`)];
@@ -167,6 +200,8 @@ export interface QuizQuestion {
   show?: string;
   /** a description shown with the prompt */
   note?: string;
+  /** a timed question: hold a button for as many counts as the madd lasts */
+  hold?: { counts: number[]; beatMs: number };
   audio?: string;
   options: QuizOption[];
   correct: number;
@@ -382,6 +417,102 @@ function pairQuestions(ps: LetterPair[]): QuizQuestion[] {
   return qs;
 }
 
+const COUNT_OPTIONS = ["1 count", "2 counts", "4 or 5 counts", "2, 4 or 6 counts", "6 counts"];
+export const BEAT_MS = 500;
+
+function maddQuestions(ms: MaddType[]): QuizQuestion[] {
+  const qs: QuizQuestion[] = [];
+  for (const m of ms) {
+    const others = [...ms.filter((x) => x !== m), ...shuffle(MADD_TYPES.filter((x) => !ms.includes(x)))];
+    const show = toMushaf(m.example.focus);
+    qs.push({
+      id: `counts-${m.id}`,
+      prompt: `How long is the madd here (${m.nameEn})?`,
+      show,
+      ...options({ label: countsLabel(m.counts) }, COUNT_OPTIONS.filter((c) => c !== "1 count").map((label) => ({ label }))),
+      explain: `${m.nameEn} (${m.nameAr}): ${countsLabel(m.counts)}. ${m.how}`,
+    });
+    qs.push({
+      id: `name-${m.id}`,
+      prompt: "Which madd is this?",
+      show,
+      note: m.example.note.replace(/\d[^.]*counts?\.?/, "").trim() || undefined,
+      ...options({ label: m.nameEn }, others.map((x) => ({ label: x.nameEn }))),
+      explain: `${m.nameEn}: ${m.when}`,
+    });
+    qs.push({
+      id: `when-${m.id}`,
+      prompt: `When is a madd a ${m.nameEn.toLowerCase()}?`,
+      ...options({ label: m.when }, others.map((x) => ({ label: x.when }))),
+      explain: `${m.nameEn}: ${m.when} ${countsLabel(m.counts)}.`,
+    });
+    qs.push({
+      id: `hold-${m.id}`,
+      prompt: `Hold the button for as long as the madd in this word lasts (${m.nameEn}). One dot lights per count.`,
+      show,
+      hold: { counts: m.counts, beatMs: BEAT_MS },
+      options: [],
+      correct: -1,
+      explain: `${m.nameEn}: ${countsLabel(m.counts)}.`,
+    });
+  }
+  return qs;
+}
+
+function compareQuestions(hs: Haraka[]): QuizQuestion[] {
+  const qs: QuizQuestion[] = [];
+  const shorts = hs.filter((h) => h.group === "short");
+  const longs = hs.filter((h) => h.group === "long");
+  for (const h of hs) {
+    const len = h.group === "long" ? [2] : [1];
+    qs.push({
+      id: `len-${h.id}`,
+      prompt: "How long is this vowel?",
+      show: onLetter("ب", h),
+      ...options({ label: countsLabel(len) }, COUNT_OPTIONS.map((label) => ({ label }))),
+      explain: `${h.nameEn}: ${countsLabel(len)}. ${h.group === "long" ? "A madd letter after its matching vowel makes it long." : "A short vowel is one count."}`,
+    });
+    qs.push({
+      id: `hold-${h.id}`,
+      prompt: `Hold the button for as long as this vowel lasts. One dot lights per count.`,
+      show: onLetter("ب", h),
+      hold: { counts: len, beatMs: BEAT_MS },
+      options: [],
+      correct: -1,
+      explain: `${h.nameEn}: ${countsLabel(len)}.`,
+    });
+  }
+  for (const l of longs) {
+    qs.push({
+      id: `which-${l.id}`,
+      prompt: "Which one has a madd (a long vowel)?",
+      ...options({ label: onLetter("ب", l), arabic: true }, shorts.concat(HARAKAT.filter((x) => x.group === "short")).map((x) => ({ label: onLetter("ب", x), arabic: true }))),
+      explain: `${onLetter("ب", l)}: ${l.nameEn}, 2 counts. The others are short vowels: 1 count.`,
+    });
+  }
+  qs.push({
+    id: "rule-madd",
+    prompt: "What turns a short vowel into a madd?",
+    ...options({ label: "A madd letter (ا و ي) after its matching vowel" }, [
+      { label: "A shadda on the next letter" },
+      { label: "A tanween at the end of the word" },
+      { label: "A sukun on the letter itself" },
+    ]),
+    explain: "ا after a fatha, و after a damma, ي after a kasra: the vowel is held 2 counts instead of 1.",
+  });
+  qs.push({
+    id: "rule-longer",
+    prompt: "What makes a madd longer than 2 counts?",
+    ...options({ label: "A hamza or a sukun after it" }, [
+      { label: "A shadda before it" },
+      { label: "A kasra before it" },
+      { label: "Nothing: a madd is always 2 counts" },
+    ]),
+    explain: "After a natural madd, a hamza makes it 4 or 5 (muttaṣil, munfaṣil), a sukun 2, 4 or 6 (ʿāriḍ) or 6 (lāzim).",
+  });
+  return qs;
+}
+
 export const QUIZ_LENGTH = 8;
 
 /** A fresh quiz for a level: up to 8 questions, spread over the level's items. */
@@ -389,7 +520,11 @@ export function buildQuiz(track: FoundationTrackId, level: FoundationLevel): Qui
   const qs =
     track === "letters"
       ? letterQuestions(level.items.map((x) => letterBySlug(x)!))
-      : track === "harakat"
+      : track === "mudud"
+        ? level.id === "m4"
+          ? compareQuestions(level.items.map((id) => HARAKAT.find((h) => h.id === id)!))
+          : maddQuestions(level.items.map((id) => maddById(id)!))
+        : track === "harakat"
         ? harakaQuestions(level.items.map((id) => HARAKAT.find((h) => h.id === id)!))
         : pairQuestions(level.items.map((id) => pairById(id)!));
   // round-robin over question kinds so each quiz mixes them
