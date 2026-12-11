@@ -84,9 +84,9 @@ const NAV_ITEMS: NavItem[] = [
   {
     href: "/track",
     label: "Learning track",
-    description: "Level 1 clear mistakes, level 2 tajweed",
+    description: "Ayat, letters, harakat, similar letters",
     icon: Award,
-    match: (loc) => loc === "/track",
+    match: (loc) => loc === "/track" || loc.startsWith("/track/"),
   },
   {
     href: "/insights",

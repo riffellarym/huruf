@@ -174,12 +174,12 @@ function LetterPage({ l }: { l: AlphabetLetter }) {
         <div className="flex items-center gap-1">
           {prev && (
             <Link href={`/alphabet/${encodeURIComponent(prev.letter)}`} aria-label={`Previous letter: ${prev.nameEn}`} className={cn("h-10 min-w-10 px-2 rounded-xl border border-border bg-card inline-flex items-center gap-1", FOCUS_RING)}>
-              <ChevronLeft className="h-4 w-4" /> <span className="font-quran text-xl">{prev.letter}</span>
+              <ChevronLeft className="h-4 w-4" /> <span className="font-letter text-xl">{prev.letter}</span>
             </Link>
           )}
           {next && (
             <Link href={`/alphabet/${encodeURIComponent(next.letter)}`} aria-label={`Next letter: ${next.nameEn}`} className={cn("h-10 min-w-10 px-2 rounded-xl border border-border bg-card inline-flex items-center gap-1", FOCUS_RING)}>
-              <span className="font-quran text-xl">{next.letter}</span> <ChevronRight className="h-4 w-4" />
+              <span className="font-letter text-xl">{next.letter}</span> <ChevronRight className="h-4 w-4" />
             </Link>
           )}
         </div>
@@ -187,7 +187,7 @@ function LetterPage({ l }: { l: AlphabetLetter }) {
 
       {/* The letter */}
       <header className="rounded-3xl quran-card text-primary-foreground p-5 sm:p-6 flex flex-wrap items-center gap-5" data-testid="letter-header">
-        <span className="font-quran text-[96px] leading-none px-2" dir="rtl" lang="ar">{l.letter}</span>
+        <span className="font-letter text-[96px] leading-none px-2" dir="rtl" lang="ar">{l.letter}</span>
         <div className="flex-1 min-w-[180px] space-y-2">
           <div>
             <h1 className="font-serif text-3xl">{l.nameEn}</h1>
@@ -224,7 +224,7 @@ function LetterPage({ l }: { l: AlphabetLetter }) {
             ] as const
           ).map(([label, f]) => (
             <div key={label} className="rounded-2xl border bg-background p-2 text-center">
-              <p className="font-quran text-[44px] leading-[1.6]" dir="rtl" lang="ar">{f}</p>
+              <p className="font-letter text-[44px] leading-[1.6]" dir="rtl" lang="ar">{f}</p>
               <p className="text-[11px] text-muted-foreground">{label}</p>
             </div>
           ))}
@@ -328,7 +328,7 @@ function LetterPage({ l }: { l: AlphabetLetter }) {
                     })()}
                     className={cn("min-h-[52px] rounded-2xl border border-border bg-background px-3 inline-flex items-center gap-2.5 hover:bg-secondary", FOCUS_RING)}
                   >
-                    <span className="font-quran text-[28px] leading-none">{c}</span>
+                    <span className="font-letter text-[28px] leading-none">{c}</span>
                     {o && (
                       <span className="text-xs">
                         {o.nameEn}
@@ -454,7 +454,7 @@ function AlphabetIndex() {
               className={cn("relative block rounded-2xl border bg-card/90 px-2 pt-2 pb-2.5 text-center hover:border-accent hover:bg-secondary/60 transition-colors", FOCUS_RING)}
             >
               <span className={cn("absolute top-2 left-2 h-2 w-2 rounded-full", LEVEL_DOT[l.level])} title={LEVEL_LABEL[l.level]} aria-hidden />
-              <span className="block font-quran text-[40px] leading-[1.5]" lang="ar">{l.letter}</span>
+              <span className="block font-letter text-[40px] leading-[1.5]" lang="ar">{l.letter}</span>
               <span className="block text-[11px] font-medium" dir="ltr">{l.nameEn}</span>
               <span className="block text-[10px] text-muted-foreground" dir="ltr">{l.translit}</span>
               <span className="sr-only">{LEVEL_LABEL[l.level]}</span>
