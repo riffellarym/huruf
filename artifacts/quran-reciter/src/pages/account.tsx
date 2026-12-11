@@ -29,7 +29,22 @@ function GoogleButton() {
   );
 }
 
-function SignedOut({ googleEnabled }: { googleEnabled: boolean }) {
+// Quran Foundation's official button: their brand rules say to use the supplied artwork and this exact label
+const QURAN_ID_BUTTON = "https://brand.quran.foundation/quran-id/partner-kit/assets/svg/quran-id-button-green.svg";
+function QuranIdButton({ link = false }: { link?: boolean }) {
+  return (
+    <a
+      href={`${import.meta.env.BASE_URL}api/auth/quran-id${link ? "?link=1" : ""}`}
+      aria-label="Sign in with Quran ID"
+      data-testid={link ? "button-quran-id-link" : "button-quran-id"}
+      className={cn("inline-flex justify-center rounded-full", FOCUS_RING)}
+    >
+      <img src={QURAN_ID_BUTTON} alt="Sign in with Quran ID" width={237} height={48} className="h-12 w-auto" />
+    </a>
+  );
+}
+
+function SignedOut({ googleEnabled, quranIdEnabled }: { googleEnabled: boolean; quranIdEnabled: boolean }) {
   const search = useSearch();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [name, setName] = useState("");
@@ -80,12 +95,14 @@ function SignedOut({ googleEnabled }: { googleEnabled: boolean }) {
         ))}
       </div>
 
-      {googleEnabled && (
-        <>
-          <GoogleButton />
-          <p className="text-center text-xs text-muted-foreground">or with your email</p>
-        </>
+      {quranIdEnabled && (
+        <div className="flex flex-col items-center gap-1.5">
+          <QuranIdButton />
+          <p className="text-center text-[11px] text-muted-foreground">A free account from Quran Foundation, the non-profit behind Quran.com.</p>
+        </div>
       )}
+      {googleEnabled && <GoogleButton />}
+      {(googleEnabled || quranIdEnabled) && <p className="text-center text-xs text-muted-foreground">or with your email</p>}
 
       <form onSubmit={submit} className="space-y-3">
         {mode === "signup" && (
@@ -294,7 +311,9 @@ function AdminUsers({ me }: { me: AuthUser }) {
 }
 
 export default function AccountPage() {
-  const { user, loading, accountsEnabled, googleEnabled } = useAuth();
+  const { user, loading, accountsEnabled, googleEnabled, quranIdEnabled } = useAuth();
+  const search = useSearch();
+  const params = new URLSearchParams(search);
   const { signOut } = useAuthActions();
   const sync = useSyncStatus();
 
@@ -314,14 +333,14 @@ export default function AccountPage() {
       ) : !accountsEnabled ? (
         <p className="rounded-2xl border bg-card p-4 text-sm flex gap-2"><CloudOff className="h-4 w-4 mt-0.5" /> Accounts aren't available on this server.</p>
       ) : !user ? (
-        <SignedOut googleEnabled={googleEnabled} />
+        <SignedOut googleEnabled={googleEnabled} quranIdEnabled={quranIdEnabled} />
       ) : (
         <>
           <section className="rounded-3xl border bg-card/90 p-5 flex flex-wrap items-center gap-4" data-testid="section-profile">
             <span className="h-14 w-14 rounded-2xl bg-primary text-primary-foreground grid place-items-center font-serif text-2xl">{user.name.charAt(0).toUpperCase()}</span>
             <div className="flex-1 min-w-[180px]">
               <p className="font-serif text-xl text-primary" data-testid="profile-name">{user.name}</p>
-              <p className="text-sm text-muted-foreground">{user.email}</p>
+              {user.email && <p className="text-sm text-muted-foreground">{user.email}</p>}
               <span className="inline-block mt-1 text-[11px] font-medium rounded-full border border-accent/50 bg-accent/15 px-2 py-0.5" data-testid="profile-role">
                 {ROLE_LABEL[user.role]}
               </span>
@@ -337,6 +356,28 @@ export default function AccountPage() {
             </p>
           </section>
 
+          {params.get("error") && (
+            <p role="alert" className="rounded-2xl border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive flex gap-2" data-testid="account-error">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" /> {params.get("error")}
+            </p>
+          )}
+          {quranIdEnabled && (
+            <section className="rounded-3xl border bg-card/90 p-5 space-y-2" data-testid="section-quran-id">
+              <h2 className="text-sm font-semibold">Quran ID</h2>
+              {user.hasQuranId ? (
+                <p className="text-sm flex items-center gap-2" data-testid="quran-id-connected">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+                  {params.get("linked") === "quran-id" ? "Your Quran ID is now connected. " : "Connected. "}
+                  You can sign in to HURUF with it.
+                </p>
+              ) : (
+                <>
+                  <p className="text-sm text-muted-foreground">Connect your Quran ID to this account so you can sign in with it.</p>
+                  <QuranIdButton link />
+                </>
+              )}
+            </section>
+          )}
           <Classes user={user} />
           {user.role === "admin" && <AdminUsers me={user} />}
 

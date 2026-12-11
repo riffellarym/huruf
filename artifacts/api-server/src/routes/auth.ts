@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import {
+  AccountError,
   ROLES,
   SESSION_COOKIE,
   SESSION_DAYS,
@@ -16,9 +17,11 @@ import {
   joinClass,
   learnerClasses,
   leaveClass,
+  linkQuranId,
   listUsers,
   loginWithGoogle,
   loginWithPassword,
+  loginWithQuranId,
   normalizeEmail,
   putProgress,
   setRole,
@@ -28,6 +31,7 @@ import {
   type User,
 } from "../lib/accounts";
 import { logger } from "../lib/logger";
+import { finishSignIn, quranIdEnabled, startSignIn, takePending } from "../lib/quran-id";
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -85,7 +89,7 @@ const googleEnabled = () => Boolean(process.env["GOOGLE_CLIENT_ID"] && process.e
 const accountsEnabled = () => Boolean(process.env["DATABASE_URL"]);
 
 router.get("/auth/me", (req, res) => {
-  res.json({ user: req.user ?? null, googleEnabled: googleEnabled(), accountsEnabled: accountsEnabled() });
+  res.json({ user: req.user ?? null, googleEnabled: googleEnabled(), quranIdEnabled: quranIdEnabled(), accountsEnabled: accountsEnabled() });
 });
 
 router.post("/auth/signup", async (req, res) => {
@@ -171,6 +175,54 @@ router.get("/auth/google/callback", async (req, res) => {
   } catch (err) {
     logger.warn({ err: err instanceof Error ? err.message : String(err) }, "google sign-in failed");
     fail("Google sign-in failed. Try again.");
+  }
+});
+
+// ---------- Quran ID ----------
+
+const QID_COOKIE = "huruf_qid_state";
+const quranIdRedirect = (req: Request) => `${origin(req)}/api/auth/quran-id/callback`;
+
+// ?link=1 from a signed-in account connects Quran ID to it instead of signing in
+router.get("/auth/quran-id", async (req, res) => {
+  if (!quranIdEnabled() || !accountsEnabled()) return void res.redirect(`/account?error=${encodeURIComponent("Sign in with Quran ID is not set up.")}`);
+  try {
+    const link = req.query["link"] === "1" && req.user ? req.user.id : null;
+    const { url, state } = await startSignIn(quranIdRedirect(req), link);
+    res.cookie(QID_COOKIE, state, { httpOnly: true, sameSite: "lax", secure: req.secure, maxAge: 10 * 60 * 1000, path: "/" });
+    res.redirect(url);
+  } catch (err) {
+    logger.warn({ err: err instanceof Error ? err.message : String(err) }, "quran id start failed");
+    res.redirect(`/account?error=${encodeURIComponent("Quran ID can't be reached right now. Try again in a moment.")}`);
+  }
+});
+
+router.get("/auth/quran-id/callback", async (req, res) => {
+  const fail = (why: string) => res.redirect(`/account?error=${encodeURIComponent(why)}`);
+  const state = String(req.query["state"] ?? "");
+  const cookieState = req.cookies?.[QID_COOKIE];
+  res.clearCookie(QID_COOKIE, { path: "/" });
+  const p = state && state === cookieState ? takePending(state) : null;
+  if (!p) return void fail("Quran ID sign-in didn't complete. Try again.");
+  if (req.query["error"]) return void fail(req.query["error"] === "access_denied" ? "Quran ID sign-in was cancelled." : "Quran ID sign-in failed. Try again.");
+  const code = String(req.query["code"] ?? "");
+  if (!code) return void fail("Quran ID sign-in didn't complete. Try again.");
+  try {
+    const c = await finishSignIn(code, quranIdRedirect(req), p);
+    const name = [c.first_name, c.last_name].filter(Boolean).join(" ").trim() || (c.name ?? "");
+    const email = c.email ? normalizeEmail(c.email) : null;
+    if (p.linkUserId) {
+      if (!req.user || req.user.id !== p.linkUserId) return void fail("Sign in again, then connect Quran ID.");
+      await linkQuranId(req.user.id, c.sub);
+      return void res.redirect("/account?linked=quran-id");
+    }
+    const user = await loginWithQuranId(c.sub, email, c.email_verified === true, name);
+    setSessionCookie(req, res, await createSession(user.id));
+    res.redirect("/account?signedIn=1");
+  } catch (err) {
+    if (err instanceof AccountError) return void fail(err.message);
+    logger.warn({ err: err instanceof Error ? err.message : String(err) }, "quran id sign-in failed");
+    fail("Quran ID sign-in failed. Try again.");
   }
 });
 

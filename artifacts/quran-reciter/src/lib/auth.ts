@@ -11,12 +11,14 @@ export interface AuthUser {
   role: Role;
   hasPassword: boolean;
   hasGoogle: boolean;
+  hasQuranId: boolean;
   createdAt: string;
 }
 
 interface Me {
   user: AuthUser | null;
   googleEnabled: boolean;
+  quranIdEnabled: boolean;
   accountsEnabled: boolean;
 }
 
@@ -44,6 +46,7 @@ export function useAuth() {
   return {
     user: q.data?.user ?? null,
     googleEnabled: q.data?.googleEnabled ?? false,
+    quranIdEnabled: q.data?.quranIdEnabled ?? false,
     accountsEnabled: q.data?.accountsEnabled ?? false,
     loading: q.isLoading,
   };
@@ -52,7 +55,7 @@ export function useAuth() {
 export function useAuthActions() {
   const qc = useQueryClient();
   const done = async (user: AuthUser) => {
-    qc.setQueryData<Me>(AUTH_KEY, (m) => ({ googleEnabled: false, accountsEnabled: true, ...(m ?? {}), user }));
+    qc.setQueryData<Me>(AUTH_KEY, (m) => ({ googleEnabled: false, quranIdEnabled: false, accountsEnabled: true, ...(m ?? {}), user }));
     await startSync();
   };
   return {
