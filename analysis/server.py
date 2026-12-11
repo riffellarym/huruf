@@ -512,7 +512,14 @@ def analyze_audio(
             spoken_words, (heard, probs, times, ph_frames, taf_probs, runner_up)
         )
 
-    ref = imam.recited(spoken_words, heard, riwaya="hafs", connected_end=word_mode)
+    ref = imam.recited(spoken_words, heard, riwaya="hafs")
+    if word_mode:
+        # a word on its own may be said connected (as most word-by-word recordings do) or as a stop (as they
+        # do at the end of an ayah, and as a learner may): judge it against whichever is closer
+        connected = imam.recited(spoken_words, heard, riwaya="hafs", connected_end=True)
+        said = heard.replace(" ", "")
+        if Levenshtein.distance(connected.phonemes, said) <= Levenshtein.distance(ref.phonemes, said):
+            ref = connected
     jali_limit = (
         min_prob_jali if min_prob_jali is not None
         else MIN_PROB_JALI_MUAALEM if engine == "muaalem" else MIN_PROB_JALI
