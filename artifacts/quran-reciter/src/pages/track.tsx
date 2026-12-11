@@ -143,7 +143,7 @@ export default function TrackPage() {
         </header>
 
         {/* Which track */}
-        <div role="tablist" aria-label="Tracks" className="grid grid-cols-2 sm:grid-cols-4 gap-1 rounded-2xl bg-muted p-1" data-testid="track-tabs">
+        <div role="tablist" aria-label="Tracks" className="grid grid-cols-3 sm:grid-cols-5 gap-1 rounded-2xl bg-muted p-1" data-testid="track-tabs">
           {[{ id: "ayat", title: "Ayat" }, ...FOUNDATION_TRACKS].map((t) => (
             <button
               key={t.id}

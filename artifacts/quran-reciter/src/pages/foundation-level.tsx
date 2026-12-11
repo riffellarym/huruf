@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "wouter";
 import { ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, ListChecks, Lock, Mic, RotateCcw, Trophy, Volume2, XCircle } from "lucide-react";
 import { LetterPractice } from "@/components/letter-practice";
@@ -6,6 +6,10 @@ import { letterBySlug, wordAudioUrl, LEVEL_LABEL } from "@/lib/alphabet";
 import { HARAKAT, markHaraka, onLetter, vowelMistakes } from "@/lib/harakat";
 import { pairById, pairId } from "@/lib/letter-pairs";
 import { getMakhrajById } from "@/lib/makharij";
+import { MADD_TYPES, countsLabel, fitsCounts, maddById } from "@/lib/mudud";
+import { lessonById } from "@/lib/lessons";
+import { LessonVerseExample } from "@/components/lesson-verse";
+import { Mixed } from "@/components/lesson-diagram";
 import { toMushaf } from "@/lib/mushaf";
 import {
   FOUNDATION_CHANGED,
@@ -74,6 +78,61 @@ function Lesson({ track, level }: { track: FoundationTrack; level: FoundationLev
       </ul>
     );
   }
+  if (track.id === "mudud" && level.id === "m4") {
+    const pairs: Array<[string, string]> = [["fatha", "long_a"], ["kasra", "long_i"], ["damma", "long_u"]];
+    return (
+      <div className="space-y-3">
+        <p className="text-sm rounded-2xl bg-secondary/60 px-4 py-3">
+          A short vowel (haraka) lasts <strong>1 count</strong>. Put its madd letter after it (ا after a fatha, و after a damma, ي after a kasra) and it becomes a natural madd: <strong>2 counts</strong>. A hamza or a sukun after a madd makes it longer still: 4, 5 or 6.
+        </p>
+        <ul className="space-y-3">
+          {pairs.map(([sh, lo]) => {
+            const a = HARAKAT.find((x) => x.id === sh)!;
+            const b = HARAKAT.find((x) => x.id === lo)!;
+            return (
+              <li key={sh} className="rounded-2xl border bg-background p-4 grid grid-cols-2 gap-3" data-testid={`lesson-${sh}`}>
+                {[a, b].map((h, k) => (
+                  <div key={h.id} className="text-center space-y-1">
+                    <p className="font-letter text-[52px] leading-[1.5]" dir="rtl">{onLetter("ب", h)}</p>
+                    <p className="text-sm font-medium">{h.nameEn}</p>
+                    <CountDots n={k === 0 ? 1 : 2} />
+                    <p className="text-xs text-muted-foreground">{h.sound}</p>
+                  </div>
+                ))}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    );
+  }
+  if (track.id === "mudud") {
+    const maddLesson = lessonById("madd")!;
+    return (
+      <ul className="space-y-3">
+        {level.items.map((id, i) => {
+          const m = maddById(id)!;
+          return (
+            <li key={id} className="rounded-2xl border bg-background p-4 space-y-2.5" data-testid={`lesson-${id}`}>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="font-serif text-lg text-primary">{m.nameEn}</p>
+                  <p className="font-quran text-lg text-muted-foreground" dir="rtl">{m.nameAr}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-sm font-semibold">{countsLabel(m.counts)}</p>
+                  <CountDots n={Math.max(...m.counts)} min={Math.min(...m.counts)} />
+                </div>
+              </div>
+              <p className="text-sm"><strong>When:</strong> <Mixed text={m.when} /></p>
+              <p className="text-sm text-muted-foreground"><strong className="text-foreground">How long:</strong> <Mixed text={m.how} /></p>
+              <ul><LessonVerseExample lesson={maddLesson} ex={m.example} index={i} /></ul>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
   if (track.id === "harakat") {
     return (
       <ul className="grid sm:grid-cols-2 gap-3">
@@ -131,12 +190,80 @@ function Lesson({ track, level }: { track: FoundationTrack; level: FoundationLev
   );
 }
 
+/** Counts as dots: filled up to `min`, outlined up to `n` (the optional extra length) */
+function CountDots({ n, min = n }: { n: number; min?: number }) {
+  return (
+    <span className="inline-flex gap-1 justify-center" aria-label={min === n ? `${n} counts` : `${min} to ${n} counts`}>
+      {Array.from({ length: n }, (_, i) => (
+        <span key={i} className={cn("h-2.5 w-2.5 rounded-full", i < min ? "bg-primary" : "border border-primary/60")} />
+      ))}
+    </span>
+  );
+}
+
+/** Hold the button for as many counts as the madd lasts; one dot lights per count. */
+function HoldTest({ beatMs, disabled, onDone }: { beatMs: number; disabled: boolean; onDone: (counts: number) => void }) {
+  const [elapsed, setElapsed] = useState(0);
+  const [holding, setHolding] = useState(false);
+  const start = useRef(0);
+  const raf = useRef<number | null>(null);
+  const begin = () => {
+    if (disabled || holding) return;
+    start.current = performance.now();
+    setHolding(true);
+    const tick = () => {
+      setElapsed(performance.now() - start.current);
+      raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+  };
+  const end = () => {
+    if (!holding) return;
+    if (raf.current) cancelAnimationFrame(raf.current);
+    const ms = performance.now() - start.current;
+    setElapsed(ms);
+    setHolding(false);
+    onDone(Math.round((ms / beatMs) * 10) / 10);
+  };
+  useEffect(() => () => { if (raf.current) cancelAnimationFrame(raf.current); }, []);
+  const lit = Math.floor(elapsed / beatMs);
+  return (
+    <div className="space-y-3" data-testid="hold-test">
+      <div className="flex justify-center gap-2" aria-hidden>
+        {Array.from({ length: 7 }, (_, i) => (
+          <span key={i} className={cn("h-4 w-4 rounded-full transition-colors", i < lit ? "bg-primary" : "bg-muted", holding && i === lit && "ring-2 ring-accent")} />
+        ))}
+      </div>
+      <button
+        type="button"
+        disabled={disabled}
+        onPointerDown={(e) => { e.preventDefault(); begin(); }}
+        onPointerUp={end}
+        onPointerLeave={end}
+        onKeyDown={(e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); begin(); } }}
+        onKeyUp={(e) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); end(); } }}
+        data-testid="button-hold"
+        className={cn(
+          "w-full min-h-[64px] rounded-2xl text-sm font-medium select-none touch-none transition-colors",
+          holding ? "bg-accent text-accent-foreground" : "bg-primary text-primary-foreground",
+          "disabled:opacity-60",
+          FOCUS_RING,
+        )}
+      >
+        {holding ? `Holding… ${(elapsed / beatMs).toFixed(1)}` : disabled ? `You held ${(elapsed / beatMs).toFixed(1)} counts` : "Press and hold, release when the madd ends"}
+      </button>
+      <p className="text-[11px] text-muted-foreground text-center">One count = {beatMs / 1000}s here, about the time to fold one finger.</p>
+    </div>
+  );
+}
+
 // ---------- Quiz ----------
 
 function Quiz({ track, level, onFinish }: { track: FoundationTrack; level: FoundationLevel; onFinish: (score: number, total: number) => void }) {
   const [qs, setQs] = useState<QuizQuestion[]>(() => buildQuiz(track.id, level));
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
+  const [held, setHeld] = useState<number | null>(null);
   const [score, setScore] = useState(0);
   const [done, setDone] = useState(false);
   const q = qs[i];
@@ -147,6 +274,7 @@ function Quiz({ track, level, onFinish }: { track: FoundationTrack; level: Found
     setQs(buildQuiz(track.id, level));
     setI(0);
     setPicked(null);
+    setHeld(null);
     setScore(0);
     setDone(false);
   };
@@ -191,7 +319,18 @@ function Quiz({ track, level, onFinish }: { track: FoundationTrack; level: Found
           </button>
         </div>
       )}
-      <div className={cn("grid gap-2", q.options.every((o) => o.arabic) ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-1")} role="radiogroup" aria-label="Answers">
+      {q.hold && (
+        <HoldTest
+          key={q.id + i}
+          beatMs={q.hold.beatMs}
+          disabled={held !== null}
+          onDone={(c) => {
+            setHeld(c);
+            if (fitsCounts(c, q.hold!.counts)) setScore((x) => x + 1);
+          }}
+        />
+      )}
+      {!q.hold && <div className={cn("grid gap-2", q.options.every((o) => o.arabic) ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-1")} role="radiogroup" aria-label="Answers">
         {q.options.map((o, k) => {
           const state = picked === null ? "idle" : k === q.correct ? "right" : k === picked ? "wrong" : "idle";
           return (
@@ -213,16 +352,22 @@ function Quiz({ track, level, onFinish }: { track: FoundationTrack; level: Found
                 FOCUS_RING,
               )}
             >
-              {o.label}
+              {o.arabic ? o.label : <Mixed text={o.label} />}
             </button>
           );
         })}
-      </div>
-      {picked !== null && (
+      </div>}
+      {(picked !== null || held !== null) && (() => {
+        const right = q.hold ? fitsCounts(held ?? 0, q.hold.counts) : picked === q.correct;
+        return (
         <div className="space-y-3" aria-live="polite">
-          <p className={cn("text-sm flex gap-2", picked === q.correct ? "text-emerald-800" : "text-rose-800")} data-testid="quiz-feedback">
-            {picked === q.correct ? <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" /> : <XCircle className="h-4 w-4 shrink-0 mt-0.5" />}
-            <span>{picked === q.correct ? "Right. " : "Not quite. "}{q.explain}</span>
+          <p className={cn("text-sm flex gap-2", right ? "text-emerald-800" : "text-rose-800")} data-testid="quiz-feedback">
+            {right ? <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" /> : <XCircle className="h-4 w-4 shrink-0 mt-0.5" />}
+            <span>
+              {right ? "Right. " : "Not quite. "}
+              {q.hold ? `You held ${held} counts. ` : ""}
+              <Mixed text={q.explain} />
+            </span>
           </p>
           <button
             type="button"
@@ -233,6 +378,7 @@ function Quiz({ track, level, onFinish }: { track: FoundationTrack; level: Found
               } else {
                 setI(i + 1);
                 setPicked(null);
+                setHeld(null);
               }
             }}
             data-testid="quiz-next"
@@ -241,7 +387,8 @@ function Quiz({ track, level, onFinish }: { track: FoundationTrack; level: Found
             {i + 1 >= total ? "See my score" : "Next question"} <ArrowRight className="h-4 w-4" />
           </button>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
@@ -369,7 +516,7 @@ export default function FoundationLevelPage() {
                     )}
                     title={rec ? (rec.clean ? "Practised: nothing wrong heard" : "Practised: something to work on") : "Not practised yet"}
                   >
-                    <span className="font-letter text-2xl leading-none">{it.kind === "haraka" ? onLetter("ب", it.haraka!) : it.letter}</span>
+                    <span className={cn("leading-none", it.kind === "madd" ? "font-quran text-sm px-1" : "font-letter text-2xl")}>{it.badge ?? it.letter}</span>
                     {rec && <Check className={cn("h-3.5 w-3.5", rec.clean ? "text-emerald-700" : "text-amber-700")} />}
                   </button>
                 </li>
@@ -385,9 +532,7 @@ export default function FoundationLevelPage() {
               words={item.words}
               selected={wordIdx}
               onSelect={setWordIdx}
-              {...(item.kind === "haraka"
-                ? { highlight: (t: string) => markHaraka(t, item.haraka!), check: vowelMistakes, subject: "the vowels" }
-                : {})}
+              {...(item.check ? { highlight: item.highlight, check: item.check, subject: item.subject } : {})}
               onResult={(n) =>
                 updateLevel(track.id, level.id, (x) => ({
                   ...x,
