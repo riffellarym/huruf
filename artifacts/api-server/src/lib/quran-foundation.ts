@@ -460,6 +460,18 @@ function stripHtml(raw: string): string {
     .trim();
 }
 
+/**
+ * A word's word-by-word recording. The files are numbered by word position (wbw/SSS_AAA_WWW.mp3), but in
+ * ayat with pause marks (ۚ ۖ…) the API's audio_url counts the marks too and points to a later word, or to a
+ * file that doesn't exist (36:19: بَلْ, word 6, was given 008, قَوْمٌ). Build it from the position instead.
+ */
+function wordAudioUrl(verseKey: string, position: number, charType: string, apiUrl: string | null | undefined): string | null {
+  const [s, a] = verseKey.split(":").map(Number);
+  if (charType !== "word" || !s || !a || !position) return resolveAudioUrl(apiUrl);
+  const pad = (n: number) => String(n).padStart(3, "0");
+  return new URL(`wbw/${pad(s)}_${pad(a)}_${pad(position)}.mp3`, AUDIO_CDN_BASE).toString();
+}
+
 function resolveAudioUrl(relativeOrAbsolute: string | null | undefined): string | null {
   if (!relativeOrAbsolute) return null;
   if (relativeOrAbsolute.startsWith("//")) {
@@ -1074,7 +1086,7 @@ export async function getDrillDetail(drill: DrillConfig): Promise<DrillDetailRes
         charType,
         textUthmani: uthmani,
         textMushaf: segments.length ? segments.map((x) => x.text).join("") : mushaf,
-        audioUrl: resolveAudioUrl(w.audio_url),
+        audioUrl: wordAudioUrl(v.verse_key, w.position, charType, w.audio_url),
         translation: w.translation?.text ? stripHtml(w.translation.text) : null,
         transliteration: w.transliteration?.text ? stripHtml(w.transliteration.text) : null,
         segments,
@@ -1275,7 +1287,7 @@ export async function getVerseDetail(verseKey: string, requestedReciterId?: numb
     charType: w.char_type_name ?? "word",
     textUthmani: w.text_uthmani ?? w.text ?? "",
     textMushaf: mushafText(w.text_qpc_hafs, w.text_uthmani ?? w.text ?? ""),
-    audioUrl: resolveAudioUrl(w.audio_url),
+    audioUrl: wordAudioUrl(verseKey, w.position, w.char_type_name ?? "word", w.audio_url),
     translation: w.translation?.text ? stripHtml(w.translation.text) : null,
     transliteration: w.transliteration?.text ? stripHtml(w.transliteration.text) : null,
   }));
