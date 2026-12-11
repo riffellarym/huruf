@@ -50,7 +50,9 @@ export async function getPool(): Promise<Pool | null> {
           user_id     integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
           joined_at   timestamptz NOT NULL DEFAULT now(),
           PRIMARY KEY (class_id, user_id)
-        )`);
+        );
+        ALTER TABLE users ADD COLUMN IF NOT EXISTS quran_id_sub text UNIQUE;
+        ALTER TABLE users ALTER COLUMN email DROP NOT NULL`);
       return pool as unknown as Pool;
     })().catch((err) => {
       logger.error({ err: err instanceof Error ? err.message : String(err) }, "Account storage unavailable");
@@ -71,16 +73,18 @@ export interface User {
   role: Role;
   hasPassword: boolean;
   hasGoogle: boolean;
+  hasQuranId: boolean;
   createdAt: string;
 }
 
 const toUser = (r: any): User => ({
   id: r.id,
-  email: r.email,
+  email: r.email ?? "",
   name: r.name,
   role: r.role,
   hasPassword: Boolean(r.password_hash),
   hasGoogle: Boolean(r.google_sub),
+  hasQuranId: Boolean(r.quran_id_sub),
   createdAt: new Date(r.created_at).toISOString(),
 });
 
@@ -114,13 +118,20 @@ export const normalizeEmail = (e: string) => e.trim().toLowerCase();
 
 // ---------- users ----------
 
-export async function createUser(email: string, name: string, password: string | null, role: Role, googleSub: string | null = null): Promise<User> {
+export async function createUser(
+  email: string | null,
+  name: string,
+  password: string | null,
+  role: Role,
+  googleSub: string | null = null,
+  quranIdSub: string | null = null,
+): Promise<User> {
   const pool = await getPool();
   if (!pool) throw new Error("no-db");
-  const finalRole: Role = adminEmails().has(email) ? "admin" : role;
+  const finalRole: Role = email && adminEmails().has(email) ? "admin" : role;
   const { rows } = await pool.query(
-    `INSERT INTO users (email, name, password_hash, role, google_sub) VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-    [email, name, password ? hashPassword(password) : null, finalRole, googleSub],
+    `INSERT INTO users (email, name, password_hash, role, google_sub, quran_id_sub) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+    [email, name, password ? hashPassword(password) : null, finalRole, googleSub, quranIdSub],
   );
   return toUser(rows[0]);
 }
@@ -158,6 +169,39 @@ export async function loginWithGoogle(sub: string, email: string, name: string):
   }
   if (rows[0]) return toUser(await applyAdminEmails(rows[0]));
   return createUser(email, name || email.split("@")[0]!, null, "learner", sub);
+}
+
+export class AccountError extends Error {}
+
+/**
+ * Quran ID sign-in: the account already linked to this Quran ID; else an account with the same email when
+ * Quran ID says that email is verified (it gets linked); else a new learner account. An unverified email that
+ * belongs to an existing account is refused, so nobody can take over an account by claiming its email.
+ */
+export async function loginWithQuranId(sub: string, email: string | null, emailVerified: boolean, name: string): Promise<User> {
+  const pool = await getPool();
+  if (!pool) throw new Error("no-db");
+  let { rows } = await pool.query(`SELECT * FROM users WHERE quran_id_sub = $1`, [sub]);
+  if (!rows[0] && email && emailVerified) {
+    ({ rows } = await pool.query(`UPDATE users SET quran_id_sub = $1 WHERE email = $2 AND quran_id_sub IS NULL RETURNING *`, [sub, email]));
+  }
+  if (rows[0]) return toUser(await applyAdminEmails(rows[0]));
+  if (email && (await findUserRowByEmail(email))) {
+    throw new AccountError(
+      "A HURUF account already uses this email. Sign in with it, then use Sign in with Quran ID on your Account page to connect the two.",
+    );
+  }
+  return createUser(email, name || (email ? email.split("@")[0]! : "Learner"), null, "learner", null, sub);
+}
+
+/** Connects a Quran ID to the signed-in account. */
+export async function linkQuranId(userId: number, sub: string): Promise<User> {
+  const pool = await getPool();
+  if (!pool) throw new Error("no-db");
+  const { rows: taken } = await pool.query(`SELECT id FROM users WHERE quran_id_sub = $1`, [sub]);
+  if (taken[0] && taken[0].id !== userId) throw new AccountError("This Quran ID is already connected to another HURUF account.");
+  const { rows } = await pool.query(`UPDATE users SET quran_id_sub = $2 WHERE id = $1 RETURNING *`, [userId, sub]);
+  return toUser(rows[0]);
 }
 
 export async function listUsers(): Promise<Array<User & { lastSeenAt: string }>> {
