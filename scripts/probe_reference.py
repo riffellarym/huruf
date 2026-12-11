@@ -23,7 +23,11 @@ for tag, w in items:
     if k in seen: continue
     seen.add(k)
     url = "https://audio.qurancdn.com/" + w["audio"].lstrip("/")
-    open("/tmp/w.mp3", "wb").write(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "huruf"})).read())
+    try:
+        open("/tmp/w.mp3", "wb").write(urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "huruf"})).read())
+    except Exception as e:
+        print("NOAUDIO " + json.dumps({"tag": tag, "verseKey": w["verseKey"], "position": w["position"], "text": w["text"], "audio": w["audio"], "error": str(e)}, ensure_ascii=False))
+        continue
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "/tmp/w.mp3", "-ar", "16000", "-ac", "1", "/tmp/w.wav"], check=True)
     b64 = base64.b64encode(open("/tmp/w.wav", "rb").read()).decode()
     try:
@@ -31,7 +35,7 @@ for tag, w in items:
     except Exception as e:
         print("ERR", tag, w["text"], e); continue
     ws = r.get("words", [])
-    insp = (r.get("inspection") or [{}])
+    insp = r.get("inspection") or r.get("words") and [x.get("inspection") or {} for x in r["words"]] or [{}]
     i0 = insp[0] if insp else {}
     rec = {"tag": tag, "verseKey": w["verseKey"], "position": w["position"], "text": w["text"],
            "status": [x["status"] for x in ws], "mistakes": [(m["type"], m.get("expectedLetter"), m.get("heardLetter"), m["remark"][:80]) for x in ws for m in x["mistakes"]],
