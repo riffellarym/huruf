@@ -14,12 +14,6 @@
   ],
   "words": [
    {
-    "verseKey": "82:7",
-    "position": 4,
-    "text": "فَعَدَلَكَ",
-    "audio": "wbw/082_007_004.mp3"
-   },
-   {
     "verseKey": "93:7",
     "position": 1,
     "text": "وَوَجَدَكَ",
@@ -52,12 +46,6 @@
     "position": 3,
     "text": "لِرَبِّهِۦ",
     "audio": "wbw/100_006_003.mp3"
-   },
-   {
-    "verseKey": "97:4",
-    "position": 5,
-    "text": "بِإِذْنِ",
-    "audio": "wbw/097_004_005.mp3"
    },
    {
     "verseKey": "83:18",
@@ -352,22 +340,22 @@
   ],
   "words": [
    {
-    "verseKey": "109:6",
-    "position": 4,
-    "text": "دِينِ",
-    "audio": "wbw/109_006_004.mp3"
+    "verseKey": "1:7",
+    "position": 2,
+    "text": "ٱلَّذِينَ",
+    "audio": "wbw/001_007_002.mp3"
    },
    {
-    "verseKey": "78:3",
+    "verseKey": "78:23",
+    "position": 2,
+    "text": "فِيهَآ",
+    "audio": "wbw/078_023_002.mp3"
+   },
+   {
+    "verseKey": "79:15",
     "position": 3,
-    "text": "فِيهِ",
-    "audio": "wbw/078_003_003.mp3"
-   },
-   {
-    "verseKey": "79:43",
-    "position": 1,
-    "text": "فِيمَ",
-    "audio": "wbw/079_043_001.mp3"
+    "text": "حَدِيثُ",
+    "audio": "wbw/079_015_003.mp3"
    }
   ]
  },
