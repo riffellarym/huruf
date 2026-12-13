@@ -76,6 +76,16 @@ export interface ReciteSectionProps {
   dockAccessory?: ReactNode;
   /** Shown above the dock's controls when not recording (e.g. the auto-next countdown). */
   dockNotice?: ReactNode;
+  /** Corrections one at a time: which flagged words are still hidden, and how to show more. */
+  disclosure?: {
+    stepMode: boolean;
+    hidden: Set<number>;
+    revealed: number;
+    total: number;
+    onNext: () => void;
+    onAll: () => void;
+    onStepModeChange: (on: boolean) => void;
+  };
 }
 
 export function ReciteSection({
@@ -92,6 +102,7 @@ export function ReciteSection({
   onPauseReference,
   dockAccessory,
   dockNotice,
+  disclosure,
 }: ReciteSectionProps) {
   const [hasAgreed, setHasAgreed] = useState<boolean>(() => {
     try {
@@ -408,7 +419,8 @@ export function ReciteSection({
     { correct: 0, minor: 0, wrong: 0 },
   );
 
-  const flaggedWords = analysis?.words.filter((w) => w.status !== "correct") ?? [];
+  const flaggedWords = analysis?.words.filter((w) => w.status !== "correct" && !disclosure?.hidden.has(w.position)) ?? [];
+  const stillHidden = disclosure?.hidden.size ?? 0;
 
   const scrollToMicHelp = () =>
     document.querySelector('[data-testid="panel-mic-error"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -554,7 +566,9 @@ export function ReciteSection({
                   </span>
                 ) : (
                   <span className="font-medium">
-                    {[counts.wrong > 0 && `${counts.wrong} to check`, counts.minor > 0 && `${counts.minor} tajweed`].filter(Boolean).join(" · ")}
+                    {stillHidden > 0
+                      ? `${counts.correct} of ${analysis.words.length} right · ${disclosure!.total} to work on`
+                      : [counts.wrong > 0 && `${counts.wrong} to check`, counts.minor > 0 && `${counts.minor} tajweed`].filter(Boolean).join(" · ")}
                   </span>
                 )}
                 <span className="block text-xs text-muted-foreground">Tap the mic to record again</span>
@@ -705,7 +719,49 @@ export function ReciteSection({
               className="rounded-xl border border-border bg-background/70 p-3.5 space-y-3"
               data-testid="panel-analysis-summary"
             >
-              <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+              {disclosure && disclosure.total > 0 && (
+                <div className="space-y-2" data-testid="panel-disclosure">
+                  <p className="text-sm">
+                    <strong className="font-medium text-emerald-800">
+                      {counts.correct} of {analysis.words.length} words right.
+                    </strong>{" "}
+                    {stillHidden > 0
+                      ? disclosure.revealed === 0
+                        ? `There ${disclosure.total === 1 ? "is 1 thing" : `are ${disclosure.total} things`} to work on. Let's take them one at a time.`
+                        : `Correction ${disclosure.revealed} of ${disclosure.total}: it's highlighted above.`
+                      : disclosure.stepMode
+                        ? "That's everything. Record again when you're ready."
+                        : null}
+                  </p>
+                  {stillHidden > 0 && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={disclosure.onNext}
+                        className={cn("min-h-[44px] px-4 rounded-xl bg-primary text-primary-foreground text-sm font-medium", FOCUS_RING)}
+                        data-testid="button-next-correction"
+                      >
+                        {disclosure.revealed === 0 ? "Show the first one" : `Show the next one (${disclosure.revealed + 1} of ${disclosure.total})`}
+                      </button>
+                      <button type="button" onClick={disclosure.onAll} className={cn("min-h-[44px] px-3 rounded-xl text-sm text-muted-foreground underline underline-offset-2", FOCUS_RING)} data-testid="button-all-corrections">
+                        Show all
+                      </button>
+                    </div>
+                  )}
+                  <label className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                    <input
+                      type="checkbox"
+                      checked={disclosure.stepMode}
+                      onChange={(e) => disclosure.onStepModeChange(e.target.checked)}
+                      className="accent-[hsl(var(--primary))]"
+                      data-testid="toggle-step-corrections"
+                    />
+                    Show corrections one at a time
+                  </label>
+                </div>
+              )}
+
+              <div className={cn("flex flex-wrap items-center gap-2 text-xs font-medium", stillHidden > 0 && "hidden")}>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600/15 text-emerald-800 px-2.5 py-1">
                   <span className="h-2 w-2 rounded-full bg-emerald-600" aria-hidden />
                   {counts.correct} Correct
@@ -720,7 +776,7 @@ export function ReciteSection({
                 </span>
               </div>
 
-              {flaggedWords.length > 0 ? (
+              {stillHidden > 0 && flaggedWords.length === 0 ? null : flaggedWords.length > 0 ? (
                 <div className="space-y-1.5">
                   <p className="text-xs text-muted-foreground">
                     Tap a flagged word above or below to hear it and see the remark:

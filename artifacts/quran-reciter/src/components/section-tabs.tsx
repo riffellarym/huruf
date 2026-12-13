@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
-import { BookMarked, BookOpen, FileText, GraduationCap, Languages, Mountain, Sparkles, Target, type LucideIcon } from "lucide-react";
+import { BookMarked, BookOpen, FileText, GraduationCap, Languages, Mountain, Sparkles, Target, Trophy, type LucideIcon } from "lucide-react";
 import { useInboxCounts } from "@/lib/inbox";
 import { cn } from "@/lib/utils";
 
@@ -51,6 +51,7 @@ export const SECTIONS: Section[] = [
         match: (l) => l === "/reviews" || (l.startsWith("/review/") && !window.location.search.includes("k=")),
         count: "newAnswers",
       },
+      { href: "/achievements", label: "Achievements", icon: Trophy, match: (l) => l === "/achievements" },
     ],
   },
 ];

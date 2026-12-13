@@ -1,3 +1,4 @@
+import { celebrate, recordActivity } from "@/lib/engagement";
 // Foundation learning tracks: Letters, Harakat and Similar letters. Each level is a group of items
 // with three steps: lesson → practice (say a Quran word for each item) → quiz (pass to unlock the next).
 import { ALPHABET, letterBySlug, letterForms, type AlphabetLetter } from "@/lib/alphabet";
@@ -159,8 +160,29 @@ function save(s: Store) {
 export function updateLevel(track: FoundationTrackId, level: string, fn: (p: LevelProgress) => LevelProgress) {
   const s = loadFoundation();
   const t = { ...(s[track] ?? {}) };
-  t[level] = fn(t[level] ?? {});
+  const before = t[level] ?? {};
+  const after = fn(before);
+  t[level] = after;
   save({ ...s, [track]: t });
+
+  // streaks, badges and congratulations
+  const practised = (p: LevelProgress) => Object.keys(p.practised ?? {}).length;
+  if (!before.lesson && after.lesson) recordActivity("lesson");
+  if (practised(after) > practised(before)) recordActivity("practice");
+  if (after.quiz && after.quiz !== before.quiz) {
+    const newlyCleared = !levelCleared(before) && levelCleared(after);
+    const tr = trackById(track);
+    const trackDone = Boolean(newlyCleared && tr && tr.levels.every((l) => (l.id === level ? after : t[l.id] ?? {}).quiz?.passedAt));
+    recordActivity(newlyCleared ? "level" : "quiz", { trackComplete: trackDone });
+    if (newlyCleared && tr) {
+      const lv = tr.levels.find((l) => l.id === level);
+      celebrate({
+        kind: "progress",
+        title: trackDone ? `${tr.title} track complete` : "Level cleared",
+        body: trackDone ? "You finished every level. Mabrook!" : `${lv?.title ?? "Level"} is done. The next level is open.`,
+      });
+    }
+  }
 }
 export function resetFoundation(track: FoundationTrackId) {
   const s = loadFoundation();

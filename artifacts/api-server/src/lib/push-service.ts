@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import * as webpush from "web-push";
 import { logger } from "./logger";
+import { vapidKeysSync } from "./vapid";
 
 export interface PushSubscriptionPayload {
   endpoint: string;
@@ -33,19 +34,16 @@ const EVENING_NUDGE_HHMM = "20:30";
 let vapidInitialized = false;
 let schedulerTimer: NodeJS.Timeout | null = null;
 
+// the same keys as the learning reminders (env, or made once and kept in the database)
 export function getVapidPublicKey(): string | null {
-  const pub = process.env["VAPID_PUBLIC_KEY"]?.trim();
-  const priv = process.env["VAPID_PRIVATE_KEY"]?.trim();
-  if (!pub || !priv) return null;
-  return pub;
+  return vapidKeysSync()?.publicKey ?? null;
 }
 
 function ensureVapidConfigured(): boolean {
-  const pub = process.env["VAPID_PUBLIC_KEY"]?.trim();
-  const priv = process.env["VAPID_PRIVATE_KEY"]?.trim();
-  if (!pub || !priv) return false;
+  const k = vapidKeysSync();
+  if (!k) return false;
   if (!vapidInitialized) {
-    webpush.setVapidDetails("mailto:reminders@huruf.app", pub, priv);
+    webpush.setVapidDetails("mailto:reminders@huruf.app", k.publicKey, k.privateKey);
     vapidInitialized = true;
   }
   return true;

@@ -2,6 +2,7 @@ import app from "./app";
 import { logger } from "./lib/logger";
 import { startAnalysisService, stopAnalysisService } from "./lib/analysis-service";
 import { startPushScheduler } from "./lib/push-service";
+import { startReminderScheduler } from "./lib/reminders";
 
 const rawPort = process.env["PORT"];
 
@@ -19,6 +20,7 @@ if (Number.isNaN(port) || port <= 0) {
 
 startAnalysisService();
 startPushScheduler();
+startReminderScheduler();
 
 const server = app.listen(port, (err) => {
   if (err) {

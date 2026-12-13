@@ -13,6 +13,9 @@ export const SYNC_KEYS = [
   "huruf.analysisModel",
   "huruf.tajweedColors",
   "huruf.autoNext",
+  "huruf.engagement",
+  "huruf.vocab",
+  "huruf.meaningQuiz",
 ] as const;
 const KHATM = "khatm";
 const META = "huruf.syncMeta";

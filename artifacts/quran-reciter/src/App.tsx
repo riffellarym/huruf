@@ -28,6 +28,9 @@ import TeacherPage from '@/pages/teacher';
 import TeacherRequestsPage from '@/pages/teacher-requests';
 import MessagesPage from '@/pages/messages';
 import LivePage from '@/pages/live';
+import AchievementsPage from '@/pages/achievements';
+import MeaningQuizPage from '@/pages/meaning-quiz';
+import FlashPage from '@/pages/flash';
 import { SyncRunner } from '@/lib/auth';
 import {
   Redirect,
@@ -49,6 +52,7 @@ function Router() {
         <Switch>
           <Route path="/" component={Practice} />
           <Route path="/track" component={TrackPage} />
+          <Route path="/track/meaning/:surah" component={MeaningQuizPage} />
           <Route path="/track/:track/:level" component={FoundationLevelPage} />
           <Route path="/insights" component={InsightsPage} />
           <Route path="/insights/plan/:id" component={PracticePlanPage} />
@@ -73,6 +77,8 @@ function Router() {
           <Route path="/teacher" component={TeacherPage} />
           <Route path="/teacher/requests" component={TeacherRequestsPage} />
           <Route path="/live" component={LivePage} />
+          <Route path="/achievements" component={AchievementsPage} />
+          <Route path="/flash" component={FlashPage} />
           <Route path="/messages" component={MessagesPage} />
           <Route path="/messages/:userId" component={MessagesPage} />
           <Route component={NotFound} />
