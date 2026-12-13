@@ -379,18 +379,6 @@ export function ReciteSection({
     }
   };
 
-  const handlePlayHusary = () => {
-    if (comparePhase !== "idle") {
-      setComparePhase("idle");
-    }
-    stopMyAudio();
-    if (referencePlaying) {
-      onPauseReference();
-    } else {
-      onPlayReference(true);
-    }
-  };
-
   const handleCompare = () => {
     if (comparePhase !== "idle") {
       stopCompare();
@@ -870,7 +858,7 @@ export function ReciteSection({
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button
               type="button"
               onClick={handleToggleMyRecitation}
@@ -889,27 +877,6 @@ export function ReciteSection({
                 <Play className="h-4 w-4 shrink-0" aria-hidden />
               )}
               Play my recitation
-            </button>
-
-            <button
-              type="button"
-              onClick={handlePlayHusary}
-              disabled={!hasReferenceAudio}
-              data-testid="button-play-husary"
-              className={cn(
-                "min-h-[44px] px-4 py-2.5 rounded-xl border text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-40 active:scale-[0.98]",
-                referencePlaying && comparePhase === "idle"
-                  ? "bg-foreground text-background border-foreground"
-                  : "bg-secondary text-secondary-foreground border-border",
-                FOCUS_RING,
-              )}
-            >
-              {referencePlaying && comparePhase === "idle" ? (
-                <Pause className="h-4 w-4 shrink-0" aria-hidden />
-              ) : (
-                <Volume2 className="h-4 w-4 shrink-0" aria-hidden />
-              )}
-              Play Al-Husary
             </button>
 
             <button
