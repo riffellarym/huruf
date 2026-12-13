@@ -46,38 +46,53 @@ function Body({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** "If it's difficult for you": a button under the Recitation practice tabs that opens the hadith. */
+/** "If it's difficult for you": a button that opens the hadith in a modal. */
+export function HadithButton({ className }: { className?: string }) {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className={cn(
+            "min-h-[40px] px-3.5 rounded-full border border-accent/50 bg-accent/10 text-sm inline-flex items-center gap-2 hover:bg-accent/20 transition-colors",
+            FOCUS_RING,
+            className,
+          )}
+          data-testid="button-reward-reminder"
+        >
+          <HeartHandshake className="h-4 w-4 text-accent" aria-hidden />
+          If it's difficult for you
+        </button>
+      </DialogTrigger>
+      <DialogContent className="max-w-md" data-testid="reward-modal">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <HeartHandshake className="h-5 w-5 text-accent" aria-hidden /> If it's difficult for you
+          </DialogTitle>
+          <DialogDescription>The Prophet ﷺ said about the one who finds the Quran hard:</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3">
+          <Body />
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// Ayah practice shows the button in its own top row (beside Surah order); the other tabs get it above the page,
+// lined up with the page's content.
+const WIDTH: Record<string, string> = {
+  "/page": "max-w-6xl",
+  "/drills": "max-w-2xl",
+  "/challenges": "max-w-2xl",
+};
+
 export function RewardReminderButton() {
   const [location] = useLocation();
-  if (sectionOf(location)?.id !== "recitation") return null;
+  if (sectionOf(location)?.id !== "recitation" || location === "/") return null;
   return (
-    <div className="w-full max-w-3xl mx-auto px-4 pt-3" data-testid="reward-reminder">
-      <Dialog>
-        <DialogTrigger asChild>
-          <button
-            type="button"
-            className={cn(
-              "min-h-[40px] px-3.5 rounded-full border border-accent/50 bg-accent/10 text-sm inline-flex items-center gap-2 hover:bg-accent/20 transition-colors",
-              FOCUS_RING,
-            )}
-            data-testid="button-reward-reminder"
-          >
-            <HeartHandshake className="h-4 w-4 text-accent" aria-hidden />
-            If it's difficult for you
-          </button>
-        </DialogTrigger>
-        <DialogContent className="max-w-md" data-testid="reward-modal">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <HeartHandshake className="h-5 w-5 text-accent" aria-hidden /> If it's difficult for you
-            </DialogTitle>
-            <DialogDescription>The Prophet ﷺ said about the one who finds the Quran hard:</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <Body />
-          </div>
-        </DialogContent>
-      </Dialog>
+    <div className={cn("w-full mx-auto px-4 pt-3", WIDTH[location] ?? (location.startsWith("/drills/") ? "max-w-2xl" : "max-w-3xl"))} data-testid="reward-reminder">
+      <HadithButton />
     </div>
   );
 }
