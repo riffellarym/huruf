@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, Copy, Loader2, Plus, School, Trash2, Users } from "lucide-react";
+import { ChevronDown, Copy, Loader2, Plus, Radio, School, Trash2, Users } from "lucide-react";
 import { apiJson, useAuth } from "@/lib/auth";
 import { FOUNDATION_TRACKS, levelCleared, type LevelProgress } from "@/lib/foundation-tracks";
 import { findPatterns } from "@/lib/patterns";
@@ -149,7 +149,12 @@ function ClassPanel({ c, onDeleted }: { c: ClassRow; onDeleted: () => void }) {
         </button>
         {copied && <span className="text-xs text-emerald-800">Copied</span>}
       </div>
-      <p className="text-xs text-muted-foreground">Learners enter this code in their Account page to join. Their progress then shows here.</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-muted-foreground">Learners enter this code in their Account page to join. Their progress then shows here.</p>
+        <Link href={`/live?class=${c.id}`} className={cn(BTN, "min-h-9 border border-border bg-background")} data-testid="link-schedule-session">
+          <Radio className="h-3.5 w-3.5" /> Schedule a live session
+        </Link>
+      </div>
       {q.isLoading ? (
         <Loader2 className="h-4 w-4 animate-spin text-primary" />
       ) : students.length === 0 ? (

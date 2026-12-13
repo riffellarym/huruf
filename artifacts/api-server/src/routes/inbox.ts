@@ -2,6 +2,19 @@ import { Router, type IRouter, type Request, type Response, type NextFunction } 
 import { teachersOfLearner } from "../lib/accounts";
 import { canMessage, contacts, conversation, send, threads, unreadCount, userName } from "../lib/messages";
 import { requestCounts, requestsOfLearner, teacherInbox } from "../lib/review-store";
+import {
+  EventError,
+  cancelEvent,
+  createEvent,
+  eventIcs,
+  eventsFor,
+  markEventsSeen,
+  newEventCount,
+  parseEventInput,
+  rsvp,
+  soonEvent,
+  updateEvent,
+} from "../lib/events";
 
 const router: IRouter = Router();
 
@@ -24,8 +37,13 @@ function tooFast(userId: number) {
 // ---------- counts for the menu badges ----------
 
 router.get("/inbox/counts", signedIn, async (req, res) => {
-  const [messages, r] = await Promise.all([unreadCount(req.user!.id), requestCounts(req.user!.id, isTeacher(req))]);
-  res.json({ messages, newAnswers: r.newAnswers, waitingRequests: r.waiting });
+  const [messages, r, newEvents, soon] = await Promise.all([
+    unreadCount(req.user!.id),
+    requestCounts(req.user!.id, isTeacher(req)),
+    newEventCount(req.user!.id),
+    soonEvent(req.user!.id),
+  ]);
+  res.json({ messages, newAnswers: r.newAnswers, waitingRequests: r.waiting, newEvents, soonEvent: soon });
 });
 
 // ---------- messages ----------
@@ -76,5 +94,62 @@ router.get("/corrections/inbox", signedIn, async (req, res) => {
   if (!isTeacher(req)) return void res.status(403).json({ error: "This is for teachers." });
   res.json(await teacherInbox(req.user!.id));
 });
+
+// ---------- live sessions ----------
+
+const handle =
+  (fn: (req: Request, res: Response) => Promise<void>) =>
+  async (req: Request, res: Response) => {
+    try {
+      await fn(req, res);
+    } catch (err) {
+      if (err instanceof EventError) return void res.status(err.status).json({ error: err.message });
+      throw err;
+    }
+  };
+const idOf = (req: Request, name: string) => {
+  const n = Number(req.params[name]);
+  if (!Number.isInteger(n)) throw new EventError("Not found.", 404);
+  return n;
+};
+
+router.get("/events", signedIn, handle(async (req, res) => {
+  res.json({ events: await eventsFor(req.user!) });
+}));
+
+router.post("/events/seen", signedIn, handle(async (req, res) => {
+  await markEventsSeen(req.user!.id);
+  res.json({ ok: true });
+}));
+
+router.post("/classes/:classId/events", signedIn, handle(async (req, res) => {
+  const id = await createEvent(req.user!, idOf(req, "classId"), parseEventInput(req.body ?? {}));
+  res.status(201).json({ id });
+}));
+
+router.put("/events/:id", signedIn, handle(async (req, res) => {
+  await updateEvent(req.user!, idOf(req, "id"), parseEventInput(req.body ?? {}));
+  res.json({ ok: true });
+}));
+
+router.post("/events/:id/cancel", signedIn, handle(async (req, res) => {
+  await cancelEvent(req.user!, idOf(req, "id"));
+  res.json({ ok: true });
+}));
+
+router.put("/events/:id/rsvp", signedIn, handle(async (req, res) => {
+  const going = req.body?.going;
+  if (typeof going !== "boolean") throw new EventError("Say whether you're coming.");
+  await rsvp(req.user!.id, idOf(req, "id"), going);
+  res.json({ ok: true });
+}));
+
+router.get("/events/:id/calendar.ics", signedIn, handle(async (req, res) => {
+  const ics = await eventIcs(req.user!, idOf(req, "id"), `${req.protocol}://${req.get("host")}`);
+  if (!ics) throw new EventError("This session doesn't exist.", 404);
+  res.setHeader("content-type", "text/calendar; charset=utf-8");
+  res.setHeader("content-disposition", `attachment; filename="huruf-session-${req.params["id"]}.ics"`);
+  res.send(ics);
+}));
 
 export default router;
