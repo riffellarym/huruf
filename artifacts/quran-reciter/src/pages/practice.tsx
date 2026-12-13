@@ -675,9 +675,15 @@ export default function Practice() {
                     );
                   })}
                 </div>
-                <TajweedLegend present={categoriesIn(verse.words)} className="mt-4 text-primary-foreground/85" />
 
-                <div className="mt-4 min-h-[64px] rounded-2xl bg-primary-foreground/[0.06] px-4 py-3 transition-all space-y-3" data-testid="panel-word-detail">
+                {/* under the verse: the hint, or the tapped word's sound and meaning */}
+                {!tappedWord && (
+                  <p className="mt-3 text-center text-sm text-primary-foreground/60 leading-relaxed" data-testid="text-tap-hint">
+                    Tap any word to hear it alone, with its sound and meaning.
+                  </p>
+                )}
+                {tappedWord && (
+                <div className="mt-3 rounded-2xl bg-primary-foreground/[0.06] px-4 py-3 transition-all space-y-3" data-testid="panel-word-detail">
                   {tappedWord ? (
                     <>
                       <div key={tappedWord.id} className="rise flex items-center gap-4">
@@ -742,34 +748,30 @@ export default function Practice() {
                         );
                       })()}
                     </>
-                  ) : (
-                    <p className="text-sm text-primary-foreground/55 leading-relaxed pt-1">Tap any word to hear it alone, with its sound and meaning.</p>
-                  )}
+                  ) : null}
                 </div>
-              </>
-            ) : null}
-          </div>
-        </section>
+                )}
+                <TajweedLegend present={categoriesIn(verse.words)} className="mt-4 text-primary-foreground/85" />
 
-        {/* Listen: the reciter's audio (the record button is in the sticky dock) */}
-        {verse && !notInPrelive && (
-          <section aria-label="Listen to the reciter" className="rise rounded-2xl border bg-card/85 p-3" style={{ animationDelay: ".18s" }} data-testid="section-listen">
-            <div className="h-1 rounded-full bg-muted overflow-hidden mb-3" data-testid="bar-progress">
+                {/* Listen: the reciter's audio (the record button is in the sticky dock) */}
+                {!notInPrelive && (
+                  <section aria-label="Listen to the reciter" className="mt-4 rounded-2xl bg-primary-foreground/[0.06] p-3" data-testid="section-listen">
+            <div className="h-1 rounded-full bg-primary-foreground/15 overflow-hidden mb-3" data-testid="bar-progress">
               <div className="h-full w-full bg-accent origin-left" style={{ transform: `scaleX(${Math.min(progress, 1)})` }} />
             </div>
             <div className="flex items-center gap-2">
               <button type="button" data-testid="button-play" onClick={togglePlay} disabled={!rec} aria-label={playing ? "Pause" : "Play ayah"}
-                className={cn("h-12 w-12 shrink-0 grid place-items-center rounded-full bg-primary text-primary-foreground disabled:opacity-40 active:scale-95 transition-transform", FOCUS_RING)}>
+                className={cn("h-12 w-12 shrink-0 grid place-items-center rounded-full bg-accent text-accent-foreground disabled:opacity-40 active:scale-95 transition-transform", FOCUS_RING)}>
                 {playing ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 translate-x-px" />}
               </button>
               <button type="button" data-testid="button-replay" onClick={() => play(true)} disabled={!rec} aria-label="Replay ayah"
-                className={cn("h-11 w-11 shrink-0 grid place-items-center rounded-full bg-secondary disabled:opacity-40 active:scale-95 transition-transform", FOCUS_RING)}>
+                className={cn("h-11 w-11 shrink-0 grid place-items-center rounded-full bg-primary-foreground/10 text-primary-foreground disabled:opacity-40 active:scale-95 transition-transform", FOCUS_RING)}>
                 <RotateCcw className="h-4 w-4" />
               </button>
               <div className="flex-1 min-w-0">
                 {reciters.length > 1 ? (
                   <Select value={reciterId !== undefined ? String(reciterId) : ""} onValueChange={(v) => setReciterId(Number(v))}>
-                    <SelectTrigger data-testid="select-reciter" className="h-11 rounded-xl border-0 bg-transparent px-2 text-sm">
+                    <SelectTrigger data-testid="select-reciter" className="h-11 rounded-xl border-0 bg-transparent px-2 text-sm text-primary-foreground [&_svg]:text-primary-foreground/70">
                       <SelectValue placeholder="Reciter" />
                     </SelectTrigger>
                     <SelectContent>
@@ -779,20 +781,24 @@ export default function Practice() {
                     </SelectContent>
                   </Select>
                 ) : (
-                  <p className="px-2 text-sm truncate" data-testid="text-reciter">{rec?.reciterName ?? reciters[0]?.name ?? "Loading reciter"}</p>
+                  <p className="px-2 text-sm truncate text-primary-foreground" data-testid="text-reciter">{rec?.reciterName ?? reciters[0]?.name ?? "Loading reciter"}</p>
                 )}
               </div>
-              <div className="flex shrink-0 rounded-full bg-muted p-0.5" role="group" aria-label="Playback speed">
+              <div className="flex shrink-0 rounded-full bg-primary-foreground/10 p-0.5" role="group" aria-label="Playback speed">
                 {([0.75, 1] as const).map((s) => (
                   <button key={s} type="button" data-testid={`button-speed-${s}`} onClick={() => setSpeed(s)}
-                    className={cn("min-h-[44px] px-3 rounded-full text-xs tabular-nums transition-colors", speed === s ? "bg-foreground text-background" : "text-muted-foreground", FOCUS_RING)}>
+                    className={cn("min-h-[44px] px-3 rounded-full text-xs tabular-nums transition-colors", speed === s ? "bg-primary-foreground text-primary" : "text-primary-foreground/70", FOCUS_RING)}>
                     {s}x
                   </button>
                 ))}
               </div>
             </div>
           </section>
-        )}
+                )}
+              </>
+            ) : null}
+          </div>
+        </section>
 
         {/* Recite (Feature F3) */}
         {verse && !notInPrelive && (
