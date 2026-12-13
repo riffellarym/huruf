@@ -27,6 +27,7 @@ import AccountPage from '@/pages/account';
 import TeacherPage from '@/pages/teacher';
 import TeacherRequestsPage from '@/pages/teacher-requests';
 import MessagesPage from '@/pages/messages';
+import LivePage from '@/pages/live';
 import { SyncRunner } from '@/lib/auth';
 import {
   Redirect,
@@ -71,6 +72,7 @@ function Router() {
           <Route path="/account" component={AccountPage} />
           <Route path="/teacher" component={TeacherPage} />
           <Route path="/teacher/requests" component={TeacherRequestsPage} />
+          <Route path="/live" component={LivePage} />
           <Route path="/messages" component={MessagesPage} />
           <Route path="/messages/:userId" component={MessagesPage} />
           <Route component={NotFound} />

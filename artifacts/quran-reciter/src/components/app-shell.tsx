@@ -18,6 +18,8 @@ import {
   UserCircle2,
   MessageCircle,
   ClipboardList,
+  Radio,
+  Video,
 } from "lucide-react";
 import { ROLE_LABEL, useAuth } from "@/lib/auth";
 import { useInboxCounts } from "@/lib/inbox";
@@ -126,6 +128,41 @@ const NAV_ITEMS: NavItem[] = [
   },
 ];
 
+/** A live session the person signed up for starts within 30 minutes (or is on now). */
+function SoonBanner() {
+  const { soonEvent } = useInboxCounts();
+  const [location] = useLocation();
+  const [now, setNow] = useState(Date.now());
+  const [hidden, setHidden] = useState<number | null>(null);
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(t);
+  }, []);
+  if (!soonEvent || hidden === soonEvent.id || location === "/live") return null;
+  const start = new Date(soonEvent.startsAt).getTime();
+  if (now > start + soonEvent.durationMin * 60_000) return null;
+  const mins = Math.round((start - now) / 60_000);
+  const when = mins <= 0 ? "is live now" : `starts in ${mins} min`;
+  return (
+    <div role="status" className="mx-4 mt-3 rounded-2xl border border-emerald-600/40 bg-emerald-50 text-emerald-950 px-4 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm" data-testid="soon-banner">
+      <Radio className="h-4 w-4 text-emerald-700 shrink-0" aria-hidden />
+      <span className="flex-1 min-w-[180px]">
+        <strong>{soonEvent.title}</strong> ({soonEvent.className}) {when}.
+      </span>
+      {soonEvent.link ? (
+        <a href={soonEvent.link} target="_blank" rel="noopener noreferrer" className={cn("min-h-9 px-3 rounded-xl bg-emerald-700 text-white text-xs font-medium inline-flex items-center gap-1.5", FOCUS_RING)} data-testid="banner-join">
+          <Video className="h-3.5 w-3.5" /> Join
+        </a>
+      ) : (
+        <Link href="/live" className="text-xs font-medium underline">Details</Link>
+      )}
+      <button type="button" onClick={() => setHidden(soonEvent.id)} className={cn("text-xs text-emerald-900/70 underline", FOCUS_RING)}>
+        Hide
+      </button>
+    </div>
+  );
+}
+
 function AccountLinks({ location }: { location: string }) {
   const { user, accountsEnabled } = useAuth();
   const counts = useInboxCounts();
@@ -158,6 +195,7 @@ function AccountLinks({ location }: { location: string }) {
       {user
         ? row("/account", user.name, `${ROLE_LABEL[user.role]} · progress saved`, UserCircle2, "nav-account")
         : row("/account", "Sign in", "Save your progress to an account", UserCircle2, "nav-account")}
+      {user && row("/live", "Live sessions", "Group recitation with your class", Radio, "nav-live", counts.newEvents)}
       {user && row("/messages", "Messages", "Your teacher and classmates", MessageCircle, "nav-messages", counts.messages)}
       {isTeacher && row("/teacher/requests", "Correction requests", "Recordings to check", ClipboardList, "nav-requests", counts.waitingRequests)}
       {isTeacher && row("/teacher", "My classes", "Your students' progress", School, "nav-teacher")}
@@ -363,7 +401,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       )}
 
       {/* Main page content */}
-      <div className="flex-1 min-w-0 flex flex-col">{children}</div>
+      <div className="flex-1 min-w-0 flex flex-col">
+        <SoonBanner />
+        {children}
+      </div>
     </div>
   );
 }

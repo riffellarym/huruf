@@ -1,10 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiJson, useAuth } from "@/lib/auth";
 
+export interface SoonEvent {
+  id: number;
+  title: string;
+  className: string;
+  startsAt: string;
+  durationMin: number;
+  link: string | null;
+}
+
 export interface InboxCounts {
   messages: number;
   newAnswers: number;
   waitingRequests: number;
+  newEvents: number;
+  soonEvent: SoonEvent | null;
 }
 
 /** Unread messages, new corrections and waiting requests, for the menu badges. */
@@ -17,7 +28,7 @@ export function useInboxCounts(): InboxCounts {
     refetchInterval: 30_000,
     refetchOnWindowFocus: true,
   });
-  return q.data ?? { messages: 0, newAnswers: 0, waitingRequests: 0 };
+  return q.data ?? { messages: 0, newAnswers: 0, waitingRequests: 0, newEvents: 0, soonEvent: null };
 }
 
 export interface RequestRow {
