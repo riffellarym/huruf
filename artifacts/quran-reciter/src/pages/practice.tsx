@@ -31,6 +31,7 @@ import { categoriesIn } from "@/lib/tajweed";
 import {
   filterForLevel,
   isPass,
+  translitPolicy,
   loadProgress,
   markPassed,
   nextVerse,
@@ -38,6 +39,8 @@ import {
   type TrackLevel,
   type TrackProgress,
 } from "@/lib/track";
+import { TafsirPanel } from "@/components/tafsir-panel";
+import { SaveWordButton } from "@/components/save-word-button";
 import { cn } from "@/lib/utils";
 import { mushafOf } from "@/lib/mushaf";
 import { ModelHeardPanel } from "@/components/model-heard-panel";
@@ -124,6 +127,11 @@ export default function Practice() {
 
   const [showTranslation, setShowTranslation] = useState(true);
   const [showTranslit, setShowTranslit] = useState(true);
+  // in the learning track, transliteration fades: shown, then peek-only, then gone
+  const translit = translitPolicy(trackLevel, verseKey);
+  useEffect(() => {
+    setShowTranslit(translit === "on");
+  }, [translit]);
   const [speed, setSpeed] = useState<0.75 | 1>(1);
   const [analysis, setAnalysis] = useState<AnalyzeRecitationResult | null>(null);
   const [fixWordPos, setFixWordPos] = useState<number | null>(null);
@@ -131,6 +139,41 @@ export default function Practice() {
   const reciteSectionRef = useRef<HTMLDivElement | null>(null);
   // In the learning track, Level 1 shows only clear mistakes (اللحن الجلي)
   const shownAnalysis = useMemo(() => filterForLevel(analysis, trackLevel), [analysis, trackLevel]);
+  // Corrections one at a time: a gentle summary first, then each mistake in turn (clear ones before tajweed)
+  const [stepMode, setStepMode] = useState(() => {
+    try {
+      return localStorage.getItem("huruf.corrections") !== "all";
+    } catch {
+      return true;
+    }
+  });
+  const flaggedOrdered = useMemo(
+    () =>
+      (shownAnalysis?.words ?? [])
+        .filter((w) => w.status !== "correct")
+        .sort((a, b) => (a.status === "minor" ? 1 : 0) - (b.status === "minor" ? 1 : 0) || a.position - b.position)
+        .map((w) => w.position),
+    [shownAnalysis],
+  );
+  const [revealed, setRevealed] = useState(0);
+  useEffect(() => {
+    setRevealed(0);
+  }, [shownAnalysis]);
+  const hiddenPositions = useMemo(
+    () => new Set(stepMode ? flaggedOrdered.slice(revealed) : []),
+    [stepMode, flaggedOrdered, revealed],
+  );
+  const hiddenRef = useRef(hiddenPositions);
+  hiddenRef.current = hiddenPositions;
+  const changeStepMode = (on: boolean) => {
+    setStepMode(on);
+    try {
+      localStorage.setItem("huruf.corrections", on ? "step" : "all");
+    } catch {
+      /* storage unavailable */
+    }
+  };
+
   const analysisByPos = useMemo(() => {
     const map = new Map<number, WordAnalysis>();
     for (const w of shownAnalysis?.words ?? []) {
@@ -295,7 +338,7 @@ export default function Practice() {
     stopWord();
     setTappedWord(w);
     const wa = analysisByPos.get(w.position);
-    if (wa && wa.status !== "correct") {
+    if (wa && wa.status !== "correct" && !hiddenRef.current.has(w.position)) {
       setFixWordPos(w.position);
     }
     if (!w.audioUrl) return;
@@ -558,7 +601,7 @@ export default function Practice() {
                     if (w.charType !== "word") {
                       return <span key={w.id} className="mx-1">{mushafOf(w)}</span>;
                     }
-                    const wa = analysisByPos.get(w.position);
+                    const wa = hiddenPositions.has(w.position) ? undefined : analysisByPos.get(w.position);
                     const isActive = activePos === w.position;
                     const isSelected = tappedWord?.id === w.id;
                     const isFocus = focusPositions.has(w.position);
@@ -636,9 +679,15 @@ export default function Practice() {
                       <div key={tappedWord.id} className="rise flex items-center gap-4">
                         <span dir="rtl" className="font-quran text-[30px] text-accent leading-none">{mushafOf(tappedWord)}</span>
                         <div className="min-w-0 flex-1">
-                          <p className="font-serif italic text-lg leading-tight" data-testid="text-word-translit">{tappedWord.transliteration ?? "—"}</p>
+                          {translit !== "off" && (
+                            <p className="font-serif italic text-lg leading-tight" data-testid="text-word-translit">{tappedWord.transliteration ?? "—"}</p>
+                          )}
                           <p className="text-sm text-primary-foreground/70" data-testid="text-word-meaning">{tappedWord.translation ?? "No meaning available"}</p>
                         </div>
+                        <SaveWordButton
+                          verseKey={verseKey}
+                          word={tappedWord}
+                        />
                         <button type="button" onClick={() => tapWord(tappedWord)} aria-label="Replay word" data-testid="button-replay-word"
                           className={cn("h-11 w-11 grid place-items-center rounded-full border border-accent/50 text-accent", wordPlaying && "bg-accent text-accent-foreground", FOCUS_RING)}>
                           <Volume2 className="h-4 w-4" />
@@ -646,7 +695,7 @@ export default function Practice() {
                       </div>
                       {(() => {
                         const wa = analysisByPos.get(tappedWord.position);
-                        if (!wa || wa.mistakes.length === 0) return null;
+                        if (!wa || wa.mistakes.length === 0 || hiddenPositions.has(tappedWord.position)) return null;
                         return (
                           <div className="border-t border-primary-foreground/15 pt-2.5 space-y-2" data-testid="panel-word-mistakes">
                             {wa.mistakes.map((m, idx) => (
@@ -752,6 +801,21 @@ export default function Practice() {
               referencePlaying={playing}
               analysis={shownAnalysis}
               onAnalysisChange={setAnalysis}
+              disclosure={{
+                stepMode,
+                hidden: hiddenPositions,
+                revealed: Math.min(revealed, flaggedOrdered.length),
+                total: flaggedOrdered.length,
+                onNext: () => {
+                  const pos = flaggedOrdered[revealed];
+                  setRevealed((r) => r + 1);
+                  const found = verse.words.find((w) => w.position === pos && w.charType === "word");
+                  // after the reveal is applied, open the word
+                  if (found) window.setTimeout(() => tapWord(found), 60);
+                },
+                onAll: () => setRevealed(flaggedOrdered.length),
+                onStepModeChange: changeStepMode,
+              }}
               onSelectFlaggedWord={(pos) => {
                 const found = verse.words.find((w) => w.position === pos && w.charType === "word");
                 if (found) tapWord(found);
@@ -801,7 +865,10 @@ export default function Practice() {
         {verse && !notInPrelive && (
           <section className="rise space-y-3" style={{ animationDelay: ".24s" }}>
             <div className="flex gap-2">
-              {([["Transliteration", showTranslit, setShowTranslit, "translit"], ["Translation", showTranslation, setShowTranslation, "translation"]] as const).map(([l, on, set, id]) => (
+              {([
+                ...(translit === "off" ? [] : [[translit === "peek" ? "Peek transliteration" : "Transliteration", showTranslit, setShowTranslit, "translit"] as const]),
+                ["Translation", showTranslation, setShowTranslation, "translation"] as const,
+              ]).map(([l, on, set, id]) => (
                 <button key={id} type="button" data-testid={`toggle-${id}`} onClick={() => set(!on)} aria-pressed={on}
                   className={cn("min-h-[44px] px-4 rounded-full text-xs tracking-wide border transition-colors",
                     on ? "bg-foreground text-background border-foreground" : "bg-transparent text-muted-foreground border-border", FOCUS_RING)}>
@@ -809,7 +876,14 @@ export default function Practice() {
                 </button>
               ))}
             </div>
-            {showTranslit && verse.transliterationText && (
+            {translit !== "on" && (
+              <p className="text-xs text-muted-foreground" data-testid="translit-note">
+                {translit === "off"
+                  ? "Level 2: no transliteration. Read the Arabic script, it's how the Quran is recited."
+                  : "Transliteration is hidden from this lesson on. Try the Arabic first, and peek only if you're stuck."}
+              </p>
+            )}
+            {translit !== "off" && showTranslit && verse.transliterationText && (
               <p className="font-serif italic text-[17px] leading-relaxed text-foreground/85 rise" data-testid="text-transliteration">{verse.transliterationText}</p>
             )}
             {showTranslation && verse.translationText && (
@@ -818,6 +892,7 @@ export default function Practice() {
                 {verse.translationName && <p className="mt-1.5 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{verse.translationName}</p>}
               </div>
             )}
+            <TafsirPanel key={verseKey} verseKey={verseKey} />
           </section>
         )}
 

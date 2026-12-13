@@ -50,7 +50,7 @@ type Step = "lesson" | "practice" | "quiz";
 
 // ---------- Lesson ----------
 
-function Lesson({ track, level }: { track: FoundationTrack; level: FoundationLevel }) {
+export function Lesson({ track, level }: { track: FoundationTrack; level: FoundationLevel }) {
   if (track.id === "letters") {
     return (
       <ul className="grid sm:grid-cols-2 gap-3">

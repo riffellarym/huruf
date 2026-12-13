@@ -1,6 +1,7 @@
 // Recitation learning track: Level 1 corrects اللحن الجلي (clear mistakes),
 // Level 2 adds اللحن الخفي (hidden mistakes: tajweed). Progress stays on the device.
 import type { AnalyzeRecitationResult } from "@workspace/api-client-react";
+import { recordActivity } from "@/lib/engagement";
 
 export type TrackLevel = 1 | 2;
 
@@ -28,14 +29,14 @@ export const LEVELS: Record<TrackLevel, { title: string; titleAr: string; summar
   1: {
     title: "Clear mistakes",
     titleAr: "اللحن الجلي",
-    summary: "Get every letter, vowel and word right. Tajweed comments are hidden at this level so you can focus.",
+    summary: "Get every letter, vowel and word right. Tajweed comments are hidden at this level so you can focus. Transliteration is there for the first three surahs, then only as a peek.",
     checks: ["Wrong letter (e.g. ه instead of ح)", "Wrong vowel (fatha, kasra, damma, sukoon)", "A sound dropped or added", "A word skipped"],
     passRule: "Pass an ayah by reciting it with no clear mistakes.",
   },
   2: {
     title: "Hidden mistakes",
     titleAr: "اللحن الخفي",
-    summary: "Now the tajweed: the finer rules that make recitation beautiful and correct.",
+    summary: "Now the tajweed: the finer rules that make recitation beautiful and correct. No transliteration: you read the Arabic.",
     checks: ["Madd: holding vowels for the right count", "Ghunnah, ikhfa, idgham and iqlab", "Qalqalah on ق ط ب ج د", "Tafkhim and tarqiq (heavy and light letters)"],
     passRule: "Pass an ayah by reciting it with no clear or hidden mistakes.",
   },
@@ -96,7 +97,9 @@ function save(p: TrackProgress): void {
 
 export function markPassed(level: TrackLevel, verseKey: string, how: "ai" | "teacher"): TrackProgress {
   const p = loadProgress();
+  const isNew = !p.passed[level][verseKey];
   p.passed[level][verseKey] = p.passed[level][verseKey] === "ai" ? "ai" : how;
+  if (isNew) queueMicrotask(() => recordActivity("ayah"));
   if (level === 1 && levelComplete(p, 1)) p.level2Unlocked = true;
   save(p);
   return p;
@@ -134,3 +137,19 @@ export function nextVerse(verseKey: string): string | null {
 }
 
 export const trackUrl = (level: TrackLevel, verseKey: string) => `/?verse=${verseKey}&level=${level}`;
+
+// ---- Transliteration fades as the learner moves up ----
+
+/**
+ * "on": shown (first lessons of Level 1); "peek": hidden, can be shown briefly (later Level 1 lessons);
+ * "off": not available (Level 2), so the learner reads the Arabic script.
+ * Outside the learning track, transliteration stays a free choice ("on").
+ */
+export type TranslitPolicy = "on" | "peek" | "off";
+export function translitPolicy(level: TrackLevel | null, verseKey: string): TranslitPolicy {
+  if (!level) return "on";
+  if (level === 2) return "off";
+  const surah = Number(verseKey.split(":")[0]);
+  const i = LESSONS.findIndex((l) => l.surah === surah);
+  return i >= 0 && i < 3 ? "on" : "peek";
+}

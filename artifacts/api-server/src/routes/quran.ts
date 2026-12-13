@@ -13,6 +13,7 @@ import {
   getOrderedChapters,
   getReciters,
   getVerseDetail,
+  getTafsir,
   getPageVerses,
   getMushafBoundaries,
   getDrillDetail,
@@ -165,6 +166,22 @@ router.get("/mushaf/boundaries", async (req, res): Promise<void> => {
     }
     req.log.error({ err }, "Unexpected error fetching Mushaf boundaries");
     res.status(502).json({ error: "Failed to load Mushaf boundaries from Quran Foundation.", code: "UPSTREAM_ERROR" });
+  }
+});
+
+router.get("/tafsir/:verseKey", async (req, res): Promise<void> => {
+  const verseKey = String(req.params["verseKey"] ?? "");
+  const lang = req.query["lang"] === "ar" ? "ar" : "en";
+  if (!/^\d{1,3}:\d{1,3}$/.test(verseKey)) {
+    res.status(400).json({ error: "Bad ayah.", code: "INVALID_BODY" });
+    return;
+  }
+  try {
+    res.setHeader("cache-control", "public, max-age=86400");
+    res.json(await getTafsir(verseKey, lang));
+  } catch (err) {
+    req.log.warn({ err: err instanceof Error ? err.message : String(err) }, "tafsir failed");
+    res.status(502).json({ error: "Tafsir isn't available right now. Try again in a moment.", code: "UPSTREAM_ERROR" });
   }
 });
 

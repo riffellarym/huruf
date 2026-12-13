@@ -1,4 +1,5 @@
 // A small on-device log of analysis results, used to find the learner's error patterns.
+import { recordActivity } from "@/lib/engagement";
 import type { AnalyzeRecitationResult } from "@workspace/api-client-react";
 
 export type LogSource = "ayah" | "drill" | "page" | "word";
@@ -48,6 +49,7 @@ export function logAnalysis(result: AnalyzeRecitationResult | null | undefined, 
     const log = [...loadLog(), entry].slice(-MAX_ENTRIES);
     localStorage.setItem(KEY, JSON.stringify(log));
     window.dispatchEvent(new Event(CHANGED));
+    recordActivity("recitation", { perfect: entry.mistakes.length === 0 });
   } catch {
     /* storage unavailable or full: patterns are a bonus, never block recitation */
   }

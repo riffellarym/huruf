@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link, useSearch } from "wouter";
 import { FoundationTrackView } from "@/components/foundation-track";
+import { VocabTrack } from "@/components/vocab-track";
+import { loadMeaning } from "@/lib/meaning-quiz";
 import { FOUNDATION_TRACKS, trackById } from "@/lib/foundation-tracks";
-import { Award, Check, Lock, RotateCcw } from "lucide-react";
+import { Award, Check, Lightbulb, Lock, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   LESSONS,
@@ -23,6 +25,7 @@ const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 function LevelCard({ level, progress, onUnlock }: { level: TrackLevel; progress: TrackProgress; onUnlock: () => void }) {
+  const meaning = loadMeaning();
   const info = LEVELS[level];
   const locked = level === 2 && !progress.level2Unlocked;
   const done = passedCount(progress, level);
@@ -92,8 +95,22 @@ function LevelCard({ level, progress, onUnlock }: { level: TrackLevel; progress:
                     <span className="text-muted-foreground mr-1.5">{i + 1}.</span>
                     {lesson.nameSimple} <span className="font-quran text-base ml-1" lang="ar">{lesson.nameArabic}</span>
                   </p>
-                  <span className={cn("text-[11px] tabular-nums", n === lesson.ayat ? "text-emerald-700 font-medium" : "text-muted-foreground")}>
-                    {n}/{lesson.ayat}
+                  <span className="flex items-center gap-2">
+                    <Link
+                      href={`/track/meaning/${lesson.surah}`}
+                      className={cn(
+                        "min-h-[32px] px-2.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1",
+                        meaning[lesson.surah]?.passedAt ? "border-emerald-600/40 bg-emerald-600/10 text-emerald-900" : "border-border hover:border-primary/40",
+                        FOCUS_RING,
+                      )}
+                      data-testid={`link-meaning-${level}-${lesson.surah}`}
+                    >
+                      {meaning[lesson.surah]?.passedAt ? <Check className="h-3 w-3" aria-hidden /> : <Lightbulb className="h-3 w-3" aria-hidden />}
+                      Meaning quiz
+                    </Link>
+                    <span className={cn("text-[11px] tabular-nums", n === lesson.ayat ? "text-emerald-700 font-medium" : "text-muted-foreground")}>
+                      {n}/{lesson.ayat}
+                    </span>
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -130,7 +147,10 @@ function LevelCard({ level, progress, onUnlock }: { level: TrackLevel; progress:
 export default function TrackPage() {
   const [progress, setProgress] = useState<TrackProgress>(loadProgress);
   const search = useSearch();
-  const [tab, setTab] = useState<string>(() => trackById(new URLSearchParams(search).get("t") ?? "")?.id ?? "ayat");
+  const [tab, setTab] = useState<string>(() => {
+    const t = new URLSearchParams(search).get("t") ?? "";
+    return t === "words" ? "words" : trackById(t)?.id ?? "ayat";
+  });
   const foundation = trackById(tab);
 
   return (
@@ -143,8 +163,8 @@ export default function TrackPage() {
         </header>
 
         {/* Which track */}
-        <div role="tablist" aria-label="Tracks" className="grid grid-cols-3 sm:grid-cols-5 gap-1 rounded-2xl bg-muted p-1" data-testid="track-tabs">
-          {[{ id: "ayat", title: "Ayat" }, ...FOUNDATION_TRACKS].map((t) => (
+        <div role="tablist" aria-label="Tracks" className="grid grid-cols-3 sm:grid-cols-6 gap-1 rounded-2xl bg-muted p-1" data-testid="track-tabs">
+          {[{ id: "ayat", title: "Ayat" }, ...FOUNDATION_TRACKS, { id: "words", title: "My words" }].map((t) => (
             <button
               key={t.id}
               type="button"
@@ -162,7 +182,9 @@ export default function TrackPage() {
           ))}
         </div>
 
-        {foundation ? (
+        {tab === "words" ? (
+          <VocabTrack />
+        ) : foundation ? (
           <FoundationTrackView track={foundation} />
         ) : (
         <>

@@ -1,4 +1,4 @@
-/* HURUF Service Worker — PWA installability + Ramadan Khatm Web Push reminders */
+/* HURUF Service Worker — PWA installability + Web Push reminders (daily practice, Ramadan khatm) */
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
@@ -30,6 +30,7 @@ self.addEventListener("push", (event) => {
       body: payload.body,
       icon: "/icon.svg",
       badge: "/icon.svg",
+      tag: payload.tag || undefined,
       data: { url: payload.url || "/khatm" },
     }),
   );

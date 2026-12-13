@@ -1374,3 +1374,97 @@ export async function getVerseDetail(verseKey: string, requestedReciterId?: numb
     recitation,
   };
 }
+
+// ---------- Tafsir ----------
+// Ibn Kathir (abridged, English) and al-Muyassar (Arabic, short and simple).
+export const TAFSIRS = {
+  en: { id: 169, name: "Tafsir Ibn Kathir (abridged)" },
+  ar: { id: 16, name: "التفسير الميسر" },
+} as const;
+
+export interface TafsirResult {
+  verseKey: string;
+  lang: "en" | "ar";
+  name: string;
+  blocks: Array<{ heading: boolean; text: string }>;
+}
+
+const tafsirCache = new Map<string, { at: number; value: TafsirResult }>();
+let tafsirToken: { token: string; until: number } | null = null;
+
+async function tafsirAccessToken(): Promise<string | null> {
+  const creds = getProdCredentials();
+  if (!creds) return null;
+  if (tafsirToken && Date.now() < tafsirToken.until) return tafsirToken.token;
+  const basic = Buffer.from(`${creds.clientId}:${creds.clientSecret}`).toString("base64");
+  // the tafsir scope may or may not be granted to this client: try it, then the broad one
+  for (const scope of ["content.tafsirs.read", "content"]) {
+    const res = await fetch(`${PROD_AUTH_BASE_URL}/oauth2/token`, {
+      method: "POST",
+      headers: { Authorization: `Basic ${basic}`, "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "HURUF-Server/1.0" },
+      body: new URLSearchParams({ grant_type: "client_credentials", scope }).toString(),
+      signal: AbortSignal.timeout(8000),
+    }).catch(() => null);
+    const data = (await res?.json().catch(() => ({}))) as { access_token?: string; expires_in?: number };
+    if (res?.ok && data.access_token) {
+      tafsirToken = { token: data.access_token, until: Date.now() + Math.max(60, (data.expires_in ?? 3600) - 60) * 1000 };
+      return tafsirToken.token;
+    }
+  }
+  return null;
+}
+
+/** Tafsir HTML to plain blocks (headings and paragraphs), so nothing from it runs as markup. */
+function tafsirBlocks(html: string): Array<{ heading: boolean; text: string }> {
+  const decode = (s: string) =>
+    s
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, "&")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;|&rsquo;|&lsquo;/g, "'")
+      .replace(/&ldquo;|&rdquo;/g, '"')
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&#(\d+);/g, (_m, n) => String.fromCodePoint(Number(n)));
+  const out: Array<{ heading: boolean; text: string }> = [];
+  const parts = html.split(/(<h[1-6][^>]*>[\s\S]*?<\/h[1-6]>)|<\/p>|<br\s*\/?>|<\/div>/i);
+  for (const part of parts) {
+    if (!part) continue;
+    const heading = /^<h[1-6]/i.test(part);
+    const text = decode(part.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+    if (text) out.push({ heading, text });
+  }
+  return out;
+}
+
+export async function getTafsir(verseKey: string, lang: "en" | "ar"): Promise<TafsirResult> {
+  const cacheKey = `${lang}:${verseKey}`;
+  const hit = tafsirCache.get(cacheKey);
+  if (hit && Date.now() - hit.at < 24 * 3600_000) return hit.value;
+  const t = TAFSIRS[lang];
+  const path = `/tafsirs/${t.id}/by_ayah/${encodeURIComponent(verseKey)}`;
+  let text: string | null = null;
+
+  const token = await tafsirAccessToken().catch(() => null);
+  const creds = getProdCredentials();
+  if (token && creds) {
+    const res = await fetch(`${PROD_CONTENT_API_BASE_URL}${path}`, {
+      headers: { "x-auth-token": token, "x-client-id": creds.clientId, "User-Agent": "HURUF-Server/1.0", Accept: "application/json" },
+      signal: AbortSignal.timeout(10_000),
+    }).catch(() => null);
+    if (res?.ok) text = ((await res.json()) as { tafsir?: { text?: string } }).tafsir?.text ?? null;
+    else logger.warn({ status: res?.status, path }, "Quran Foundation tafsir unavailable; trying the public Quran.com API");
+  }
+  if (text === null) {
+    const res = await fetch(`https://api.quran.com/api/v4${path}`, {
+      headers: { "User-Agent": "HURUF-Server/1.0", Accept: "application/json" },
+      signal: AbortSignal.timeout(10_000),
+    }).catch(() => null);
+    if (!res?.ok) throw new QuranApiError("Tafsir isn't available right now.", 502, "UPSTREAM_ERROR");
+    text = ((await res.json()) as { tafsir?: { text?: string } }).tafsir?.text ?? "";
+  }
+  const value: TafsirResult = { verseKey, lang, name: t.name, blocks: tafsirBlocks(text ?? "") };
+  tafsirCache.set(cacheKey, { at: Date.now(), value });
+  if (tafsirCache.size > 2000) tafsirCache.delete(tafsirCache.keys().next().value!);
+  return value;
+}

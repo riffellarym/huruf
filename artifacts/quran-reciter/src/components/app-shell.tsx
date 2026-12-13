@@ -20,10 +20,14 @@ import {
   ClipboardList,
   Radio,
   Video,
+  Zap,
 } from "lucide-react";
 import { ROLE_LABEL, useAuth } from "@/lib/auth";
 import { useInboxCounts } from "@/lib/inbox";
 import { SectionTabs, sectionOf } from "@/components/section-tabs";
+import { Celebrations, StreakPill } from "@/components/celebrations";
+import { WelcomeBack } from "@/components/welcome-back";
+import { installReminderReporting } from "@/lib/reminders";
 import { RewardReminderFrame, RewardReminderInline } from "@/components/reward-reminder";
 import { cn } from "@/lib/utils";
 import { AnalysisModelSetting } from "@/components/analysis-model-setting";
@@ -174,6 +178,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [location] = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const counts = useInboxCounts();
+  // tells the reminder service about practice on this device (when reminders are on)
+  useEffect(() => {
+    installReminderReporting();
+  }, []);
 
   // Close mobile drawer whenever route changes
   useEffect(() => {
@@ -229,6 +237,19 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Navigation modules */}
       <nav aria-label="HURUF features" className="flex-1 p-3 space-y-1.5 overflow-y-auto">
+        <div className="flex items-center gap-2 px-1 pb-2">
+          <Link
+            href="/flash"
+            className={cn(
+              "flex-1 min-h-[40px] px-3 rounded-xl bg-accent text-accent-foreground text-sm font-medium whitespace-nowrap inline-flex items-center justify-center gap-1.5 shadow-sm",
+              FOCUS_RING,
+            )}
+            data-testid="nav-flash"
+          >
+            <Zap className="h-4 w-4" aria-hidden /> 5-min session
+          </Link>
+          <StreakPill />
+        </div>
         <p className="px-3 pt-1 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
           Modules
         </p>
@@ -342,9 +363,12 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </div>
         </div>
-        <span className="font-quran text-2xl text-accent leading-none shrink-0" aria-hidden>
-          حروف
-        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          <StreakPill />
+          <span className="font-quran text-2xl text-accent leading-none" aria-hidden>
+            حروف
+          </span>
+        </div>
       </header>
 
       {/* Mobile slide-over sidebar drawer */}
@@ -369,7 +393,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main page content */}
       <div className="flex-1 min-w-0 flex flex-col">
+        <Celebrations />
         <SoonBanner />
+        <WelcomeBack />
         <RewardReminderFrame
           top={
             <>
