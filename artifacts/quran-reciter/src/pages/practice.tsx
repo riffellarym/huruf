@@ -40,6 +40,7 @@ import {
   type TrackProgress,
 } from "@/lib/track";
 import { TafsirPanel } from "@/components/tafsir-panel";
+import { HadithButton } from "@/components/reward-reminder";
 import { SaveWordButton } from "@/components/save-word-button";
 import { cn } from "@/lib/utils";
 import { mushafOf } from "@/lib/mushaf";
@@ -478,8 +479,10 @@ export default function Practice() {
         )}
 
         {/* Surah order */}
-        <div className="rise flex items-center justify-end gap-2" style={{ animationDelay: ".06s" }}>
-          <span id="surah-order-label" className="text-xs text-muted-foreground">Surah order</span>
+        <div className="rise flex flex-wrap items-center justify-between gap-2" style={{ animationDelay: ".06s" }}>
+          <HadithButton className="shrink-0 whitespace-nowrap px-3 gap-1.5 text-[13px] sm:px-3.5 sm:gap-2 sm:text-sm" />
+          <div className="flex items-center gap-2 ml-auto shrink-0">
+          <span id="surah-order-label" className="text-xs text-muted-foreground sr-only sm:not-sr-only">Surah order</span>
           <div role="radiogroup" aria-labelledby="surah-order-label" className="inline-flex rounded-xl border bg-card/80 p-1">
             {([["beginner", "Beginner"], ["mushaf", "Mushaf"]] as const).map(([value, label]) => (
               <button
@@ -497,6 +500,7 @@ export default function Practice() {
                 {label}
               </button>
             ))}
+          </div>
           </div>
         </div>
 
