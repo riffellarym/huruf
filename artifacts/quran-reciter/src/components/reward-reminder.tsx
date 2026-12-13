@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { ChevronDown, HeartHandshake } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -11,7 +11,6 @@ const ENGLISH =
   "The one who is skilled in the Quran will be with the noble, righteous scribes (the angels). And the one who recites the Quran, stumbling over it, finding it hard, will have two rewards.";
 const SOURCE_URL = "https://sunnah.com/muslim:798a";
 
-const PAGES = ["/", "/page"];
 const FOCUS_RING =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
@@ -46,32 +45,40 @@ function Body({ compact = false }: { compact?: boolean }) {
   );
 }
 
-/** In the left panel on large screens, on Ayah practice and Page practice. */
-export function RewardReminderSide() {
+// The left column needs room next to the page: Ayah practice is narrow, Page practice is wide.
+const BREAKPOINT: Record<string, { column: string; inline: string }> = {
+  "/": { column: "hidden xl:block", inline: "xl:hidden" },
+  "/page": { column: "hidden 2xl:block", inline: "2xl:hidden" },
+};
+
+/** Wraps Ayah practice and Page practice: the hadith in a column on the left of the page on wide screens. */
+export function RewardReminderFrame({ children }: { children: ReactNode }) {
   const [location] = useLocation();
-  if (!PAGES.includes(location)) return null;
+  const bp = BREAKPOINT[location];
+  if (!bp) return <>{children}</>;
   return (
-    <aside
-      aria-label="If reciting is hard for you"
-      className="hidden lg:block mt-3 rounded-2xl border border-accent/40 bg-accent/10 p-3 space-y-1.5"
-      data-testid="reward-reminder-side"
-    >
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/70 flex items-center gap-1.5">
-        <HeartHandshake className="h-3.5 w-3.5 text-accent" aria-hidden /> If it's hard for you
-      </p>
-      <Body compact />
-      <p className="text-[11px] leading-snug text-muted-foreground">One reward for reciting, one for the effort. Keep going.</p>
-    </aside>
+    <div className="flex-1 flex min-w-0">
+      <aside aria-label="If reciting is hard for you" className={cn(bp.column, "w-72 shrink-0 pl-6 pt-5")} data-testid="reward-reminder-side">
+        <div className="sticky top-5 rounded-2xl border border-accent/40 bg-accent/10 p-4 space-y-2">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/70 flex items-center gap-1.5">
+            <HeartHandshake className="h-3.5 w-3.5 text-accent" aria-hidden /> If it's hard for you
+          </p>
+          <Body />
+        </div>
+      </aside>
+      <div className="flex-1 min-w-0 flex flex-col">{children}</div>
+    </div>
   );
 }
 
-/** On smaller screens (no side panel): a short note under the tabs that opens. */
+/** Where there's no room for the column: a short note at the top of the page that opens. */
 export function RewardReminderInline() {
   const [location] = useLocation();
   const [open, setOpen] = useState(false);
-  if (!PAGES.includes(location)) return null;
+  const bp = BREAKPOINT[location];
+  if (!bp) return null;
   return (
-    <div className="lg:hidden w-full max-w-3xl mx-auto px-4 pt-3" data-testid="reward-reminder-inline">
+    <div className={cn(bp.inline, "w-full max-w-3xl mx-auto px-4 pt-3")} data-testid="reward-reminder-inline">
       <div className="rounded-2xl border border-accent/40 bg-accent/10">
         <button
           type="button"
