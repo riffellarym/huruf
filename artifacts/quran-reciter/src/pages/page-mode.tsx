@@ -350,7 +350,7 @@ export default function PageMode() {
       <div className="rise space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="font-serif text-2xl tracking-wide text-primary">
-            Page Mode
+            Page practice
           </h1>
           <span
             className="inline-flex items-center gap-1 rounded-full border border-accent/60 bg-accent/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-foreground"

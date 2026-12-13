@@ -290,7 +290,7 @@ export default function PracticePlanPage() {
     return (
       <main className="max-w-2xl mx-auto px-4 py-8 space-y-3">
         <Link href="/insights" className={cn("inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary", FOCUS_RING)}>
-          <ArrowLeft className="h-4 w-4" aria-hidden /> My weak spots
+          <ArrowLeft className="h-4 w-4" aria-hidden /> Weak spots
         </Link>
         <p className="rounded-2xl border bg-card/80 p-4 text-sm" data-testid="text-plan-gone">
           {plans[id]?.completedAt
@@ -320,7 +320,7 @@ export default function PracticePlanPage() {
   return (
     <main className="max-w-2xl mx-auto px-4 pt-5 pb-24 space-y-4">
       <Link href="/insights" className={cn("inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary", FOCUS_RING)}>
-        <ArrowLeft className="h-4 w-4" aria-hidden /> My weak spots
+        <ArrowLeft className="h-4 w-4" aria-hidden /> Weak spots
       </Link>
 
       <header className="rounded-3xl border bg-card/90 p-5 space-y-3" data-testid="plan-header">

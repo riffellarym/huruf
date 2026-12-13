@@ -68,7 +68,7 @@ function PointsList({
 }
 
 export default function LettersPage() {
-  // ?letter=ح opens that letter (links from "My weak spots")
+  // ?letter=ح opens that letter (links from "Weak spots")
   const [selected, setSelected] = useState<ArabicLetterInfo>(() => {
     const wanted = new URLSearchParams(window.location.search).get("letter");
     return (
