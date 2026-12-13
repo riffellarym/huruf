@@ -11,7 +11,7 @@ import type {
   WordAnalysis,
 } from "@workspace/api-client-react";
 import { Link } from "wouter";
-import { BookMarked, CheckCircle2, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, RefreshCw, Moon } from "lucide-react";
+import { BookMarked, CheckCircle2, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Volume2, RefreshCw } from "lucide-react";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ReciteSection } from "@/components/recite-section";
 import { HowToFixPanel } from "@/components/how-to-fix-panel";
@@ -38,11 +38,6 @@ import {
   type TrackLevel,
   type TrackProgress,
 } from "@/lib/track";
-import {
-  computeKhatmSchedule,
-  loadKhatmState,
-  type KhatmState,
-} from "@/lib/khatm-store";
 import { cn } from "@/lib/utils";
 import { mushafOf } from "@/lib/mushaf";
 import { ModelHeardPanel } from "@/components/model-heard-panel";
@@ -134,17 +129,6 @@ export default function Practice() {
   const [fixWordPos, setFixWordPos] = useState<number | null>(null);
   const [recordingBlob, setRecordingBlob] = useState<Blob | null>(null);
   const reciteSectionRef = useRef<HTMLDivElement | null>(null);
-  const [khatmState, setKhatmState] = useState<KhatmState>({ plan: null, readPages: {} });
-
-  useEffect(() => {
-    loadKhatmState().then(setKhatmState);
-  }, []);
-
-  const khatmSummary = useMemo(() => {
-    if (!khatmState.plan) return null;
-    return computeKhatmSchedule(khatmState.plan, khatmState.readPages, []);
-  }, [khatmState]);
-
   // In the learning track, Level 1 shows only clear mistakes (اللحن الجلي)
   const shownAnalysis = useMemo(() => filterForLevel(analysis, trackLevel), [analysis, trackLevel]);
   const analysisByPos = useMemo(() => {
@@ -402,44 +386,6 @@ export default function Practice() {
   return (
     <div className="flex-1 flex flex-col">
       <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-5 pb-40 space-y-4">
-        {/* Ramadan plan card */}
-        <section
-          aria-labelledby="ramadan-card-heading"
-          className="rise"
-          data-testid="card-ramadan-plan"
-        >
-          <Link
-            href="/khatm"
-            data-testid="link-ramadan-plan"
-            className={cn(
-              "min-h-[60px] rounded-2xl border border-accent/40 bg-card/90 px-4 py-3 flex items-center justify-between gap-3 hover:bg-secondary/75 transition-colors",
-              FOCUS_RING,
-            )}
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="h-10 w-10 shrink-0 rounded-xl bg-primary text-primary-foreground grid place-items-center">
-                <Moon className="h-4 w-4 text-accent" aria-hidden />
-              </div>
-              <div className="min-w-0">
-                <h2 id="ramadan-card-heading" className="font-serif text-sm text-primary leading-tight">
-                  Ramadan plan
-                </h2>
-                {khatmSummary ? (
-                  <p className="text-xs text-muted-foreground mt-0.5 truncate">
-                    Day {khatmSummary.todaySchedule.dayNumber} · {khatmSummary.statusLine} ·{" "}
-                    {khatmSummary.pagesRead}/{khatmSummary.totalPages} pages
-                  </p>
-                ) : (
-                  <p className="text-xs text-muted-foreground mt-0.5 truncate">
-                    Complete all 604 pages (60 hizb) in 29 or 30 days with daily reminders.
-                  </p>
-                )}
-              </div>
-            </div>
-            <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" aria-hidden />
-          </Link>
-        </section>
-
         {lesson && lessonActive && !challengeActive && (
           <section className="rounded-2xl border border-primary/25 bg-primary/5 p-3.5 flex items-start gap-2.5" aria-label="Lesson example" data-testid="banner-lesson">
             <BookMarked className="h-4 w-4 text-primary shrink-0 mt-0.5" aria-hidden />
