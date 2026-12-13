@@ -28,7 +28,7 @@ import { SectionTabs, sectionOf } from "@/components/section-tabs";
 import { Celebrations, StreakPill } from "@/components/celebrations";
 import { WelcomeBack } from "@/components/welcome-back";
 import { installReminderReporting } from "@/lib/reminders";
-import { RewardReminderFrame, RewardReminderInline } from "@/components/reward-reminder";
+import { RewardReminderButton } from "@/components/reward-reminder";
 import { cn } from "@/lib/utils";
 import { AnalysisModelSetting } from "@/components/analysis-model-setting";
 
@@ -396,16 +396,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Celebrations />
         <SoonBanner />
         <WelcomeBack />
-        <RewardReminderFrame
-          top={
-            <>
-              <SectionTabs />
-              <RewardReminderInline />
-            </>
-          }
-        >
-          {children}
-        </RewardReminderFrame>
+        <SectionTabs />
+        <RewardReminderButton />
+        {children}
       </div>
     </div>
   );
