@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { ChevronDown, HeartHandshake } from "lucide-react";
+import { sectionOf } from "@/components/section-tabs";
 import { cn } from "@/lib/utils";
 
 // The hadith about the one who struggles with the Quran, shown where people recite, so that finding it
@@ -45,28 +46,37 @@ function Body({ compact = false }: { compact?: boolean }) {
   );
 }
 
-// The left column needs room next to the page: Ayah practice is narrow, Page practice is wide.
-const BREAKPOINT: Record<string, { column: string; inline: string }> = {
-  "/": { column: "hidden xl:block", inline: "xl:hidden" },
-  "/page": { column: "hidden 2xl:block", inline: "2xl:hidden" },
-};
+// One layout for every Recitation practice tab, so the tabs never move when switching:
+// from 1280px wide, the hadith, the tabs and the page form one centred block.
+const inSection = (loc: string) => sectionOf(loc)?.id === "recitation";
 
-/** Wraps Ayah practice and Page practice: the hadith in a column on the left of the page on wide screens. */
-export function RewardReminderFrame({ children }: { children: ReactNode }) {
+/**
+ * Wraps the tab bar and the page. On the Recitation practice tabs, wide screens get the hadith in a
+ * column on the left, its top level with the tabs.
+ */
+export function RewardReminderFrame({ top, children }: { top: ReactNode; children: ReactNode }) {
   const [location] = useLocation();
-  const bp = BREAKPOINT[location];
-  if (!bp) return <>{children}</>;
+  if (!inSection(location))
+    return (
+      <>
+        {top}
+        {children}
+      </>
+    );
   return (
-    <div className="flex-1 flex min-w-0">
-      <aside aria-label="If reciting is hard for you" className={cn(bp.column, "w-72 shrink-0 pl-6 pt-5")} data-testid="reward-reminder-side">
-        <div className="sticky top-5 rounded-2xl border border-accent/40 bg-accent/10 p-4 space-y-2">
+    <div className="flex-1 w-full flex flex-col xl:grid xl:grid-cols-[256px_minmax(0,1fr)] xl:gap-4 xl:max-w-[1240px] xl:mx-auto xl:px-4">
+      <aside aria-label="If reciting is hard for you" className="hidden xl:block pt-4" data-testid="reward-reminder-side">
+        <div className="sticky top-4 mt-[26px] rounded-2xl border border-accent/40 bg-accent/10 p-4 space-y-2">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-foreground/70 flex items-center gap-1.5">
             <HeartHandshake className="h-3.5 w-3.5 text-accent" aria-hidden /> If it's hard for you
           </p>
           <Body />
         </div>
       </aside>
-      <div className="flex-1 min-w-0 flex flex-col">{children}</div>
+      <div className="min-w-0 flex flex-col flex-1">
+        {top}
+        {children}
+      </div>
     </div>
   );
 }
@@ -75,10 +85,9 @@ export function RewardReminderFrame({ children }: { children: ReactNode }) {
 export function RewardReminderInline() {
   const [location] = useLocation();
   const [open, setOpen] = useState(false);
-  const bp = BREAKPOINT[location];
-  if (!bp) return null;
+  if (!inSection(location)) return null;
   return (
-    <div className={cn(bp.inline, "w-full max-w-3xl mx-auto px-4 pt-3")} data-testid="reward-reminder-inline">
+    <div className="xl:hidden w-full max-w-3xl mx-auto px-4 pt-3" data-testid="reward-reminder-inline">
       <div className="rounded-2xl border border-accent/40 bg-accent/10">
         <button
           type="button"

@@ -370,9 +370,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Main page content */}
       <div className="flex-1 min-w-0 flex flex-col">
         <SoonBanner />
-        <SectionTabs />
-        <RewardReminderInline />
-        <RewardReminderFrame>{children}</RewardReminderFrame>
+        <RewardReminderFrame
+          top={
+            <>
+              <SectionTabs />
+              <RewardReminderInline />
+            </>
+          }
+        >
+          {children}
+        </RewardReminderFrame>
       </div>
     </div>
   );
