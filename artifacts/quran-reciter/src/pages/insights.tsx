@@ -212,7 +212,7 @@ export default function InsightsPage() {
       <main className="flex-1 w-full max-w-3xl mx-auto px-4 pt-5 pb-24 space-y-4">
         <header className="space-y-1">
           <h1 className="text-xl font-semibold flex items-center gap-2">
-            <Target className="h-5 w-5 text-primary" aria-hidden /> My weak spots
+            <Target className="h-5 w-5 text-primary" aria-hidden /> Weak spots
           </h1>
           <p className="text-sm text-muted-foreground">
             Patterns in the mistakes the app has found in your recitations, and practice plans to fix them.

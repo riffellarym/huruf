@@ -35,7 +35,7 @@ export interface KhatmPlanConfig {
   pushEndpoint?: string | null;
 }
 
-/** Where the learner saved their place (set from Page Mode) */
+/** Where the learner saved their place (set from Page practice) */
 export interface KhatmBookmark {
   page: number;
   savedAt: number;

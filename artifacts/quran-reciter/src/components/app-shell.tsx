@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { ROLE_LABEL, useAuth } from "@/lib/auth";
 import { useInboxCounts } from "@/lib/inbox";
+import { SectionTabs, sectionOf } from "@/components/section-tabs";
 import { cn } from "@/lib/utils";
 import { AnalysisModelSetting } from "@/components/analysis-model-setting";
 
@@ -54,56 +55,21 @@ function CountBadge({ n, active }: { n: number; active?: boolean }) {
   );
 }
 
+// Recitation practice, Learn and My progress are pages with tabs (see section-tabs)
 const NAV_ITEMS: NavItem[] = [
   {
     href: "/",
-    label: "Ayah Practice",
-    description: "Listen, recite & get feedback",
+    label: "Recitation practice",
+    description: "Ayah, page, rules & challenges",
     icon: BookOpen,
-    match: (loc) => loc === "/",
+    match: (loc) => sectionOf(loc)?.id === "recitation",
   },
   {
     href: "/alphabet",
-    label: "Arabic letters",
-    description: "Shapes, sounds, makharij, harakat",
+    label: "Learn",
+    description: "Arabic letters & tajweed lessons",
     icon: Languages,
-    match: (loc) => loc === "/alphabet" || loc.startsWith("/alphabet/"),
-  },
-  {
-    href: "/lessons",
-    label: "Tajweed lessons",
-    description: "Rules, diagrams, letters & makharij",
-    icon: BookMarked,
-    match: (loc) => loc === "/lessons" || loc.startsWith("/lessons/"),
-  },
-  {
-    href: "/drills",
-    label: "Practice a Rule",
-    description: "Curated tajweed drills",
-    icon: Sparkles,
-    match: (loc) => loc === "/drills" || loc.startsWith("/drills/"),
-  },
-  {
-    href: "/challenges",
-    label: "Challenges",
-    description: "Hard words & verses to master",
-    icon: Mountain,
-    match: (loc) => loc === "/challenges",
-  },
-  {
-    href: "/page",
-    label: "Page Mode",
-    description: "Full Mushaf waqf & ibtida",
-    icon: FileText,
-    badge: "Exp",
-    match: (loc) => loc === "/page",
-  },
-  {
-    href: "/khatm",
-    label: "Ramadan Plan",
-    description: "60 hizb · 604-page khatm",
-    icon: Moon,
-    match: (loc) => loc === "/khatm",
+    match: (loc) => sectionOf(loc)?.id === "learn",
   },
   {
     href: "/track",
@@ -113,18 +79,18 @@ const NAV_ITEMS: NavItem[] = [
     match: (loc) => loc === "/track" || loc.startsWith("/track/"),
   },
   {
-    href: "/insights",
-    label: "My weak spots",
-    description: "Your error patterns and exercises",
-    icon: Target,
-    match: (loc) => loc === "/insights" || loc.startsWith("/insights/"),
+    href: "/khatm",
+    label: "Ramadan Plan",
+    description: "60 hizb · 604-page khatm",
+    icon: Moon,
+    match: (loc) => loc === "/khatm" || loc === "/read",
   },
   {
-    href: "/reviews",
-    label: "My corrections",
-    description: "Answers from your teachers",
-    icon: GraduationCap,
-    match: (loc) => loc === "/reviews" || (loc.startsWith("/review/") && !window.location.search.includes("k=")),
+    href: "/insights",
+    label: "My progress",
+    description: "Weak spots & teacher corrections",
+    icon: Target,
+    match: (loc) => sectionOf(loc)?.id === "progress",
   },
 ];
 
@@ -317,7 +283,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   {item.description}
                 </p>
               </div>
-              {item.href === "/reviews" && <CountBadge n={counts.newAnswers} active={active} />}
+              {item.href === "/insights" && <CountBadge n={counts.newAnswers} active={active} />}
             </Link>
           );
         })}
@@ -403,6 +369,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Main page content */}
       <div className="flex-1 min-w-0 flex flex-col">
         <SoonBanner />
+        <SectionTabs />
         {children}
       </div>
     </div>

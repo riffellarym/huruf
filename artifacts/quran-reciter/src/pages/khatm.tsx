@@ -662,7 +662,7 @@ export default function KhatmPage() {
                   <p className="text-xs text-muted-foreground">
                     {bm
                       ? `Saved ${savedWhen(bm.savedAt)}${summary.nextUnread && summary.nextUnread.page !== bm.page ? ` · next unread in the plan: page ${summary.nextUnread.page}` : ""}`
-                      : "Tap the bookmark in Page Mode to save your place."}
+                      : "Tap the bookmark in Page practice to save your place."}
                   </p>
                 </div>
                 <Link

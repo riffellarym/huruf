@@ -267,9 +267,9 @@ export function TeacherReviewPanel({ verseKey, textUthmani, recording, analysis 
           <p className="text-sm font-medium text-emerald-800 flex items-center gap-2">
             <Check className="h-4 w-4" aria-hidden /> Sent to {sentTo}
           </p>
-          <p className="text-xs text-muted-foreground">Their corrections will appear in My corrections, and you'll see a badge in the menu.</p>
+          <p className="text-xs text-muted-foreground">Their corrections will appear in My progress → Corrections, and you'll see a badge in the menu.</p>
           <Link href="/reviews" className="inline-flex text-xs font-medium text-primary underline underline-offset-2" data-testid="link-my-corrections">
-            Open My corrections
+            Open Corrections
           </Link>
         </div>
       )}
@@ -305,7 +305,7 @@ export function TeacherReviewPanel({ verseKey, textUthmani, recording, analysis 
             className="inline-flex text-xs font-medium text-primary underline underline-offset-2"
             data-testid="link-my-review"
           >
-            Check for corrections later (also under "Teacher reviews" in the menu)
+            Check for corrections later (also in My progress → Corrections)
           </Link>
         </div>
       )}

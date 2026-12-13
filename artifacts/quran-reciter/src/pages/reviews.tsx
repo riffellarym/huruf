@@ -85,7 +85,7 @@ export default function ReviewsPage() {
       <main className="flex-1 w-full max-w-2xl mx-auto px-4 pt-5 pb-24 space-y-4">
         <header className="space-y-1">
           <h1 className="text-xl font-semibold flex items-center gap-2">
-            <GraduationCap className="h-5 w-5 text-primary" aria-hidden /> My corrections
+            <GraduationCap className="h-5 w-5 text-primary" aria-hidden /> Corrections
           </h1>
           <p className="text-sm text-muted-foreground">
             Recordings you've asked a teacher to check, and their answers. Record an ayah in Ayah Practice, then tap "Ask a teacher to review".

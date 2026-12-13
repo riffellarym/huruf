@@ -76,7 +76,7 @@ export default function TeacherRequestsPage() {
           <ClipboardList className="h-5 w-5 text-primary" /> Correction requests
         </h1>
         <p className="text-sm text-muted-foreground">
-          Recordings learners sent you, and ones open to any HURUF teacher. Listen, mark the words, and they'll find your corrections under My corrections.
+          Recordings learners sent you, and ones open to any HURUF teacher. Listen, mark the words, and they'll find your corrections in My progress → Corrections.
         </p>
       </header>
       {loading ? (
