@@ -24,6 +24,7 @@ import {
 import { ROLE_LABEL, useAuth } from "@/lib/auth";
 import { useInboxCounts } from "@/lib/inbox";
 import { SectionTabs, sectionOf } from "@/components/section-tabs";
+import { RewardReminderInline, RewardReminderSide } from "@/components/reward-reminder";
 import { cn } from "@/lib/utils";
 import { AnalysisModelSetting } from "@/components/analysis-model-setting";
 
@@ -287,6 +288,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           );
         })}
+        <RewardReminderSide />
       </nav>
 
       <AccountLinks location={location} />
@@ -370,6 +372,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex-1 min-w-0 flex flex-col">
         <SoonBanner />
         <SectionTabs />
+        <RewardReminderInline />
         {children}
       </div>
     </div>
